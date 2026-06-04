@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js / build output
+.next/
+out/
+build/
+dist/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Local data artifacts (large embeddings, db dumps, scratch corpora)
+/data/raw/
+/data/*.dump
+*.sqlite
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

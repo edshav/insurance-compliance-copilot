@@ -1,0 +1,57 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Status: spec-first, pre-scaffold
+
+This repo currently contains **only documentation** — no application code, no `package.json`, no build/test/lint commands, no commits yet. The architecture and key decisions are locked up front (see below); the app gets scaffolded in the first build task. Do not go looking for source files or runnable commands until the scaffold exists. When you scaffold it, add the local-dev/build/test commands to this file.
+
+The first build task is a **current-docs pass**: resolve the open framework decisions (T1–T6 in [DECISIONS.md](DECISIONS.md)) against up-to-date documentation, then record each choice back into `DECISIONS.md`. Use the `find-docs` skill for any library/SDK/API question rather than relying on training data — several TBD choices (UI framework, eval tooling, tracing vendor, model tiers) turn on current docs.
+
+## What this is
+
+A citation-grounded regulatory-compliance copilot over public-domain US insurance law. One linked system, two surfaces: a **RAG + evals backend** over state insurance statutes/regs, and an **agent-native review workbench** where the agent proposes a human-approved **diff to a structured compliance artifact**. The centerpiece loop: _question → cited law → grounded answer → flagged clause → minimal diff → human approval → audit trail._
+
+## Architecture — four layers
+
+Detail in [docs/architecture.md](docs/architecture.md); rationale in [DECISIONS.md](DECISIONS.md).
+
+1. **Retrieval** — ingest → contextual chunking → embed + BM25 index → hybrid retrieve (dense + sparse, RRF fusion) → rerank → generate with section-level citations → refuse-if-unsupported guard, all wrapped in an **agentic retrieval loop** (retrieval-as-a-tool: decide what/when to retrieve, rewrite the query, self-check sufficiency).
+2. **Evals** — offline golden Q&A set scored for faithfulness + citation accuracy, CI-gated. The credibility anchor of the whole project. See [docs/evals.md](docs/evals.md).
+3. **Agent / Copilot UI** — generative-UI answer cards + HITL accept/reject of a diff. Tools exposed via **MCP**; agent↔user surface via **AG-UI**.
+4. **Observability** — span-based tracing over OpenTelemetry GenAI semantic conventions (`invoke_agent → chat → execute_tool`, plus dedicated retriever/reranker spans).
+
+## Hard constraints — do not violate without updating DECISIONS.md
+
+These are locked decisions. Treat them as load-bearing; if a change would break one, surface it and update the decision log rather than silently diverging.
+
+- **Build the retrieval pipeline in its full shape from the start — never ship a naive `chunk → embed → top-k` core.** Retrofitting contextual chunking, a BM25 index, and the retrieval-as-a-tool loop onto a shipped naive core is effectively a rewrite (re-embedding, new index, restructured retrieval). This is the one shape locked up front for exactly this reason (D3).
+- **Single tool-calling agent — not a multi-agent system.** The orchestration that matters is the agentic _retrieval_ loop, not agent-to-agent delegation. Multi-_protocol_ (MCP + AG-UI), not multi-_agent_ (D4). A2A is deferred.
+- **Human-in-the-loop is the default, not an option.** Any change-proposing action lands as a diff on a _structured artifact_ (a register row, a schedule field — not loose prose) and requires explicit accept/reject before anything is written. Record the change, its citations, and the accept/reject as an audit trail.
+- **The refuse-if-unsupported guard is a centerpiece.** When retrieval doesn't support an answer, refuse rather than guess. It gets its own adversarial no-answer eval set, scored separately from faithfulness.
+- **Gate the agentic retrieval path by query complexity** so single-clause lookups don't pay the 3–10× token/latency cost of the full loop.
+- **GraphRAG is rejected for this corpus** — the evidence didn't hold up; hybrid dense+sparse covers the exact-term matching statute/section tokens need. Don't reintroduce it without new evidence.
+
+## Corpus licensing trap (read before touching ingestion)
+
+- **Use state-enacted statutes/regulations** (e.g. a state's Unfair Claims Settlement Practices Act + claims-handling regs). These are **public domain** under the edicts-of-government doctrine. Source from official state-legislature text or established public-law mirrors.
+- **Do NOT use the NAIC Model Laws compilation** — it is copyrighted ("© NAIC"). A state's _enacted_ version of substantially the same content is public domain; a private body's compilation/annotation is not. See [docs/corpus.md](docs/corpus.md).
+- Carry **section-level citation metadata** (title / chapter / section / subsection) through ingestion so every retrieved chunk and generated citation can name its exact source.
+
+## Eval discipline
+
+- **Error-analysis first.** Run the naive pipeline, review 20–50 real traces, cluster failure modes by hand (wrong passage? right passage wrong citation? hallucinated subsection? should-have-refused?), _then_ build metrics and the golden set from what actually fails. Don't start from a generic metric checklist.
+- **The headline before/after number must be measured on the insurance corpus** — never borrowed from vendor benchmarks. Commonly-cited contextual-retrieval lift figures come from non-legal corpora and are directional only.
+- **Keep retrieval evals and generation evals separable** so a regression points at the layer that broke.
+- **Citation accuracy is scored via citation-span checking** — the cited span must actually exist in the source and support the claim, not just be well-formed.
+- **Exclude numeric reserve/calculation questions** from the scored set — sentence-level faithfulness is unreliable on raw numbers.
+- Every failure surfaced by error-analysis becomes a **stored regression case** in the golden set.
+
+## Planned tech stack
+
+Next.js + TypeScript · LLM provider via the open source AI SDK · Postgres + pgvector (Supabase) · hybrid retrieval (dense + BM25, RRF, rerank) · MCP + AG-UI · OpenTelemetry GenAI tracing · CI + deploy on GitHub Actions + cloud platform for deploying and hosting web applications. Framework-level choices marked TBD (T1–T6) are resolved in the first build task and recorded in [DECISIONS.md](DECISIONS.md).
+
+## Conventions
+
+- **[DECISIONS.md](DECISIONS.md) is a living, graded deliverable.** When you make or resolve an architectural/framework decision, record it there with its status (DECIDED / TBD / DEFERRED) — including things deliberately _not_ built. Keep it honest.
+- **Deferred items are deliberate scope, not omissions** (online eval tier, guardrail spans, context/memory management, semantic caching, A2A). They're additive — they layer on without a rewrite. Don't pull them into the first version without a reason.
