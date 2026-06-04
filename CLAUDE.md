@@ -29,7 +29,7 @@ These are locked decisions. Treat them as load-bearing; if a change would break 
 - **Single tool-calling agent — not a multi-agent system.** The orchestration that matters is the agentic _retrieval_ loop, not agent-to-agent delegation. Multi-_protocol_ (MCP + AG-UI), not multi-_agent_ (D4). A2A is deferred.
 - **Human-in-the-loop is the default, not an option.** Any change-proposing action lands as a diff on a _structured artifact_ (a register row, a schedule field — not loose prose) and requires explicit accept/reject before anything is written. Record the change, its citations, and the accept/reject as an audit trail.
 - **The refuse-if-unsupported guard is a centerpiece.** When retrieval doesn't support an answer, refuse rather than guess. It gets its own adversarial no-answer eval set, scored separately from faithfulness.
-- **Gate the agentic retrieval path by query complexity** so single-clause lookups don't pay the 3–10× token/latency cost of the full loop.
+- **Gate the agentic retrieval path by query complexity** so single-clause lookups don't pay the 3–10× token/latency cost of the full loop. **Rule:** single-clause / single-entity → cheap path (one hybrid retrieve + rerank, no loop, no rewrite); multi-clause / cross-reference / sufficiency-uncertain → full loop. The loop and query rewriting are both behind the gate; a lightweight TF-IDF/SVM router suffices (D3).
 - **GraphRAG is rejected for this corpus** — the evidence didn't hold up; hybrid dense+sparse covers the exact-term matching statute/section tokens need. Don't reintroduce it without new evidence.
 
 ## Corpus licensing trap (read before touching ingestion)

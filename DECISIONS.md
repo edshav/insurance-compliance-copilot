@@ -20,7 +20,9 @@ Not naive `chunk → embed → top-k`. The pipeline is:
 
 > contextual chunking (prepend section context to each chunk) → embed **and** BM25 index → hybrid retrieve (dense + sparse, fused via Reciprocal Rank Fusion) → rerank → generate with section-level citations → refuse-if-unsupported guard
 
-…all wrapped in an **agentic retrieval loop** (retrieval-as-a-tool: the agent decides what/when to retrieve, rewrites the query, and self-checks retrieval sufficiency). The agentic path is **gated by query complexity** so single-clause lookups stay cheap.
+…all wrapped in an **agentic retrieval loop** (retrieval-as-a-tool: the agent decides what/when to retrieve, rewrites the query, and self-checks retrieval sufficiency). The agentic path is **gated by a query-complexity classifier** so single-clause lookups stay cheap.
+
+**Gate rule (the routing policy, stated so it isn't left implicit):** single-clause / single-entity lookups take the **cheap path** — one hybrid retrieve + rerank, **no loop, no query rewrite**; multi-clause, cross-reference, or sufficiency-uncertain queries escalate to the **full agentic loop** (rewrite → retrieve again → self-check). The loop _and_ query rewriting are both behind this gate — neither runs on the cheap path. A lightweight classifier (e.g. TF-IDF + SVM) is enough; legal/regulatory queries are among the most tractable to route, so the router itself stays cheap and is deliberately not over-built. Unconditional agentic retrieval would be over-engineering — the gate is what keeps this modern rather than over-built.
 
 This shape is locked up front because retrofitting it onto a shipped naive core is effectively a rewrite (re-embedding with contextual prefixes, standing up a BM25 index, restructuring retrieval as a tool-loop).
 
@@ -40,7 +42,9 @@ Generative-UI answer cards; for change-proposing actions, the agent proposes a d
 
 ## D7 — Observability: span-based OpenTelemetry GenAI · DECIDED (vendor TBD — see T5)
 
-Tracing from day one, span-based and hierarchical (`invoke_agent → chat → execute_tool`), over the **OpenTelemetry GenAI semantic conventions**, with dedicated retriever/reranker spans carrying chunk/score/version attributes.
+Tracing from day one, span-based and hierarchical (`invoke_agent → chat → execute_tool`), over the **OpenTelemetry GenAI semantic conventions**, with dedicated retriever/reranker spans carrying chunk/score/version attributes. Also capture **token-usage / cost spans** (`gen_ai.client.token.usage`, already defined in the conventions) — near-free, and it makes per-query cost visible from traces (which pairs with the D3 gate's cost story).
+
+**Spec caveat:** the OTel GenAI semantic conventions are still in **Development / experimental** status as of mid-2026 (agent/framework spans especially). **Pin the semconv version** and set `OTEL_SEMCONV_STABILITY_OPT_IN`; treat attribute names as subject to change. This is a known, managed risk, not a blocker.
 
 ## D8 — Repository structure: single repo, single package · DECIDED
 

@@ -43,7 +43,7 @@ The load-bearing layer, and the one whose shape is locked up front (retrofit = r
 - **Hybrid retrieval** — dense vector similarity **and** BM25/lexical, fused via Reciprocal Rank Fusion. Statute codes and policy-clause tokens need exact-term matching that pure vector search misses; hybrid specifically outperforms vector-only in legal/regulatory text.
 - **Reranking** — a reranker over the fused candidate set. Honest expectation: a _small incremental_ gain on top of contextual + hybrid, not the main lever.
 - **Citations + refuse guard** — every answer threads section-level citations; when retrieval doesn't support an answer, the system refuses rather than guessing.
-- **Agentic retrieval loop** — retrieval is a tool the agent invokes: it can rewrite/decompose the query, retrieve again, and self-check whether what it has is sufficient before answering. **Gate the agentic path by query complexity** so simple single-clause lookups don't pay the 3–10× token/latency cost.
+- **Agentic retrieval loop** — retrieval is a tool the agent invokes: it can rewrite/decompose the query, retrieve again, and self-check whether what it has is sufficient before answering. **Gate the agentic path by query complexity** so simple single-clause lookups don't pay the 3–10× token/latency cost: single-clause / single-entity lookups take the cheap path (one hybrid retrieve + rerank, **no loop, no rewrite**); multi-clause, cross-reference, or sufficiency-uncertain queries escalate to the loop. A lightweight TF-IDF/SVM classifier suffices (legal queries route well). Full routing rule in [DECISIONS.md](../DECISIONS.md) D3.
 - **Rejected:** GraphRAG for this corpus (evidence didn't hold up; hybrid covers the exact-match need).
 
 ## Layer 2 — Evals
@@ -60,6 +60,8 @@ See [evals.md](evals.md). Offline golden-set + faithfulness/citation + CI gate, 
 
 - Span-based, hierarchical tracing (`invoke_agent → chat → execute_tool`) over the **OpenTelemetry GenAI semantic conventions** (vendor-neutral).
 - Retrieval and reranking get **their own spans**, carrying retriever metadata (chunk id, similarity/rerank score, document version) so retrieval quality is debuggable from traces.
+- **Token-usage / cost spans** — capture `gen_ai.client.token.usage` (already in the conventions); near-free, and it makes per-query cost visible from traces, which pairs with the complexity gate's cost story.
+- **Spec caveat:** the OTel GenAI semantic conventions are still in **Development / experimental** status as of mid-2026 (agent/framework spans especially). **Pin the semconv version** and set `OTEL_SEMCONV_STABILITY_OPT_IN`; treat attribute names as subject to change. A managed risk, not a blocker.
 
 ## Phase-1 core vs. deferred
 
