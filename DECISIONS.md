@@ -36,23 +36,38 @@ A single tool-calling agent, not a multi-agent system. The orchestration that ma
 
 Offline golden Q&A set (`question → authoritative answer + cited statute subsection`), scored for faithfulness and citation accuracy, wired into CI as a quality gate. Methodology is **error-analysis-first**: review 20–50 real traces and cluster failure modes _before_ building eval infrastructure, then build metrics from what's actually failing. Numeric reserve/calculation questions are excluded from the scored set. See [docs/evals.md](docs/evals.md).
 
-## D6 — Agent / Copilot UI: generative UI + HITL · DECIDED (framework TBD — see T4)
+## D6 — Agent / Copilot UI: generative UI + HITL · DECIDED (framework resolved — see D9/T4)
 
-Generative-UI answer cards; for change-proposing actions, the agent proposes a diff to a structured artifact and requires human accept/reject before writing. Protocol altitude is explicit: tools/data exposed via **MCP**, the agent↔user surface via **AG-UI**.
+Generative-UI answer cards; for change-proposing actions, the agent proposes a diff to a structured artifact and requires human accept/reject before writing — **this substance is unchanged**. Tools/data are exposed via **MCP**. The agent↔user surface was originally specified as **AG-UI**; that sub-decision was **reversed in D9** (AG-UI has no SolidJS client) in favor of **TanStack AI's typed SSE streaming**. MCP remains the one standardized protocol; see D9 for the reversal rationale and the tradeoff (loss of AG-UI's standardized agent-UI protocol).
 
 ## D7 — Observability: span-based OpenTelemetry GenAI · DECIDED (vendor TBD — see T5)
 
 Tracing from day one, span-based and hierarchical (`invoke_agent → chat → execute_tool`), over the **OpenTelemetry GenAI semantic conventions**, with dedicated retriever/reranker spans carrying chunk/score/version attributes. Also capture **token-usage / cost spans** (`gen_ai.client.token.usage`, already defined in the conventions) — near-free, and it makes per-query cost visible from traces (which pairs with the D3 gate's cost story).
 
+**Emission (resolved in D9):** TanStack AI's `otelMiddleware` (`@tanstack/ai/middlewares/otel`) generates this hierarchy natively — a root span per `chat()`, child spans per agent-loop iteration, grandchild spans per tool call — with GenAI-semconv attributes and token/duration histograms. So the span shape above is largely **provided by the SDK** rather than hand-instrumented; the custom work is the dedicated retriever/reranker spans. The vendor _backend_ (Braintrust / LangSmith / OTel-native) is still open (T5).
+
 **Spec caveat:** the OTel GenAI semantic conventions are still in **Development / experimental** status as of mid-2026 (agent/framework spans especially). **Pin the semconv version** and set `OTEL_SEMCONV_STABILITY_OPT_IN`; treat attribute names as subject to change. This is a known, managed risk, not a blocker.
 
 ## D8 — Repository structure: single repo, single package · DECIDED
 
-One git repository, one `package.json` (the Next.js app) — **not** a workspace monorepo (pnpm/Turborepo/Nx), and not polyrepo. This is one linked system with a single deploy target (cloud platform for deploying and hosting web applications) and a shared core: the section-level citation metadata and retrieval logic thread through ingest → retrieve → generate → eval, so every component is an importer of the same core on one release cadence. That is the canonical single-package profile; workspace tooling would add config, build orchestration, and cross-package wiring whose payoff only arrives with a second deployable or a published package — neither of which exists here.
+One git repository, one `package.json` (the TanStack Start app — see D9) — **not** a workspace monorepo (pnpm/Turborepo/Nx), and not polyrepo. This is one linked system with a single deploy target (cloud platform for deploying and hosting web applications) and a shared core: the section-level citation metadata and retrieval logic thread through ingest → retrieve → generate → eval, so every component is an importer of the same core on one release cadence. That is the canonical single-package profile; workspace tooling would add config, build orchestration, and cross-package wiring whose payoff only arrives with a second deployable or a published package — neither of which exists here.
 
-Boundaries are kept by **domain folders** (`src/ingest`, `src/retrieval`, `src/agent`, `src/evals`, `src/observability`, `src/shared`, `src/app`) plus an **import-boundary lint rule** (ESLint `no-restricted-imports` or dependency-cruiser) so modules import each other's public index, not internals — monorepo-grade separation of concerns without the plumbing. Evals and ingestion are scripts in this package (they exercise the real pipeline), and MCP tools are served from a Next.js route via the open source AI SDK (the agent is in-process, not a separate consumer).
+Boundaries are kept by **domain folders** (`src/ingest`, `src/retrieval`, `src/agent`, `src/evals`, `src/observability`, `src/shared`, `src/routes`) plus an **import-boundary lint rule** (ESLint `no-restricted-imports` or dependency-cruiser) so modules import each other's public index, not internals — monorepo-grade separation of concerns without the plumbing. Evals and ingestion are scripts in this package (they exercise the real pipeline). The agent loop runs **in-process** via TanStack AI's `chat()`; MCP tools are exposed at an HTTP endpoint (a TanStack Start server route) and consumed **provider-routed** (`mcpTool({ server_url })` — the model provider connects to that endpoint as a remote MCP server), which means the MCP endpoint must be remotely reachable rather than an in-process stdio client. See D9.
 
 **Graduate to workspaces only when** one becomes true: (1) the MCP server must run as a standalone process consumed by something other than the web app; (2) ingestion/evals grow heavy or polyglot deps (e.g. a Python sidecar) unwanted in the web app's install; (3) a second deployable appears (e.g. a re-indexing worker). Extracting a clean folder into `packages/` later is a mechanical refactor; the asymmetry (splitting out is cheap, merging over-split packages back is not) is why this starts simple.
+
+## D9 — Framework stack: TanStack Start (Solid) + TanStack AI · DECIDED (resolves T4; reverses the AG-UI part of D6) · 2026-06-04
+
+Replaces the originally-planned **Next.js + React + AG-UI/CopilotKit** stack with a cohesive, single-vendor TanStack stack:
+
+- **Meta-framework / UI:** **TanStack Start** on **SolidJS** (`@tanstack/solid-start` + `@tanstack/solid-router`) — full-document SSR, streaming, server functions, Vite-based. Replaces Next.js.
+- **Agent / chat layer:** **TanStack AI** (`@tanstack/ai` + a provider adapter + `@tanstack/ai-solid` hooks) — provider-agnostic (OpenAI / Anthropic / Gemini / Ollama), type-safe, streaming + tool calling. This is the concrete resolution of "the open source AI SDK."
+
+**Why.** (1) One designed-to-interlock stack (Start + Router + Query + AI) instead of stitching Next.js + a separate AI SDK + CopilotKit. (2) `@tanstack/ai-solid` ships first-class Solid bindings where most AI SDKs have dropped Solid — so Solid + TanStack AI is the _natural_ pairing, not a compromise. (3) Solid's fine-grained reactivity suits streaming-token / generative-UI answer cards (signal-per-delta, no virtual-DOM diffing). (4) **TanStack AI's `otelMiddleware` natively emits the D7 span hierarchy** (root per `chat()` → child per agent-loop iteration → grandchild per tool call) with GenAI-semconv attributes + token/duration histograms — so the observability layer is largely provided, not hand-rolled.
+
+**The reversal (kept honest).** AG-UI (D6) is **retired** as the agent↔user surface: it has **no SolidJS client** — its only supported frontend clients are CopilotKit (React) and Terminal+Agent. The agent↔user surface becomes **TanStack AI's typed SSE streaming**. We verified AG-UI _could_ have been preserved on Solid via its framework-agnostic core (`@ag-ui/core` / `@ag-ui/client` are framework-neutral — subscribe to the event observable, map events to Solid signals, hand-build the UI) and deliberately chose **stack cohesion over preserving the protocol**. **Tradeoff acknowledged:** we lose AG-UI's standardized, cross-vendor agent-UI protocol and the interop / "protocol-literacy" signal it carried — this weakens the "multi-protocol" framing in D4. **MCP remains the one standardized protocol**, now exposed **provider-routed** under TanStack AI (`mcpTool({ server_url })`: the model provider connects to our MCP endpoint as a remote server), not via an in-process MCP client. Net: MCP survives; its topology shifts to a remotely-reachable HTTP endpoint.
+
+**Risk (managed).** TanStack Start's Solid target and TanStack AI are both **young (pre-1.0 / early)** — a real churn/debugging risk for a project whose pitch is credibility. Mitigation: pin exact versions, keep the agent-UI layer thin, and treat the retrieval/evals core (D3/D5) — which is framework-independent — as the part that must not slip. SolidJS itself (1.x) is stable; the maturity risk is concentrated in Start-on-Solid and TanStack AI. **Revisit trigger:** if Start-on-Solid or `@tanstack/ai-solid` proves unstable during the build, the fallback is TanStack Start + **React** (which restores AG-UI/CopilotKit), not a return to Next.js.
 
 ---
 
@@ -60,11 +75,11 @@ Boundaries are kept by **domain folders** (`src/ingest`, `src/retrieval`, `src/a
 
 | #      | Decision                      | Notes                                                                                                                   |
 | ------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **T1** | LLM model + embedding model   | LLM provider; pick the specific model tier + embedding model and record cost/latency tradeoffs.                         |
+| **T1** | LLM model + embedding model   | SDK resolved (D9): **TanStack AI** + a provider adapter (e.g. `@tanstack/ai-anthropic`). Still TBD: specific model tier + embedding model + cost/latency tradeoffs. |
 | **T2** | Chunking parameters           | Chunk size / overlap / section-boundary strategy for statute text; record what error-analysis shows.                    |
 | **T3** | Reranker                      | Which reranker; budget its _incremental_ contribution honestly (it's a small delta on top of contextual + hybrid).      |
-| **T4** | Copilot UI framework          | CopilotKit/AG-UI vs Mastra (TS-native orchestration) vs hand-rolled. Decide against current docs.                       |
-| **T5** | Eval tooling + tracing vendor | Ragas/DeepEval vs alternatives; Braintrust vs LangSmith vs OTel-native. Must emit OTel GenAI spans regardless.          |
+| **T4** | Copilot UI framework          | **RESOLVED (D9):** TanStack Start (SolidJS) + `@tanstack/ai-solid`. CopilotKit/AG-UI rejected — no SolidJS client.       |
+| **T5** | Eval tooling + tracing vendor | Tracing **emission** resolved (D9): TanStack AI `otelMiddleware` emits OTel GenAI spans. Still TBD: eval tooling (Ragas/DeepEval/…) + tracing **backend** (Braintrust/LangSmith/OTel-native). |
 | **T6** | Corpus: state selection       | One or two states with a rich public trail (DOI bulletins, market-conduct exams). See [docs/corpus.md](docs/corpus.md). |
 
 ---

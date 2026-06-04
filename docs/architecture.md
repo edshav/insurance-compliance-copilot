@@ -28,7 +28,7 @@ Four layers. The shape was validated against mid-2026 best practice before any f
         │ AGENT / COPILOT UI             │      │ EVALS                      │
         │  generative-UI answer cards    │      │  golden Q&A → faithfulness │
         │  HITL accept/reject of a diff  │      │  + citation accuracy →     │
-        │  tools: MCP · UI: AG-UI        │      │  CI quality gate           │
+        │  tools: MCP · UI: TanStack AI  │      │  CI quality gate           │
         └────────────────────────────────┘      └────────────────────────────┘
 
         everything traced: span-based, OpenTelemetry GenAI conventions
@@ -54,11 +54,11 @@ See [evals.md](evals.md). Offline golden-set + faithfulness/citation + CI gate, 
 
 - Generative-UI answer cards (cited passage + source links + impact view).
 - HITL: the agent proposes a diff to a structured artifact; a human accepts/rejects before any write.
-- **Protocol altitude is explicit:** tools/data exposed via **MCP**; the agent↔user surface via **AG-UI**. A **single tool-calling agent** is the right altitude — multi-_protocol_, not multi-_agent_.
+- **Protocol altitude is explicit:** tools/data exposed via **MCP**; the agent↔user surface via **TanStack AI's typed SSE streaming** (AG-UI retired — it has no SolidJS client; see [DECISIONS.md](../DECISIONS.md) D9). A **single tool-calling agent** is the right altitude — multi-_protocol_ (MCP remains the one standardized protocol), not multi-_agent_.
 
 ## Layer 4 — Observability
 
-- Span-based, hierarchical tracing (`invoke_agent → chat → execute_tool`) over the **OpenTelemetry GenAI semantic conventions** (vendor-neutral).
+- Span-based, hierarchical tracing (`invoke_agent → chat → execute_tool`) over the **OpenTelemetry GenAI semantic conventions** (vendor-neutral) — **emitted natively by TanStack AI's `otelMiddleware`** (root per `chat()` → child per agent-loop iteration → grandchild per tool call), so this hierarchy is largely SDK-provided rather than hand-instrumented (see [DECISIONS.md](../DECISIONS.md) D9). The vendor _backend_ stays open (T5).
 - Retrieval and reranking get **their own spans**, carrying retriever metadata (chunk id, similarity/rerank score, document version) so retrieval quality is debuggable from traces.
 - **Token-usage / cost spans** — capture `gen_ai.client.token.usage` (already in the conventions); near-free, and it makes per-query cost visible from traces, which pairs with the complexity gate's cost story.
 - **Spec caveat:** the OTel GenAI semantic conventions are still in **Development / experimental** status as of mid-2026 (agent/framework spans especially). **Pin the semconv version** and set `OTEL_SEMCONV_STABILITY_OPT_IN`; treat attribute names as subject to change. A managed risk, not a blocker.

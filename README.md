@@ -45,7 +45,7 @@ Four layers — see [docs/architecture.md](docs/architecture.md) for detail.
 ┌─ Agent / Copilot UI ────────────┐    ┌─ Evals ─────────────────────────────┐
 │ generative-UI answer cards      │    │ golden Q&A set → faithfulness +     │
 │ HITL accept/reject of a diff    │    │ citation-accuracy → CI quality gate │
-│ tools via MCP · UI via AG-UI    │    │ (error-analysis-first methodology)  │
+│ tools: MCP · UI: TanStack AI    │    │ (error-analysis-first methodology)  │
 └─────────────────────────────────┘    └─────────────────────────────────────┘
 ```
 
@@ -65,11 +65,11 @@ State-enacted insurance statutes and regulations (e.g. a state's Unfair Claims S
 
 | Concern       | Choice                                                                     |
 | ------------- | -------------------------------------------------------------------------- |
-| App           | Next.js (latest) + TypeScript                                              |
-| LLM           | LLM provider via the open source AI SDK                                    |
+| App           | TanStack Start (SolidJS, latest) + TypeScript                              |
+| LLM           | LLM provider via TanStack AI (provider-agnostic open source AI SDK)        |
 | Vector store  | Postgres + pgvector (Supabase)                                             |
 | Retrieval     | Hybrid dense + sparse (BM25), RRF fusion, reranking, agentic loop          |
-| Copilot UI    | Generative UI + human-in-the-loop — **framework TBD** (see DECISIONS)      |
+| Copilot UI    | Generative UI + HITL via TanStack AI + `@tanstack/ai-solid` (see DECISIONS D9) |
 | Observability | Span-based tracing over OpenTelemetry GenAI semantic conventions           |
 | Evals         | Golden-set + faithfulness/citation, CI-gated — **tooling TBD**             |
 | CI / deploy   | GitHub Actions · cloud platform for deploying and hosting web applications |
@@ -84,7 +84,7 @@ This is deliberately **not** a claims-automation or damage-estimation product (L
 
 A **reference-grounding prototype, not filing-ready legal determinations.** It surfaces and cites controlling regulatory text and proposes human-reviewed changes; it does not render authoritative compliance rulings, and numeric reserve/calculation questions are intentionally out of the scored eval set (sentence-level faithfulness scoring is unreliable on raw numbers).
 
-**MVP scope is deliberately narrow** — one state's claims-handling regulations, one structured artifact type, and the single review loop above. A **single tool-calling agent**, not a multi-agent system; MCP/AG-UI and observability surface only what that one loop needs. The UI optimizes for provenance, diff visibility, and reviewability — not agent theatrics. Deferred tiers are listed in the roadmap and [DECISIONS.md](DECISIONS.md).
+**MVP scope is deliberately narrow** — one state's claims-handling regulations, one structured artifact type, and the single review loop above. A **single tool-calling agent**, not a multi-agent system; MCP (tools) + the TanStack AI agent-UI layer and observability surface only what that one loop needs. The UI optimizes for provenance, diff visibility, and reviewability — not agent theatrics. Deferred tiers are listed in the roadmap and [DECISIONS.md](DECISIONS.md).
 
 ## Roadmap
 

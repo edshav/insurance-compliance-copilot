@@ -18,7 +18,7 @@ Detail in [docs/architecture.md](docs/architecture.md); rationale in [DECISIONS.
 
 1. **Retrieval** — ingest → contextual chunking → embed + BM25 index → hybrid retrieve (dense + sparse, RRF fusion) → rerank → generate with section-level citations → refuse-if-unsupported guard, all wrapped in an **agentic retrieval loop** (retrieval-as-a-tool: decide what/when to retrieve, rewrite the query, self-check sufficiency).
 2. **Evals** — offline golden Q&A set scored for faithfulness + citation accuracy, CI-gated. The credibility anchor of the whole project. See [docs/evals.md](docs/evals.md).
-3. **Agent / Copilot UI** — generative-UI answer cards + HITL accept/reject of a diff. Tools exposed via **MCP**; agent↔user surface via **AG-UI**.
+3. **Agent / Copilot UI** — generative-UI answer cards + HITL accept/reject of a diff. Tools exposed via **MCP**; agent↔user surface via **TanStack AI's typed SSE streaming** (AG-UI retired — see [DECISIONS.md](DECISIONS.md) D9).
 4. **Observability** — span-based tracing over OpenTelemetry GenAI semantic conventions (`invoke_agent → chat → execute_tool`, plus dedicated retriever/reranker spans).
 
 ## Hard constraints — do not violate without updating DECISIONS.md
@@ -26,7 +26,7 @@ Detail in [docs/architecture.md](docs/architecture.md); rationale in [DECISIONS.
 These are locked decisions. Treat them as load-bearing; if a change would break one, surface it and update the decision log rather than silently diverging.
 
 - **Build the retrieval pipeline in its full shape from the start — never ship a naive `chunk → embed → top-k` core.** Retrofitting contextual chunking, a BM25 index, and the retrieval-as-a-tool loop onto a shipped naive core is effectively a rewrite (re-embedding, new index, restructured retrieval). This is the one shape locked up front for exactly this reason (D3).
-- **Single tool-calling agent — not a multi-agent system.** The orchestration that matters is the agentic _retrieval_ loop, not agent-to-agent delegation. Multi-_protocol_ (MCP + AG-UI), not multi-_agent_ (D4). A2A is deferred.
+- **Single tool-calling agent — not a multi-agent system.** The orchestration that matters is the agentic _retrieval_ loop, not agent-to-agent delegation. Multi-_protocol_ (MCP for tools + TanStack AI's SSE streaming for the agent↔user surface), not multi-_agent_ (D4). AG-UI was retired (D9); MCP remains the one standardized protocol. A2A is deferred.
 - **Human-in-the-loop is the default, not an option.** Any change-proposing action lands as a diff on a _structured artifact_ (a register row, a schedule field — not loose prose) and requires explicit accept/reject before anything is written. Record the change, its citations, and the accept/reject as an audit trail.
 - **The refuse-if-unsupported guard is a centerpiece.** When retrieval doesn't support an answer, refuse rather than guess. It gets its own adversarial no-answer eval set, scored separately from faithfulness.
 - **Gate the agentic retrieval path by query complexity** so single-clause lookups don't pay the 3–10× token/latency cost of the full loop. **Rule:** single-clause / single-entity → cheap path (one hybrid retrieve + rerank, no loop, no rewrite); multi-clause / cross-reference / sufficiency-uncertain → full loop. The loop and query rewriting are both behind the gate; a lightweight TF-IDF/SVM router suffices (D3).
@@ -49,7 +49,7 @@ These are locked decisions. Treat them as load-bearing; if a change would break 
 
 ## Planned tech stack
 
-Next.js + TypeScript · LLM provider via the open source AI SDK · Postgres + pgvector (Supabase) · hybrid retrieval (dense + BM25, RRF, rerank) · MCP + AG-UI · OpenTelemetry GenAI tracing · CI + deploy on GitHub Actions + cloud platform for deploying and hosting web applications. Framework-level choices marked TBD (T1–T6) are resolved in the first build task and recorded in [DECISIONS.md](DECISIONS.md).
+TanStack Start (SolidJS) + TypeScript · LLM provider via **TanStack AI** (provider-agnostic open source AI SDK) · Postgres + pgvector (Supabase) · hybrid retrieval (dense + BM25, RRF, rerank) · MCP + TanStack AI streaming · OpenTelemetry GenAI tracing (via TanStack AI `otelMiddleware`) · CI + deploy on GitHub Actions + cloud platform for deploying and hosting web applications. The framework stack is resolved in [DECISIONS.md](DECISIONS.md) D9 (resolving T4); the remaining TBDs (T1–T3, T5, T6) are resolved in the first build task.
 
 ## Conventions
 
