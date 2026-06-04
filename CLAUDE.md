@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This repo currently contains **only documentation** — no application code, no `package.json`, no build/test/lint commands. The architecture and key decisions are locked up front (see below); the app gets scaffolded in the first build task. Do not go looking for source files or runnable commands until the scaffold exists. When you scaffold it, add the local-dev/build/test commands to this file.
 
-The first build task is a **current-docs pass**: resolve the open framework decisions (T1–T6 in [DECISIONS.md](DECISIONS.md)) against up-to-date documentation, then record each choice back into `DECISIONS.md`. Use the `find-docs` skill for any library/SDK/API question rather than relying on training data — several TBD choices (UI framework, eval tooling, tracing vendor, model tiers) turn on current docs.
+The **current-docs pass is complete**: T1–T6 are now resolved or strategy-resolved in [DECISIONS.md](DECISIONS.md) (D9–D14). Residual values are **tuning** (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) deliberately deferred to D5 error-analysis, not open docs questions. **The next build task is the scaffold.** Use the `find-docs` skill for any library/SDK/API question rather than relying on training data. When you scaffold, add the local-dev/build/test commands to this file.
 
 ## What this is
 
@@ -49,7 +49,7 @@ These are locked decisions. Treat them as load-bearing; if a change would break 
 
 ## Planned tech stack
 
-TanStack Start (SolidJS) + TypeScript · LLM via **TanStack AI** (provider-agnostic open source AI SDK) → **Gemini** (Pro for the full agentic loop) + co-located **Cloudflare Workers AI** (cheap path + candidate embeddings/rerank) · Postgres + pgvector (Supabase, reached from Workers via Hyperdrive) · hybrid retrieval (dense + BM25 via Postgres FTS, RRF, rerank) · MCP + TanStack AI streaming · OpenTelemetry GenAI tracing (via TanStack AI `otelMiddleware`) · CI on GitHub Actions, deploy on **Cloudflare Workers** (+ AI Gateway). The framework stack is resolved in [DECISIONS.md](DECISIONS.md) D9 (T4); host + LLM providers in D10/D11 (resolving T1, candidate-resolving T3); the remaining TBDs (T2, T5, T6) are resolved in the first build task.
+TanStack Start (SolidJS) + TypeScript · LLM via **TanStack AI** (provider-agnostic open source AI SDK) → **Gemini** (Pro for the full agentic loop) + co-located **Cloudflare Workers AI** (cheap path + candidate embeddings/rerank) · Postgres + pgvector (Supabase, reached from Workers via Hyperdrive) · hybrid retrieval (dense + BM25 via Postgres FTS, RRF, rerank) · MCP + TanStack AI streaming · OpenTelemetry GenAI tracing (via TanStack AI `otelMiddleware`) → **Langfuse** (OTLP backend + score/dataset store) · evals via **Promptfoo** (CI gate; custom provider = real pipeline, custom JS assertions) · CI on GitHub Actions, deploy on **Cloudflare Workers** (+ AI Gateway). Corpus: **California** claims-handling law (Ins. Code §790.03 + 10 CCR §2695). All T-decisions are now resolved in [DECISIONS.md](DECISIONS.md): T4→D9, T1/T3→D10/D11, T6→D12, T2(strategy)→D13, T5→D14; residual tuning is deferred to D5 error-analysis.
 
 ## Conventions
 
