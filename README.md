@@ -2,13 +2,13 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D14); the app scaffold is the next build task. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
 A compliance reviewer asks a question against the controlling regulations and gets a cited answer plus a reviewable, human-approved change:
 
-> _"Does our denial-letter SOP meet the claims-handling response-timeline requirements in a state's Unfair Claims Settlement Practices Act?"_
+> _"Does our denial-letter SOP meet the claims-handling response-timeline requirements in California's Fair Claims Settlement Practices Regulations (10 CCR §2695)?"_
 
 1. **Retrieve** the controlling statute/regulation passages.
 2. **Answer**, grounded in those passages with section-level citations — or **refuse** if retrieval doesn't support an answer.
@@ -54,27 +54,27 @@ Four layers — see [docs/architecture.md](docs/architecture.md) for detail.
 - Golden Q&A set built from authoritative regulator material — each item is `question → authoritative answer + the statute subsection it cites`.
 - Scored for **faithfulness** and **citation accuracy**; the README will lead with a _measured_ before/after number on this corpus (naive retrieval → the full pipeline), not a claimed one.
 - An **adversarial no-answer set** scores the system on _correctly refusing_ when no retrieved passage supports an answer — the refuse guard is a centerpiece, so it gets its own eval, separate from faithfulness.
-- Wired into CI: a GitHub Action blocks merges below a quality threshold.
+- Wired into CI via **Promptfoo**: a GitHub Action runs the golden set on every PR (the real pipeline as a custom provider; faithfulness + citation-span checks as custom JS assertions), blocks merges below the quality threshold, and posts the before/after comparison. Traces land in **Langfuse** (OTel-native), which doubles as the score/dataset store for error-analysis.
 - See [docs/evals.md](docs/evals.md).
 
 ## Corpus & licensing
 
-State-enacted insurance statutes and regulations (e.g. a state's Unfair Claims Settlement Practices Act and its claims-handling regs) — **public domain as government edicts**. Sourced from official state-legislature text / established public-law mirrors, **not** the NAIC's branded Model Laws compilation (which is copyrighted). See [docs/corpus.md](docs/corpus.md).
+**California's enacted claims-handling law** — Insurance Code **§790.03** (Unfair Insurance Practices Act; §790.03(h) enumerates the unfair claims-settlement practices) plus the Fair Claims Settlement Practices Regulations (**10 CCR §2695**) — **public domain as government edicts**. The golden set is mined from **California DOI market-conduct examination reports**, which cite the exact §790.03 / §2695 sections an insurer allegedly violated — regulator-authored ground-truth citations, not reverse-engineered. Sourced from official state text, **not** the NAIC's branded Model Laws compilation (which is copyrighted). New York is the designated, deferred second state. See [docs/corpus.md](docs/corpus.md) and [DECISIONS.md](DECISIONS.md) D12.
 
 ## Tech stack
 
-| Concern       | Choice                                                                     |
-| ------------- | -------------------------------------------------------------------------- |
-| App           | TanStack Start (SolidJS, latest) + TypeScript                              |
-| LLM           | LLM provider via TanStack AI (provider-agnostic open source AI SDK)        |
-| Vector store  | Postgres + pgvector (Supabase)                                             |
-| Retrieval     | Hybrid dense + sparse (BM25), RRF fusion, reranking, agentic loop          |
-| Copilot UI    | Generative UI + HITL via TanStack AI + `@tanstack/ai-solid` (see DECISIONS D9) |
-| Observability | Span-based tracing over OpenTelemetry GenAI semantic conventions           |
-| Evals         | Golden-set + faithfulness/citation, CI-gated — **tooling TBD**             |
-| CI / deploy   | GitHub Actions · cloud platform for deploying and hosting web applications |
+| Concern       | Choice                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------- |
+| App           | TanStack Start (SolidJS) + TypeScript                                                   |
+| LLM           | Gemini Pro (full loop) + co-located Cloudflare Workers AI (cheap path), via TanStack AI |
+| Vector store  | Postgres + pgvector (Supabase), reached from Workers via Hyperdrive                     |
+| Retrieval     | Hybrid dense + sparse (BM25 via Postgres FTS), RRF fusion, reranking, agentic loop      |
+| Copilot UI    | Generative UI + HITL via TanStack AI + `@tanstack/ai-solid` (see DECISIONS D9)          |
+| Observability | OpenTelemetry GenAI spans (TanStack AI `otelMiddleware`) → Langfuse                     |
+| Evals         | Golden-set faithfulness + citation-span checks, CI-gated via Promptfoo                  |
+| CI / deploy   | GitHub Actions · Cloudflare Workers (+ AI Gateway)                                      |
 
-Framework-level choices marked **TBD** are resolved in the first build task and recorded in [DECISIONS.md](DECISIONS.md).
+All framework-level choices are now resolved — see D9–D14 in [DECISIONS.md](DECISIONS.md). The only residuals are deliberate **tuning** values (embedding model + dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that the error-analysis-first discipline sets from real traces rather than guessing up front.
 
 ## Prior art
 
@@ -96,4 +96,4 @@ A **reference-grounding prototype, not filing-ready legal determinations.** It s
 
 ## Local development
 
-To be filled in once the framework decisions are made and the app is scaffolded.
+Framework decisions are resolved ([DECISIONS.md](DECISIONS.md), D9–D14); the app is **not yet scaffolded**. Local-dev / build / test commands will be added here once the scaffold lands — the next build task. Per the D10 de-risk spike, the scaffold is `@tanstack/cli create --framework Solid --deployment cloudflare --package-manager pnpm`, deploying to Cloudflare Workers.
