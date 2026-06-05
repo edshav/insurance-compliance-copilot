@@ -81,6 +81,35 @@ Host the TanStack Start app on **Cloudflare Workers** (Workers **Paid**, ~$5/mo 
 
 **Risk + de-risk gate.** The official Cloudflare guide's entrypoint is `@tanstack/react-start/server-entry` — **React-flavored**; our D9 stack is Start-on-**Solid**, younger and off the documented happy-path. **Gate:** before committing the build to this host, run a throwaway **Start-on-Solid → Workers deploy spike** (hello-world SSR + one streamed `env.AI` call). If the Solid target won't deploy cleanly, the D9 React fallback _also_ restores the documented Cloudflare path — so that fallback is now doubly motivated.
 
+### D10 — Spike result · ✅ PASS · 2026-06-04
+
+The de-risk gate was executed (spec: [docs/superpowers/specs/2026-06-04-d10-solid-workers-spike-design.md](docs/superpowers/specs/2026-06-04-d10-solid-workers-spike-design.md); plan: [docs/superpowers/plans/2026-06-04-d10-solid-workers-spike.md](docs/superpowers/plans/2026-06-04-d10-solid-workers-spike.md)). **All five acceptance criteria passed on a live deploy** (`https://icc-d10-spike.<subdomain>.workers.dev`). The D9 React fallback is **not** triggered; proceed to the real scaffold on Start-on-Solid + Workers.
+
+- **Deploy:** `wrangler deploy` succeeded; worker startup 15 ms; binding `env.AI → AI` confirmed in the deploy output.
+- **SSR:** server HTML carried the rendered marker + embedded router state `s:"success",ssr:!0` (real SSR, not an empty hydration shell).
+- **Streaming:** `env.AI.run('@cf/meta/llama-3.2-1b-instruct', { stream: true })` relayed token-by-token SSE through a **Solid server route**; a real browser rendered tokens incrementally to `status: done`.
+- **Clean runtime:** `wrangler tail` showed `outcome: ok`, `exceptions: []`, `status 200` for every request — no `nodejs_compat`/module-resolution errors. Notably **`cpuTime ≈ 1 ms` on a `wallTime ≈ 450 ms` streaming request**, confirming this section's CPU-vs-wall-clock cost thesis on real hardware (the worker bills ~1 ms while awaiting the AI binding for ~450 ms).
+
+**Resolved facts carried into the real scaffold (the spike's durable output — code discarded per Approach A):**
+
+- **Scaffolder:** the non-deprecated CLI is **`@tanstack/cli create`** (`create-start-app` is deprecated). `--framework Solid --deployment cloudflare --package-manager pnpm` works and **wires the Cloudflare integration for Solid automatically** — the React-only-happy-path concern in the gate above proved **narrower than feared**: the scaffolder's `--deployment cloudflare` adapter is Solid-compatible, so no hand-assembly was needed.
+- **Entrypoint:** `wrangler.jsonc` `"main": "@tanstack/solid-start/server-entry"` resolves directly (the `src/server.ts` `createServerEntry` fallback was unnecessary). Working config:
+
+  ```jsonc
+  {
+    "compatibility_date": "2026-06-04",
+    "compatibility_flags": ["nodejs_compat"],
+    "main": "@tanstack/solid-start/server-entry",
+    "observability": { "enabled": true },
+    "ai": { "binding": "AI" } // add manually; then `wrangler types` to type env.AI
+  }
+  ```
+
+  `vite.config.ts` plugin order (scaffolder-generated): `cloudflare({ viteEnvironment: { name: 'ssr' } })` → `tanstackStart()` (from `@tanstack/solid-start/plugin/vite`) → `solidPlugin({ ssr: true })`.
+
+- **Versions on the green build:** `@tanstack/solid-start@1.168.20`, `@tanstack/solid-router@1.170.11`, `solid-js@1.9.13`, `@cloudflare/vite-plugin@1.40.0`, `wrangler@4.98.0`, `vite@8.0.16`, `typescript@6.0.3`, `vite-plugin-solid@2.11.12`. **Bleeding-edge (Vite 8 / TS 6; scaffold pins `@tanstack/* latest`, unpinned) — pin exact versions at real-scaffold time** per the D9 maturity-risk note.
+- **Package manager:** pnpm (invoke scripts as `pnpm run <script>` — `pnpm deploy` is a reserved built-in). Tailwind v4 is included by the scaffolder and cannot be opted out via flag (harmless).
+
 ## D11 — LLM providers: Gemini (reasoning) + Cloudflare Workers AI (co-located retrieval stack) · DECIDED (resolves T1's provider half) · 2026-06-04
 
 A **two-provider topology**, enabled by hosting on Workers (D10). This is still a **single tool-calling agent** (D4) — only the _model behind each path_ differs.
