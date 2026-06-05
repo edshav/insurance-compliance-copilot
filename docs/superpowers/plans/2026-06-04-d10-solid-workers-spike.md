@@ -6,7 +6,7 @@
 
 **Architecture:** Scaffold a throwaway Solid TanStack Start app in a sibling dir outside the repo, hand-assemble the Cloudflare integration (the official guide is React-only), add one SSR page + one server route that streams `env.AI`, `wrangler deploy` it, verify the gate against a live `*.workers.dev` URL, then record the verdict in DECISIONS.md and delete the dir.
 
-**Tech Stack:** TanStack Start (Solid) · `@tanstack/solid-router` · `@cloudflare/vite-plugin` · Wrangler · Cloudflare Workers AI (`@cf/meta/llama-3.2-1b-instruct`).
+**Tech Stack:** TanStack Start (Solid) · `@tanstack/solid-router` · pnpm · `@cloudflare/vite-plugin` · Wrangler · Cloudflare Workers AI (`@cf/meta/llama-3.2-1b-instruct`).
 
 **Spec:** [docs/superpowers/specs/2026-06-04-d10-solid-workers-spike-design.md](../specs/2026-06-04-d10-solid-workers-spike-design.md)
 
@@ -16,8 +16,9 @@
 
 - **No TDD / no unit tests.** Verification is the 5 acceptance checks in Task 5 (curl + browser + `wrangler tail`). The spec lists automated tests as out of scope. Do not add Vitest/Playwright.
 - **The spike code is never committed.** It lives in a sibling throwaway dir and is `rm -rf`'d in Task 6. The _only_ commit to this repo is the DECISIONS.md verdict update (Task 6). `create-start-app` may `git init` the throwaway dir — ignore that; it's discarded.
-- **Paths.** The repo is `/Users/edshav/projects/insurance-compliance-copilot`. The spike dir is its sibling: `/Users/edshav/projects/insurance-compliance-copilot-d10-spike` (referred to below as `$SPIKE`). Run npm/wrangler commands from inside `$SPIKE`.
+- **Paths.** The repo is `/Users/edshav/projects/insurance-compliance-copilot`. The spike dir is its sibling: `/Users/edshav/projects/insurance-compliance-copilot-d10-spike` (referred to below as `$SPIKE`). Run pnpm/wrangler commands from inside `$SPIKE`.
 - **Two hard handoffs to the user** (interactive, cannot run headlessly): `wrangler login` (Task 0) and the `create-start-app` prompts if no non-interactive flag exists (Task 1). Pause and ask; do not fake them.
+- **Package manager: pnpm** (what the TanStack docs use; pnpm-as-PM is distinct from the pnpm _workspaces_ D8 rejects). Use `pnpm` throughout. **Invoke scripts as `pnpm run <script>`** — `pnpm deploy` is a reserved pnpm built-in and would NOT run the `deploy` script. Use `pnpm dlx <tool>` for one-off tools before they're installed, `pnpm exec <tool>` once they're project deps.
 
 ---
 
@@ -25,26 +26,26 @@
 
 **Files:** none (environment setup).
 
-- [ ] **Step 1: Confirm Node + npm are present**
+- [ ] **Step 1: Confirm Node + pnpm are present**
 
-Run: `node --version && npm --version`
-Expected: Node ≥ 20, npm ≥ 10. If Node < 20, stop and tell the user to upgrade (TanStack Start + Vite require modern Node).
+Run: `node --version && pnpm --version`
+Expected: Node ≥ 20, pnpm ≥ 9 (10.x is present here). If `pnpm` is missing, run `corepack enable pnpm`. If Node < 20, stop and tell the user to upgrade (TanStack Start + Vite require modern Node).
 
 - [ ] **Step 2: Confirm Wrangler is available**
 
-Run: `npx wrangler --version`
+Run: `pnpm dlx wrangler --version`
 Expected: prints a Wrangler version (4.x or later). Downloads on first use — that's fine.
 
 - [ ] **Step 3: Establish Cloudflare auth (HANDOFF)**
 
-Run: `npx wrangler whoami`
+Run: `pnpm dlx wrangler whoami`
 
 - If it prints an account email/ID → already authed, continue.
-- If it says "not authenticated" → **pause and hand off to the user.** Ask them to either run `npx wrangler login` (opens browser OAuth) in their terminal, **or** provide a `CLOUDFLARE_API_TOKEN` (and `CLOUDFLARE_ACCOUNT_ID` if multiple accounts) you can export. Do not proceed past this step until `npx wrangler whoami` succeeds.
+- If it says "not authenticated" → **pause and hand off to the user.** Ask them to either run `pnpm dlx wrangler login` (opens browser OAuth) in their terminal, **or** provide a `CLOUDFLARE_API_TOKEN` (and `CLOUDFLARE_ACCOUNT_ID` if multiple accounts) you can export. Do not proceed past this step until `pnpm dlx wrangler whoami` succeeds.
 
 - [ ] **Step 4: Confirm Workers AI is reachable on this account**
 
-Run: `npx wrangler ai models 2>&1 | head -20`
+Run: `pnpm dlx wrangler ai models 2>&1 | head -20`
 Expected: a list of available models including `@cf/meta/llama-3.2-1b-instruct`. If the command errors with an entitlement/plan message, surface it to the user — Workers AI must be enabled (free tier is sufficient).
 
 ---
@@ -57,19 +58,19 @@ Expected: a list of available models including `@cf/meta/llama-3.2-1b-instruct`.
 
 - [ ] **Step 1: Discover the scaffolder's non-interactive flags**
 
-Run: `npx create-start-app@latest --help 2>&1 | head -40`
-Read the output for a framework/template flag (e.g. `--framework solid`, `--template solid`, or `--add-ons`) and a non-interactive flag (e.g. `--yes`/`--no-git`). Note the exact flag names — they drive the next step.
+Run: `pnpm dlx create-start-app@latest --help 2>&1 | head -40`
+Read the output for a framework/template flag (e.g. `--framework solid`, `--template solid`, or `--add-ons`), a **package-manager flag** (`--package-manager pnpm`), and a non-interactive flag (e.g. `--yes`/`--no-git`). Note the exact flag names — they drive the next step.
 
 - [ ] **Step 2: Scaffold into the sibling dir (Solid target)**
 
 If a non-interactive Solid flag exists, run it (substitute the real flag from Step 1), e.g.:
 
 ```bash
-npx create-start-app@latest /Users/edshav/projects/insurance-compliance-copilot-d10-spike \
-  --framework solid --no-git
+pnpm dlx create-start-app@latest /Users/edshav/projects/insurance-compliance-copilot-d10-spike \
+  --framework solid --package-manager pnpm --no-git
 ```
 
-If the scaffolder has **no** non-interactive Solid path, **HANDOFF**: ask the user to run `npx create-start-app@latest /Users/edshav/projects/insurance-compliance-copilot-d10-spike` in their terminal and select **Solid** (and minimal/no add-ons) at the prompts. Resume once `$SPIKE` exists.
+If the scaffolder has **no** non-interactive Solid path, **HANDOFF**: ask the user to run `pnpm dlx create-start-app@latest /Users/edshav/projects/insurance-compliance-copilot-d10-spike` in their terminal and select **Solid**, **pnpm** as the package manager, and minimal/no add-ons at the prompts. Resume once `$SPIKE` exists.
 
 - [ ] **Step 3: Verify it is actually a Solid project**
 
@@ -81,7 +82,7 @@ Expected: dependencies include `solid-js`, `@tanstack/solid-router`, and `@tanst
 Run:
 
 ```bash
-cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npm install && npm run build
+cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm install && pnpm run build
 ```
 
 Expected: install completes and `vite build` exits 0 (a baseline Solid SSR build before any Cloudflare changes). If the stock scaffold won't build, that's a finding — record it and consider it an early partial-fail signal (note it for Task 6, but continue trying the Cloudflare integration).
@@ -101,7 +102,7 @@ Expected: install completes and `vite build` exits 0 (a baseline Solid SSR build
 Run:
 
 ```bash
-cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npm install -D @cloudflare/vite-plugin wrangler
+cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm add -D @cloudflare/vite-plugin wrangler
 ```
 
 Expected: both install without peer-dependency errors.
@@ -163,7 +164,7 @@ In `$SPIKE/package.json`, ensure the `scripts` block includes (keep the scaffold
 ```json
 {
   "scripts": {
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "pnpm run build && wrangler deploy",
     "cf-typegen": "wrangler types"
   }
 }
@@ -174,7 +175,7 @@ In `$SPIKE/package.json`, ensure the `scripts` block includes (keep the scaffold
 Run:
 
 ```bash
-cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npm run cf-typegen
+cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm run cf-typegen
 ```
 
 Expected: generates `worker-configuration.d.ts` exposing an `Env` with `AI: Ai`. If it warns about no bindings, re-check that `wrangler.jsonc` has the `ai` block.
@@ -184,7 +185,7 @@ Expected: generates `worker-configuration.d.ts` exposing an `Env` with `AI: Ai`.
 Run:
 
 ```bash
-cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npm run build
+cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm run build
 ```
 
 Expected: exit 0. A failure here (vite/cloudflare plugin incompatibility with the Solid Start build) is a **primary gate signal** — capture the exact error for Task 6 before attempting fixes.
@@ -268,7 +269,7 @@ The static `#ssr-marker` text is the SSR proof (Task 5 greps for it in raw HTML)
 Run:
 
 ```bash
-cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npm run build
+cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm run build
 ```
 
 Expected: exit 0.
@@ -317,14 +318,14 @@ export const Route = createFileRoute("/api/stream")({
 });
 ```
 
-If `npm run cf-typegen` (Task 2) typed `env.AI.run` precisely, the `as ReadableStream` cast may be unnecessary — keep it; it's harmless and avoids a type error if the binding type is loose.
+If `pnpm run cf-typegen` (Task 2) typed `env.AI.run` precisely, the `as ReadableStream` cast may be unnecessary — keep it; it's harmless and avoids a type error if the binding type is loose.
 
 - [ ] **Step 2: Confirm the build passes**
 
 Run:
 
 ```bash
-cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npm run build
+cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm run build
 ```
 
 Expected: exit 0. A build/type failure that traces to `cloudflare:workers` not resolving means the cloudflare vite plugin isn't providing the worker env — record it for Task 6 (it's a real integration finding).
@@ -340,7 +341,7 @@ Expected: exit 0. A build/type failure that traces to `cloudflare:workers` not r
 Run:
 
 ```bash
-cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npm run deploy
+cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm run deploy
 ```
 
 Expected: build succeeds, `wrangler deploy` uploads, and the output prints a `https://icc-d10-spike.<subdomain>.workers.dev` URL. **Capture that URL** as `$URL` for the checks below.
@@ -364,7 +365,7 @@ Open `$URL` in a browser, click **"Stream from env.AI"**, and confirm the `#ai-o
 
 - [ ] **Step 5: ✅ Acceptance check 4 — no runtime/`nodejs_compat` errors**
 
-In one terminal: `cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && npx wrangler tail` (run in background). In another, re-hit `curl -N -s "$URL/api/stream" >/dev/null` and reload `$URL`.
+In one terminal: `cd /Users/edshav/projects/insurance-compliance-copilot-d10-spike && pnpm exec wrangler tail` (run in background). In another, re-hit `curl -N -s "$URL/api/stream" >/dev/null` and reload `$URL`.
 Expected: `wrangler tail` shows the requests with **no** uncaught exceptions, no `nodejs_compat`/module-resolution errors, no `env.AI` errors. Stop the tail when done.
 
 - [ ] **Step 6: Tally the gate**
