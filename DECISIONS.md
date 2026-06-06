@@ -262,6 +262,22 @@ The React-side answer to the question D15 asked for Solid — CSS foundation + a
 
 ---
 
+## D18 — React re-scaffold landed (executes D16/D17, replacing the Solid build `057426a`) · DONE · 2026-06-06
+
+The pending re-scaffold flagged in D16 is done — the app on disk is now **TanStack Start (React)** on Cloudflare Workers, a verified-green bare hello-world.
+
+**How.** Generated via `@tanstack/cli create --framework React --deployment cloudflare --package-manager pnpm --toolchain eslint --add-ons shadcn,tanstack-query --no-examples`, then merged into the single-package repo root (D8). The Solid build was removed **surgically** (overwrite-in-place of code/config; all docs, `.gitignore`, `.prettierignore`, `prettier.config.js` preserved) rather than `git revert`-ed — `057426a` is not the tip, so a revert would have collided with the later React doc commits and undone the `.gitignore` modernization.
+
+**Stack realized.** `@tanstack/react-start` 1.168.24 + `@tanstack/react-router` 1.170.15 + React 19.2.7; Tailwind v4 (4.3.0) + shadcn/ui (new-york / zinc) on the unified `radix-ui` (1.5.0) primitive — the Base-UI escape hatch stays available via `shadcn --base`; TanStack Query wired through `@tanstack/react-router-ssr-query` 1.167.1 (parity with the prior Solid `solid-router-ssr-query`). The D17 **TanStack AI** surface is deferred to M3 — the CLI `ai` add-on was deliberately **not** taken (it scaffolds a generic chat UI on a non-Gemini backend; the agent surface is built deliberately per D17/D11).
+
+**Hardening (replicated from the Solid scaffold).** Exact-pinned every dep (D9 — no `^`/`latest`); `vite.config.ts` plugin order `devtools → cloudflare({ viteEnvironment: { name: 'ssr' } }) → tailwindcss → tanstackStart → react` (the #6806 ESM-resolution mitigation); strict `tsconfig` (`react-jsx` + full no-unused/strict set); `@tanstack/eslint-config` + the same rule customizations; `wrangler.jsonc` with the React server-entry, `nodejs_compat`, `observability`, and deferred AI/Hyperdrive binding comments; `onlyBuiltDependencies` incl. `workerd`/`unrs-resolver`; `typecheck` + `cf-types` scripts. The bespoke "island/lagoon" starter theme the CLI injected into `styles.css` was trimmed to the shadcn token set.
+
+**Verified green.** `pnpm run build` (client + SSR worker bundle), `pnpm run typecheck`, `pnpm run lint`, and a live `pnpm dev` SSR smoke — a shadcn/Radix `Button` server-rendered through `workerd` with Tailwind v4 classes and TanStack Start's `s:"success",ssr:!0` hydration markers.
+
+**Closes / supersedes.** Settles D17's "exact dependency pins" open item (pins now in `package.json` + `pnpm-lock.yaml`); retires the on-disk-Solid caveat in D16. Decided knobs: toolchain = **ESLint + Prettier** (not Biome); add-ons = **`shadcn` + `tanstack-query`**. The `§`/#6223 and #3468/#5208 binding-access edges remain feature-time concerns (M1+), as noted in D17.
+
+---
+
 ## First-build-task resolutions (current-docs pass)
 
 The T-items below were the open decisions for the first build task. **All are now resolved or strategy-resolved** (D9–D14); the table is kept as the resolution ledger. The only residuals are **tuning** values (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that D5's error-analysis-first discipline _requires_ be set from real traces, not guessed up front — those are flagged inline, not left open.

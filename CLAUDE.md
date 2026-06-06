@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status: scaffolded (bare app), pre-feature-work
 
-The app is **scaffolded** as of 2026-06-06: TanStack Start on Cloudflare Workers, exact-pinned deps. **On 2026-06-06 the framework decision pivoted to TanStack Start + React (D16)** with a **Tailwind v4 + shadcn/ui (Radix, Base-UI escape hatch) + TanStack AI streaming** UI (D17) — superseding D9's Solid target and D15's Kobalte. ⚠️ The scaffold _on disk_ is still the now-superseded **Solid** build (commit `057426a`, Tailwind v4 + Kobalte); the React re-scaffold is a **pending task** — treat **React** as the target for all new UI work, but note the Commands/Layout below still describe the current Solid scaffold until it's migrated. It is currently a **bare hello-world** — the retrieval/agent/eval features (M1–M3 in the [README roadmap](README.md)) are **not built yet**. The architecture and framework decisions are locked up front (D1–D17); residual values are **tuning** (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) deliberately deferred to D5 error-analysis. Use the `find-docs` skill for any library/SDK/API question rather than relying on training data.
+The app is **scaffolded** as of 2026-06-06: **TanStack Start (React)** on Cloudflare Workers, exact-pinned deps. The framework pivoted Solid→React (D16) with a **Tailwind v4 + shadcn/ui (Radix, Base-UI escape hatch) + TanStack AI streaming** UI (D17) — superseding D9's Solid target and D15's Kobalte. The **React re-scaffold has landed** (D18), replacing the superseded Solid build (commit `057426a`, Tailwind v4 + Kobalte) and verified green (build + typecheck + lint + live SSR smoke). It is currently a **bare hello-world** — the retrieval/agent/eval features (M1–M3 in the [README roadmap](README.md)) are **not built yet**; the TanStack AI surface (D17) is deferred to M3. The architecture and framework decisions are locked up front (D1–D18); residual values are **tuning** (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) deliberately deferred to D5 error-analysis. Use the `find-docs` skill for any library/SDK/API question rather than relying on training data.
 
 ### Commands (pnpm; `pnpm deploy` is reserved — use `pnpm run deploy`)
 
@@ -12,13 +12,13 @@ The app is **scaffolded** as of 2026-06-06: TanStack Start on Cloudflare Workers
 - `pnpm run build` — production build (client + SSR worker bundle to `dist/`). Auto-generates `src/routeTree.gen.ts`.
 - `pnpm run typecheck` — `tsc --noEmit`.
 - `pnpm run lint` / `pnpm run format` — ESLint (flat config, `@tanstack/eslint-config`) / Prettier + `eslint --fix`.
-- `pnpm test` — Vitest (`@solidjs/testing-library`, jsdom). No tests yet.
+- `pnpm test` — Vitest (`@testing-library/react`, jsdom). No tests yet.
 - `pnpm run deploy` — `build` then `wrangler deploy`.
 - `pnpm run cf-types` — regenerate the typed Cloudflare `env` after editing `wrangler.jsonc` bindings.
 
 ### Layout
 
-`src/routes/` (file-based routing; `__root.tsx` is the document shell), `src/router.tsx`, `src/styles.css` (Tailwind v4 `@import` + `@theme` tokens). Config: `vite.config.ts` (plugin order: `devtools → cloudflare → tailwindcss → tanstackStart → solid`), `wrangler.jsonc` (bindings added per-feature — AI/Hyperdrive land in M1). The D8 domain folders (`src/ingest`, `src/retrieval`, `src/agent`, `src/evals`, `src/observability`, `src/shared`) don't exist yet — create them as M1 begins, with the import-boundary lint rule.
+`src/routes/` (file-based routing; `__root.tsx` is the document shell), `src/router.tsx` (TanStack Router + `setupRouterSsrQueryIntegration`), `src/styles.css` (Tailwind v4 `@import` + `@theme` tokens + the shadcn new-york/zinc token set), `src/components/ui/` + `src/lib/utils.ts` (`cn`) + `components.json` (shadcn copy-in; aliased via `#/*` → `./src/*`), `src/integrations/tanstack-query/` (QueryClient provider + devtools). Config: `vite.config.ts` (plugin order: `devtools → cloudflare → tailwindcss → tanstackStart → react`), `wrangler.jsonc` (React server-entry; bindings added per-feature — AI/Hyperdrive land in M1). The D8 domain folders (`src/ingest`, `src/retrieval`, `src/agent`, `src/evals`, `src/observability`, `src/shared`) don't exist yet — create them as M1 begins, with the import-boundary lint rule.
 
 ## What this is
 

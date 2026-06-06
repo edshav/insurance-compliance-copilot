@@ -1,19 +1,21 @@
 import { defineConfig } from 'vite'
 import { devtools } from '@tanstack/devtools-vite'
+
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+
+import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-
-import { tanstackStart } from '@tanstack/solid-start/plugin/vite'
-
-import solidPlugin from 'vite-plugin-solid'
 import { cloudflare } from '@cloudflare/vite-plugin'
 
-export default defineConfig({
+const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tailwindcss(),
     tanstackStart(),
-    solidPlugin({ ssr: true }),
+    viteReact(),
   ],
 })
+
+export default config

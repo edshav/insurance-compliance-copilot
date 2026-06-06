@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D17; the framework pivoted to **React** in D16/D17, superseding the earlier Solid choice). The scaffold on disk is still the superseded Solid build; a **React re-scaffold** is the next build task. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D18). The app is scaffolded: a verified-green bare **TanStack Start (React)** app on Cloudflare Workers. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
@@ -75,7 +75,7 @@ Four layers — see [docs/architecture.md](docs/architecture.md) for detail.
 | Evals         | Golden-set faithfulness + citation-span checks, CI-gated via Promptfoo                  |
 | CI / deploy   | GitHub Actions · Cloudflare Workers (+ AI Gateway)                                      |
 
-All framework-level choices are now resolved — see D9–D17 in [DECISIONS.md](DECISIONS.md) (the framework pivoted Solid→React in D16/D17). The only residuals are deliberate **tuning** values (embedding model + dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that the error-analysis-first discipline sets from real traces rather than guessing up front.
+All framework-level choices are now resolved — see D9–D18 in [DECISIONS.md](DECISIONS.md). The only residuals are deliberate **tuning** values (embedding model + dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that the error-analysis-first discipline sets from real traces rather than guessing up front.
 
 ## Prior art
 
@@ -97,7 +97,7 @@ A **reference-grounding prototype, not filing-ready legal determinations.** It s
 
 ## Local development
 
-The app is **scaffolded** — a bare TanStack Start app on Cloudflare Workers. ⚠️ The scaffold **on disk** is still the now-superseded **Solid** build (Tailwind v4 + Kobalte, [DECISIONS.md](DECISIONS.md) D15); the framework decision has since pivoted to **React** (Tailwind v4 + shadcn/ui, D16/D17), so a **React re-scaffold** precedes feature work (M1–M3).
+The app is **scaffolded** — a bare **TanStack Start (React)** app on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17), verified green (build + typecheck + lint + SSR smoke). Feature work (M1–M3) is next.
 
 ```sh
 pnpm install

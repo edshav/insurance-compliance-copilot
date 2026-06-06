@@ -1,9 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "insurance-compliance-copilot",
-  "compatibility_date": "2026-06-04",
+  "compatibility_date": "2026-06-05",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/solid-start/server-entry",
+  "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true }
   // Bindings added as features land (keeps the scaffold a clean hello-world):
   //   "ai": { "binding": "AI" }              → M1, when the Workers AI cheap path / embeddings are wired (D11)
