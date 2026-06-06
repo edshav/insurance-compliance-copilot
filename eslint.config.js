@@ -22,6 +22,8 @@ export default [
         {
           patterns: [
             {
+              // `regex` not `group`: ESLint's group matcher is gitignore-style where
+              // '#' is a comment char, so '#/*' patterns are silently dropped.
               regex:
                 '^#/(shared|ingest|retrieval|agent|evals|observability)/.+',
               message:
