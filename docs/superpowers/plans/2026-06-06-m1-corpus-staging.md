@@ -144,14 +144,10 @@ Insert a new config object into the exported array, after the existing rules blo
         {
           patterns: [
             {
-              group: [
-                '#/shared/*',
-                '#/ingest/*',
-                '#/retrieval/*',
-                '#/agent/*',
-                '#/evals/*',
-                '#/observability/*',
-              ],
+              // NOTE: use `regex`, not `group`. ESLint's `group` matcher is
+              // gitignore-style, where `#` is a comment char, so `#/shared/*`
+              // patterns are silently dropped and never match. `regex` works.
+              regex: '^#/(shared|ingest|retrieval|agent|evals|observability)/.+',
               message:
                 'Import a domain through its public surface (e.g. "#/shared"), not its internals. See DECISIONS D8.',
             },
