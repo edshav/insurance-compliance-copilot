@@ -3,16 +3,30 @@ node_modules/
 .pnp
 .pnp.js
 
-# Next.js / build output
-.next/
-out/
-build/
+# Build output (TanStack Start / Vite / Nitro)
 dist/
+dist-ssr/
+.output/
+.nitro/
+.tanstack/
+.vinxi/
+__unconfig*
+
+# Cloudflare Workers / Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Generated types
+worker-configuration.d.ts
 
 # Environment / secrets
 .env
 .env.*
 !.env.example
+
+# Local overrides
+*.local
 
 # Logs
 *.log

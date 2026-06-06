@@ -2,11 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Status: spec-first, pre-scaffold
+## Status: scaffolded (bare app), pre-feature-work
 
-This repo currently contains **only documentation** — no application code, no `package.json`, no build/test/lint commands. The architecture and key decisions are locked up front (see below); the app gets scaffolded in the first build task. Do not go looking for source files or runnable commands until the scaffold exists. When you scaffold it, add the local-dev/build/test commands to this file.
+The app is **scaffolded and green** as of 2026-06-06 (D15): TanStack Start (Solid) on Cloudflare Workers, Tailwind v4 + Kobalte, exact-pinned deps. It is currently a **bare hello-world** — the retrieval/agent/eval features (M1–M3 in the [README roadmap](README.md)) are **not built yet**. The architecture and framework decisions are locked up front (D1–D15); residual values are **tuning** (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) deliberately deferred to D5 error-analysis. Use the `find-docs` skill for any library/SDK/API question rather than relying on training data.
 
-The **current-docs pass is complete**: T1–T6 are now resolved or strategy-resolved in [DECISIONS.md](DECISIONS.md) (D9–D14). Residual values are **tuning** (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) deliberately deferred to D5 error-analysis, not open docs questions. **The next build task is the scaffold.** Use the `find-docs` skill for any library/SDK/API question rather than relying on training data. When you scaffold, add the local-dev/build/test commands to this file.
+### Commands (pnpm; `pnpm deploy` is reserved — use `pnpm run deploy`)
+
+- `pnpm dev` — local dev server on :3000 (Vite + `@cloudflare/vite-plugin` → workerd; SSR).
+- `pnpm run build` — production build (client + SSR worker bundle to `dist/`). Auto-generates `src/routeTree.gen.ts`.
+- `pnpm run typecheck` — `tsc --noEmit`.
+- `pnpm run lint` / `pnpm run format` — ESLint (flat config, `@tanstack/eslint-config`) / Prettier + `eslint --fix`.
+- `pnpm test` — Vitest (`@solidjs/testing-library`, jsdom). No tests yet.
+- `pnpm run deploy` — `build` then `wrangler deploy`.
+- `pnpm run cf-types` — regenerate the typed Cloudflare `env` after editing `wrangler.jsonc` bindings.
+
+### Layout
+
+`src/routes/` (file-based routing; `__root.tsx` is the document shell), `src/router.tsx`, `src/styles.css` (Tailwind v4 `@import` + `@theme` tokens). Config: `vite.config.ts` (plugin order: `devtools → cloudflare → tailwindcss → tanstackStart → solid`), `wrangler.jsonc` (bindings added per-feature — AI/Hyperdrive land in M1). The D8 domain folders (`src/ingest`, `src/retrieval`, `src/agent`, `src/evals`, `src/observability`, `src/shared`) don't exist yet — create them as M1 begins, with the import-boundary lint rule.
 
 ## What this is
 

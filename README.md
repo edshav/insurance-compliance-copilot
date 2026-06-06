@@ -96,4 +96,14 @@ A **reference-grounding prototype, not filing-ready legal determinations.** It s
 
 ## Local development
 
-Framework decisions are resolved ([DECISIONS.md](DECISIONS.md), D9–D14); the app is **not yet scaffolded**. Local-dev / build / test commands will be added here once the scaffold lands — the next build task. Per the D10 de-risk spike, the scaffold is `@tanstack/cli create --framework Solid --deployment cloudflare --package-manager pnpm`, deploying to Cloudflare Workers.
+The app is **scaffolded and building** (a bare TanStack Start (Solid) app on Cloudflare Workers, Tailwind v4 + Kobalte — [DECISIONS.md](DECISIONS.md) D15); feature work (M1–M3) is next.
+
+```sh
+pnpm install
+pnpm dev            # local dev server on :3000 (Vite + Cloudflare plugin → workerd, SSR)
+pnpm run build      # client + SSR worker bundle → dist/
+pnpm run typecheck  # tsc --noEmit
+pnpm run lint       # ESLint (flat config)
+pnpm test           # Vitest (none yet)
+pnpm run deploy     # build + wrangler deploy to Cloudflare Workers
+```
