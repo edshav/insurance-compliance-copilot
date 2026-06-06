@@ -3,19 +3,27 @@ import { z } from 'zod'
 export const instrumentSchema = z.enum(['Ins. Code', '10 CCR'])
 export type Instrument = z.infer<typeof instrumentSchema>
 
+const httpsUrlSchema = z.url().refine((u) => u.startsWith('https://'), {
+  message: 'must be an https:// URL',
+})
+
+// YYYY-MM-DD. If `z.iso.date()` is unavailable in this zod version, fall back to
+// z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be an ISO date (YYYY-MM-DD)').
+const isoDateSchema = z.iso.date()
+
 export const citationPathSchema = z.object({
   jurisdiction: z.literal('CA'),
   instrument: instrumentSchema,
-  section: z.string(),
+  section: z.string().min(1),
   subsectionPath: z.array(z.string()),
 })
 export type CitationPath = z.infer<typeof citationPathSchema>
 
 export const corpusNodeSchema = z.object({
-  label: z.string(),
+  label: z.string().min(1),
   heading: z.string().optional(),
   path: citationPathSchema,
-  citation: z.string(),
+  citation: z.string().min(1),
   text: z.string(),
   get children() {
     return z.array(corpusNodeSchema)
@@ -23,13 +31,23 @@ export const corpusNodeSchema = z.object({
 })
 export type CorpusNode = z.infer<typeof corpusNodeSchema>
 
+/** Per-section provenance passed to the parser; the manifest extends this with `file`. */
+export const sectionMetaSchema = z.object({
+  instrument: instrumentSchema,
+  section: z.string().min(1),
+  url: httpsUrlSchema,
+  retrievedDate: isoDateSchema,
+  sourceDocVersion: z.string().min(1),
+})
+export type SectionMeta = z.infer<typeof sectionMetaSchema>
+
 export const corpusDocumentSchema = z.object({
   source: z.object({
-    url: z.url(),
-    retrievedDate: z.string(),
+    url: httpsUrlSchema,
+    retrievedDate: isoDateSchema,
     instrument: instrumentSchema,
-    sectionLabel: z.string(),
-    sourceDocVersion: z.string(),
+    sectionLabel: z.string().min(1),
+    sourceDocVersion: z.string().min(1),
   }),
   root: corpusNodeSchema,
 })
@@ -37,26 +55,8 @@ export type CorpusDocument = z.infer<typeof corpusDocumentSchema>
 
 export const corpusManifestSchema = z.object({
   corpus: z.literal('ca'),
-  asOf: z.string(),
-  version: z.string(),
-  sections: z.array(
-    z.object({
-      file: z.string(),
-      instrument: instrumentSchema,
-      section: z.string(),
-      url: z.url(),
-      retrievedDate: z.string(),
-      sourceDocVersion: z.string(),
-    }),
-  ),
+  asOf: isoDateSchema,
+  version: z.string().min(1),
+  sections: z.array(sectionMetaSchema.extend({ file: z.string().min(1) })),
 })
 export type CorpusManifest = z.infer<typeof corpusManifestSchema>
-
-/** Per-section provenance passed to the parser. */
-export interface SectionMeta {
-  instrument: Instrument
-  section: string
-  url: string
-  retrievedDate: string
-  sourceDocVersion: string
-}

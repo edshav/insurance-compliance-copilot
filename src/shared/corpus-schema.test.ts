@@ -19,6 +19,16 @@ describe('corpusNodeSchema', () => {
     const bad = { ...leaf, text: undefined }
     expect(corpusNodeSchema.safeParse(bad).success).toBe(false)
   })
+
+  it('accepts empty text on a structural (section-level) node', () => {
+    const node = { label: '§ 2695.7', path: { jurisdiction: 'CA', instrument: '10 CCR', section: '2695.7', subsectionPath: [] }, citation: '10 CCR § 2695.7', text: '', children: [] }
+    expect(corpusNodeSchema.safeParse(node).success).toBe(true)
+  })
+
+  it('rejects a node with an empty citation', () => {
+    const bad = { label: '(1)', path: { jurisdiction: 'CA', instrument: '10 CCR', section: '2695.7', subsectionPath: ['b', '1'] }, citation: '', text: 'x', children: [] }
+    expect(corpusNodeSchema.safeParse(bad).success).toBe(false)
+  })
 })
 
 describe('corpusDocumentSchema', () => {
@@ -34,5 +44,18 @@ describe('corpusDocumentSchema', () => {
       root: { ...leaf, label: '§ 2695.7', path: { ...leaf.path, subsectionPath: [] }, citation: '10 CCR § 2695.7', text: '', children: [] },
     }
     expect(corpusDocumentSchema.safeParse(doc).success).toBe(true)
+  })
+
+  it('rejects a document whose source url is not https', () => {
+    const doc = {
+      source: { url: 'http://example.gov/2695.7', retrievedDate: '2026-06-06', instrument: '10 CCR', sectionLabel: '§ 2695.7', sourceDocVersion: '1' },
+      root: { label: '§ 2695.7', path: { jurisdiction: 'CA', instrument: '10 CCR', section: '2695.7', subsectionPath: [] }, citation: '10 CCR § 2695.7', text: '', children: [] },
+    }
+    expect(corpusDocumentSchema.safeParse(doc).success).toBe(false)
+  })
+
+  it('rejects a document missing its root', () => {
+    const doc = { source: { url: 'https://example.gov/2695.7', retrievedDate: '2026-06-06', instrument: '10 CCR', sectionLabel: '§ 2695.7', sourceDocVersion: '1' } }
+    expect(corpusDocumentSchema.safeParse(doc).success).toBe(false)
   })
 })
