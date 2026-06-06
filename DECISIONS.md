@@ -2,7 +2,7 @@
 
 An architecture decision log. Locked decisions are recorded first; framework-level choices marked **TBD** are resolved in the first build task (a current-docs pass) and filled in here. This file is a graded deliverable for the demo — keep it honest, including the things deliberately _not_ built.
 
-Status legend: **DECIDED** · **TBD** (open, resolve before depending on it) · **DEFERRED** (intentionally out of the first version).
+Status legend: **DECIDED** · **TBD** (open, resolve before depending on it) · **DEFERRED** (intentionally out of the first version) · **SUPERSEDED** (replaced by a later decision; kept for the honest trail).
 
 ---
 
@@ -58,6 +58,8 @@ Boundaries are kept by **domain folders** (`src/ingest`, `src/retrieval`, `src/a
 
 ## D9 — Framework stack: TanStack Start (Solid) + TanStack AI · DECIDED (resolves T4; reverses the AG-UI part of D6) · 2026-06-04
 
+> **Partly SUPERSEDED (2026-06-06).** The _framework target_ (Solid) is reversed by **D16** — TanStack Start now runs on **React**. The **TanStack AI** half stands (now `@tanstack/ai-react`, the more mature adapter). The AG-UI retirement rationale below is revisited by **D17**: AG-UI becomes a preserved future drop-in (via TanStack AI's bidirectional AG-UI compliance), not a hard retirement.
+
 Replaces the originally-planned **Next.js + React + AG-UI/CopilotKit** stack with a cohesive, single-vendor TanStack stack:
 
 - **Meta-framework / UI:** **TanStack Start** on **SolidJS** (`@tanstack/solid-start` + `@tanstack/solid-router`) — full-document SSR, streaming, server functions, Vite-based. Replaces Next.js.
@@ -70,6 +72,8 @@ Replaces the originally-planned **Next.js + React + AG-UI/CopilotKit** stack wit
 **Risk (managed).** TanStack Start's Solid target and TanStack AI are both **young (pre-1.0 / early)** — a real churn/debugging risk for a project whose pitch is credibility. Mitigation: pin exact versions, keep the agent-UI layer thin, and treat the retrieval/evals core (D3/D5) — which is framework-independent — as the part that must not slip. SolidJS itself (1.x) is stable; the maturity risk is concentrated in Start-on-Solid and TanStack AI. **Revisit trigger:** if Start-on-Solid or `@tanstack/ai-solid` proves unstable during the build, the fallback is TanStack Start + **React** (which restores AG-UI/CopilotKit), not a return to Next.js.
 
 ## D10 — Cloud host: Cloudflare Workers (with co-located Workers AI) · DECIDED · 2026-06-04
+
+> **Amended by D16 (2026-06-06).** The host choice (Cloudflare Workers) stands unchanged. The de-risk spike below ran on **Solid**; the React pivot (D16) lands the app on Cloudflare's **documented happy-path** entrypoint (`@tanstack/react-start/server-entry`) — the React-flavored path this section flagged as off-our-path is now _our_ path, so the host choice is more supported under React, not less. React-on-Workers sharp edges are catalogued in **D17**.
 
 Host the TanStack Start app on **Cloudflare Workers** (Workers **Paid**, ~$5/mo — the free plan's 10 ms CPU cap is too tight). TanStack Start is host-agnostic (Nitro-based; targets include Workers, Netlify, Vercel, Railway, Fly, Node/Bun), so this is a free choice — and the deciding factor is **co-location**: one platform serves the web app _and_, via the `env.AI` binding, the retrieval-support models — embeddings + reranker + a cheap-path LLM — at zero egress and one bill (D11).
 
@@ -111,6 +115,8 @@ The de-risk gate was executed (spec: [docs/superpowers/specs/2026-06-04-d10-soli
 - **Package manager:** pnpm (invoke scripts as `pnpm run <script>` — `pnpm deploy` is a reserved built-in). Tailwind v4 is included by the scaffolder and cannot be opted out via flag — **ratified (not merely tolerated) in D15**, paired with Kobalte for accessible primitives.
 
 ## D11 — LLM providers: Gemini (reasoning) + Cloudflare Workers AI (co-located retrieval stack) · DECIDED (resolves T1's provider half) · 2026-06-04
+
+> **Unaffected by D16 (the React pivot).** The provider topology is framework-independent; only the client hook layer changes (`@tanstack/ai-solid` → `@tanstack/ai-react`). `@tanstack/ai-gemini` + the Workers AI `env.AI` bindings are identical under React.
 
 A **two-provider topology**, enabled by hosting on Workers (D10). This is still a **single tool-calling agent** (D4) — only the _model behind each path_ differs.
 
@@ -176,7 +182,9 @@ T5 has two halves; they resolve to **two best-of-breed, open-source tools** rath
 
 ## D15 — Styling foundation + accessible component primitives: Tailwind CSS v4 (ratified) + Kobalte (`@kobalte/core`) · DECIDED · 2026-06-06
 
-The scaffolder's _unexamined default_ promoted to an _examined_ decision, plus the accessible-component layer the dense workbench UI needs. The `@tanstack/cli create` flow bundles Tailwind v4 with **no opt-out flag** (D10), so an honest, graded decision log shouldn't let a CLI silently pick the frontend's CSS strategy. Evidence base: a deep-research report — [docs/research/2026-06-06-styling-foundation-and-component-primitives.md](docs/research/2026-06-06-styling-foundation-and-component-primitives.md).
+> **SUPERSEDED by D17 (2026-06-06).** The React pivot (D16) makes Kobalte (Solid-only) inapplicable. **Tailwind v4 survives** as the CSS foundation; the accessible-primitive layer becomes **shadcn/ui on Radix** (with a pre-approved Base UI escape hatch). The Tailwind-v4 evidence and the Workers SSR sharp-edge research below remain valid; the Kobalte-vs-Ark-UI-Solid adjudication is moot under React. Kept for the honest trail.
+
+The scaffolder's _unexamined default_ promoted to an _examined_ decision, plus the accessible-component layer the dense workbench UI needs. The `@tanstack/cli create` flow bundles Tailwind v4 with **no opt-out flag** (D10), so an honest, graded decision log shouldn't let a CLI silently pick the frontend's CSS strategy. Evidence base: a deep-research report — [docs/research/2026-06-06-styling-foundation-and-component-primitives/report.md](docs/research/2026-06-06-styling-foundation-and-component-primitives/report.md).
 
 **The pairing.**
 
@@ -204,20 +212,68 @@ The scaffolder's _unexamined default_ promoted to an _examined_ decision, plus t
 
 **Reject ledger.** vanilla-extract (Node-only `chalk` dep pulls `os`/`tty` into the Workers bundle — `vanilla-extract#756`); UnoCSS (lateral to Tailwind v4, less momentum, no decisive win); CSS Modules as the _foundation_ (right as an escape hatch, not the base); solid-aria (dormant since ~2022, README still says "not ready for production"); hand-rolled primitives (re-implementing ARIA combobox / focus-trap is the credibility hit an a11y-first build is meant to avoid).
 
+## D16 — Framework pivot: TanStack Start on **React** (supersedes the Solid target of D9) · DECIDED · 2026-06-06
+
+The app moves from **TanStack Start (SolidJS)** to **TanStack Start (React)** (`@tanstack/react-start` + `@tanstack/react-router`). This **invokes D9's own pre-declared fallback** — _"if Start-on-Solid or `@tanstack/ai-solid` proves unstable during the build, the fallback is TanStack Start + React"_ — promoting it from a contingency to the chosen path. The **TanStack AI** half of D9 stands; only the client framework and its hook layer change (`@tanstack/ai-solid` → `@tanstack/ai-react`).
+
+**Why pivot (kept honest).**
+
+1. **UI ecosystem maturity.** The Solid accessible-primitive layer is thin and slowing: D15's own pick (Kobalte) had no core release in ~11 months and is Solid-only. React opens the mature, actively-maintained field this dense workbench needs — Radix/shadcn, Base UI (1.x stable), React Aria — adjudicated in D17.
+2. **The AI client is more mature on React.** `@tanstack/ai-react` is the primary, most-exercised TanStack AI adapter; `@tanstack/ai-solid` was the younger sibling flagged as a churn risk in D9. The pivot _reduces_ the very maturity risk D9 was hedging.
+3. **Cloudflare's documented happy-path is React.** D10 already noted the official Cloudflare TanStack-Start guide's entrypoint is React-flavored (`@tanstack/react-start/server-entry`); React puts the app on the supported path rather than off it.
+4. **Agent-UI optionality returns.** React restores AG-UI / CopilotKit as _options_ (D6's original surface) — though D17 still chooses TanStack AI streaming for now and keeps CopilotKit as a future drop-in.
+
+**The cost (honest).** The green Solid scaffold (commit `057426a`) and the D15 Kobalte integration are **discarded**; the app must be re-scaffolded on React. This is real rework, accepted deliberately: the retrieval/evals core (D3/D5) is framework-independent and untouched, so the loss is confined to the thin UI shell — exactly the layer D9 said to keep thin for this reason. **This entry is a docs-only decision record; the code migration is a separate, pending task** — the scaffold _on disk_ remains Solid until then.
+
+**Unchanged by this pivot:** D1–D8, D10 (host), D11 (providers), D12 (corpus), D13 (chunking), D14 (eval/trace tooling). **Changed:** D9 (framework half → here), D15 (→ D17).
+
+## D17 — UI foundation (React): Tailwind v4 + shadcn/ui (Radix, Base-UI escape hatch) + TanStack AI streaming surface · DECIDED (supersedes D15) · 2026-06-06
+
+The React-side answer to the question D15 asked for Solid — CSS foundation + accessible component layer + agent↔user surface. Evidence base: a deep-research report — [docs/research/2026-06-06-react-ui-foundation/report.md](docs/research/2026-06-06-react-ui-foundation/report.md) (run from [the prompt alongside it](docs/research/2026-06-06-react-ui-foundation/prompt.md)).
+
+**The stack.**
+
+- **CSS foundation → Tailwind CSS v4** (`@tailwindcss/vite`, zero-runtime Oxide engine). Chosen over **Panda CSS** (the strong second place) on the project's "minimize moving parts" guardrail: Panda's typed `recipes` are a real ergonomic win for slot-heavy components, but its `styled-system` codegen is an extra cold-path build artifact not worth it at 4–6 styled components. Token centralization lives in Tailwind v4's `@theme` block.
+- **Component layer → the shadcn/ui copy-in pattern on the unified `radix-ui` primitive**, not a batteries-included library. For a credibility-graded build, owning the component code means the ARIA wiring is visible in our own repo (no library-upgrade magic between us and APG conformance), and the primitive layer stays swappable.
+- **Pre-approved escape hatch → Base UI.** shadcn CLI v4 (Mar 2026) added `--base` (`shadcn init/add --base base-ui`), so the Radix → **Base UI** swap is officially supported per-component **without re-skinning** — this neutralizes the decision's biggest risk (below).
+- **Agent↔user surface → TanStack AI's typed SSE streaming** (`@tanstack/ai` + `@tanstack/ai-react` + headless `@tanstack/ai-react-ui`), with the generative-UI cards and HITL diff hand-built on the shadcn/Radix set. **Not CopilotKit** (next paragraph).
+
+**Why TanStack AI streaming over CopilotKit (the consequential call).** CopilotKit is genuinely strong (prebuilt chat UI, generative-UI + HITL primitives, AG-UI stewardship), but for _this exact stack_: (1) its `CopilotRuntime` is **Node-shaped** with an **open** Cloudflare incompatibility — issue **#2355** (open since Aug 2025), a `pino` redact failure on `workerd` — exactly the edge-runtime defect class the hard filters forbid; (2) adopting its runtime would seat a second Node-shaped event loop in front of `workerd` and effectively **wrap the SDK**, brushing against D9's "don't silently swap the AI SDK" constraint; (3) **the wire is already AG-UI** — TanStack AI ships full bidirectional AG-UI 0.0.52 compliance, so choosing TanStack-streaming-now and CopilotKit-UI-later costs **zero** protocol change. CopilotKit stays a **future drop-in**, not a current dependency — the honest revisiting of D6/D9's AG-UI retirement.
+
+**Component map (workbench surface → primitive).** Streaming citation card + inline `§` citations: hand-built `<CitationCard>` off `useChat()` (typed discriminated-union over stream chunks). Statute autocomplete: shadcn **Combobox** (Radix), swap to Base UI Combobox via `--base` if AT review flags SR announcements. Document/diff split: **`react-resizable-panels`** + a `<DiffPane>` CSS Module for the gutter math. HITL accept/reject: hand-built control off `tool_call` events, decision POSTed through a server function (survives V8-isolate teardown). Audit trail: shadcn **NavigationMenu**. Dialog / Tooltip / ToggleGroup: shadcn (Radix). Toast: **`sonner`** (shadcn's current toast). Variants: **`cva` + `tailwind-merge`** (the Panda-codegen-free route).
+
+**Named risks + mitigations.**
+
+- **Radix release velocity has slowed** under WorkOS stewardship (community-consensus signal, not a hard metric), and the unified `radix-ui` package lags the individual `@radix-ui/react-*` packages (issue **#3854**, open). _Mitigation:_ the shadcn `--base base-ui` escape hatch (Base UI is 1.x-stable, MUI-team-staffed); pin individual `@radix-ui/react-*` where audit-cleanliness matters.
+- **`§` (U+00A7) in streamed SSR** — TanStack Router **#6223** (open): streamed SSR can split a multi-byte UTF-8 char across chunks → `U+FFFD` + hydration mismatch. Our citations are full of `§`. _Mitigation:_ render the section symbol via CSS `content: "\00a7"` or static substitution; re-verify if the UI is ever localized.
+- **Other TanStack-Start-on-Workers sharp edges to carry into the scaffold:** CJS-hydration crash **#6806** (force ESM resolution via `@cloudflare/vite-plugin` `viteEnvironment: { name: 'ssr' }`); CF bindings empty in top-level SSR **#3468 / #5208** (read bindings in `createServerFn` via `request.context.cloudflare.env`; don't top-level `import "cloudflare:workers"`); ensure `@tanstack/react-start` ≥ 1.149 (memory-leak #5734 fixed).
+- **`@tanstack/ai-react-ui` maturity** is _inferred_, not verified component-by-component; **`react-resizable-panels`** Node-dep-freeness is _unverified_. _Mitigation:_ hand-build on `useChat` if a headless primitive is missing; cross-check the resizable bundle before pinning.
+
+**Fallback (second-place coherent stack):** **Panda CSS + Park UI (Ark UI primitives) + TanStack AI streaming** — a ~1-day swap (Panda init, `cva` → `defineRecipe`, re-`add` from Park UI); routes / server functions / AI / a11y semantics unchanged. Third place ("batteries-included"): **HeroUI v3 (React Aria + Tailwind v4) + TanStack AI**.
+
+**Tripwires (flip conditions).**
+
+- **CSS → Panda** when > ~12 styled components share variant taxonomies _and_ `cva` definitions are being copy-pasted across 3+ files.
+- **Primitive → Base UI** on any of: a Radix Combobox SR bug on the reviewer's AT; real #3854 install drift; Radix > 6 months without a substantive release. (Per-component `--base base-ui`; styled wrappers unchanged.)
+- **Primitive → React Aria** only if the a11y grade turns on i18n / RTL / multi-calendar (higher cost: hooks-first, re-wrap the styled components).
+- **Agent surface → CopilotKit** only when **all** of: #2355 closes with a workerd fix on `main`; tool count > ~6 and `useChat` boilerplate dominates; the prebuilt chat UI is judged worth the second framework concept. (Wire is already AG-UI 0.0.52 — mechanical swap.)
+
+**Still open (tuning, not vendor):** the exact dependency pins (the report carries a Day-1 pinned set), and whether the diff renderer is Monaco-diff or a simple inline renderer — both settled at scaffold time, consistent with the error-analysis-first discipline.
+
 ---
 
 ## First-build-task resolutions (current-docs pass)
 
 The T-items below were the open decisions for the first build task. **All are now resolved or strategy-resolved** (D9–D14); the table is kept as the resolution ledger. The only residuals are **tuning** values (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that D5's error-analysis-first discipline _requires_ be set from real traces, not guessed up front — those are flagged inline, not left open.
 
-| #      | Decision                      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **T1** | LLM model + embedding model   | **RESOLVED (D11):** two-provider topology — **Gemini Pro** (full loop, via AI Gateway) + co-located **Workers AI** cheap path (`env.AI`). Embedding model is a **D5 bake-off**: `gemini-embedding-001` vs co-located `@cf/baai/bge-m3` — chosen by error-analysis (re-embed is rewrite-class), not up front. Remaining: tier per path, cheap-path model, embedding dim.                                              |
-| **T2** | Chunking parameters           | **STRATEGY RESOLVED (D13):** section-boundary-aware splitting (subsection atoms on CA's citation tree) + contextual prefix + full citation-path metadata; cross-refs preserved as text. **Numbers** (chunk size / overlap / packing threshold) deferred to **D5 error-analysis** by design.                                                                                                                          |
-| **T3** | Reranker                      | **Candidate resolved (D11):** co-located Workers AI `@cf/baai/bge-reranker-base` via `env.AI` (zero egress) — still earned by the D5 eval check vs Cohere/Voyage. Budget its _incremental_ contribution honestly (a small delta on top of contextual + hybrid).                                                                                                                                                      |
-| **T4** | Copilot UI framework          | **RESOLVED (D9):** TanStack Start (SolidJS) + `@tanstack/ai-solid`. CopilotKit/AG-UI rejected — no SolidJS client.                                                                                                                                                                                                                                                                                                   |
-| **T5** | Eval tooling + tracing vendor | **RESOLVED (D14):** eval runner/CI gate → **Promptfoo** (custom provider = real pipeline, custom JS assertions = faithfulness + citation-span check, `promptfoo-action` = CI gate + PR before/after). Tracing backend → **Langfuse** (OSS; native OTLP GenAI ingestion of D9's `otelMiddleware` spans; honors `OTEL_SEMCONV_STABILITY_OPT_IN`; doubles as score/dataset store). Emission was already resolved in D9. |
-| **T6** | Corpus: state selection       | **RESOLVED (D12):** **California, single state** — UCSPA **§790.03(h)** + Fair Claims Settlement Practices Regs **10 CCR §2695**; golden set mined from CA DOI **market-conduct exam reports** (they cite §790.03 violations directly). NY is the deferred second state (additive). Feeds T2. See [docs/corpus.md](docs/corpus.md).                                                                                  |
+| #      | Decision                      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **T1** | LLM model + embedding model   | **RESOLVED (D11):** two-provider topology — **Gemini Pro** (full loop, via AI Gateway) + co-located **Workers AI** cheap path (`env.AI`). Embedding model is a **D5 bake-off**: `gemini-embedding-001` vs co-located `@cf/baai/bge-m3` — chosen by error-analysis (re-embed is rewrite-class), not up front. Remaining: tier per path, cheap-path model, embedding dim.                                                                     |
+| **T2** | Chunking parameters           | **STRATEGY RESOLVED (D13):** section-boundary-aware splitting (subsection atoms on CA's citation tree) + contextual prefix + full citation-path metadata; cross-refs preserved as text. **Numbers** (chunk size / overlap / packing threshold) deferred to **D5 error-analysis** by design.                                                                                                                                                 |
+| **T3** | Reranker                      | **Candidate resolved (D11):** co-located Workers AI `@cf/baai/bge-reranker-base` via `env.AI` (zero egress) — still earned by the D5 eval check vs Cohere/Voyage. Budget its _incremental_ contribution honestly (a small delta on top of contextual + hybrid).                                                                                                                                                                             |
+| **T4** | Copilot UI framework          | **RESOLVED (D9), then REVISED (D16/D17):** framework pivoted to **TanStack Start (React)** + `@tanstack/ai-react`; UI is **Tailwind v4 + shadcn/ui (Radix, Base-UI escape hatch)** with the **TanStack AI streaming** agent surface. CopilotKit no longer rejected on a no-client basis (React restores it) but **deferred** behind its open `workerd` bug (#2355); AG-UI preserved as a future drop-in via TanStack AI's AG-UI compliance. |
+| **T5** | Eval tooling + tracing vendor | **RESOLVED (D14):** eval runner/CI gate → **Promptfoo** (custom provider = real pipeline, custom JS assertions = faithfulness + citation-span check, `promptfoo-action` = CI gate + PR before/after). Tracing backend → **Langfuse** (OSS; native OTLP GenAI ingestion of D9's `otelMiddleware` spans; honors `OTEL_SEMCONV_STABILITY_OPT_IN`; doubles as score/dataset store). Emission was already resolved in D9.                        |
+| **T6** | Corpus: state selection       | **RESOLVED (D12):** **California, single state** — UCSPA **§790.03(h)** + Fair Claims Settlement Practices Regs **10 CCR §2695**; golden set mined from CA DOI **market-conduct exam reports** (they cite §790.03 violations directly). NY is the deferred second state (additive). Feeds T2. See [docs/corpus.md](docs/corpus.md).                                                                                                         |
 
 ---
 
