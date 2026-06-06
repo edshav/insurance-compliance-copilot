@@ -28,7 +28,7 @@ The parser recognizes the sources' subsection markers (`(a)`, `(1)`, `(A)`, sect
 
 Alternatives rejected:
 
-- **LLM-assisted structuring + deterministic verify** — nondeterministic, and the round-trip check guards *text* but not *hierarchy nesting*. Too risky for the ground-truth layer.
+- **LLM-assisted structuring + deterministic verify** — nondeterministic, and the round-trip check guards _text_ but not _hierarchy nesting_. Too risky for the ground-truth layer.
 - **Legal-XML import (Akoma Ntoso/USLM)** — CA leginfo/CCR don't publish clean legal-XML for these sections; not worth an importer for ~15 sections.
 
 ## Acquisition & provenance
@@ -44,7 +44,7 @@ Licensing guardrail: take only the **enacted text**. Do not copy a commercial ho
 
 ## Data flow
 
-```
+```text
 official sources (leginfo Ins. Code · CA CCR Title 10)
    │  one-time manual fetch during this slice; provenance recorded
    ▼
@@ -66,24 +66,24 @@ A recursive `CorpusNode`. Every node may hold its **own direct text and children
 
 `CorpusNode`:
 
-| Field | Type | Meaning |
-|---|---|---|
-| `label` | string | local marker — `"§ 790.03"`, `"(h)"`, `"(1)"`, `"(A)"` |
-| `heading` | string (optional) | caption when present (regs have them, e.g. §2695.7 "Standards for Prompt, Fair and Equitable Settlements") |
-| `path` | object | structured citation path — `{ jurisdiction: "CA", instrument: "Ins. Code" \| "10 CCR", section: string, subsectionPath: string[] }` (the D13 metadata threading through ingest→retrieve→generate→eval) |
-| `citation` | string | canonical string **rendered from `path`** by a single formatter — `"Cal. Ins. Code § 790.03(h)(1)"` / `"10 CCR § 2695.7(b)(1)"` |
-| `text` | string | **verbatim** direct text of this node, excluding children's text (may be empty for purely structural nodes) |
-| `children` | `CorpusNode[]` | ordered child nodes |
+| Field      | Type              | Meaning                                                                                                                                                                                                |
+| ---------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`    | string            | local marker — `"§ 790.03"`, `"(h)"`, `"(1)"`, `"(A)"`                                                                                                                                                 |
+| `heading`  | string (optional) | caption when present (regs have them, e.g. §2695.7 "Standards for Prompt, Fair and Equitable Settlements")                                                                                             |
+| `path`     | object            | structured citation path — `{ jurisdiction: "CA", instrument: "Ins. Code" \| "10 CCR", section: string, subsectionPath: string[] }` (the D13 metadata threading through ingest→retrieve→generate→eval) |
+| `citation` | string            | canonical string **rendered from `path`** by a single formatter — `"Cal. Ins. Code § 790.03(h)(1)"` / `"10 CCR § 2695.7(b)(1)"`                                                                        |
+| `text`     | string            | **verbatim** direct text of this node, excluding children's text (may be empty for purely structural nodes)                                                                                            |
+| `children` | `CorpusNode[]`    | ordered child nodes                                                                                                                                                                                    |
 
 Per-file wrapper: `{ source: { url, retrievedDate, instrument, sectionLabel, sourceDocVersion }, root: CorpusNode }`.
 
-Hierarchy-vocabulary normalization: the statute nests *subdivision (h) → paragraph (1) → subparagraph (A)*; the regulation nests *subsection (a) → (1) → (A)*. The schema does **not** hardcode level names — it stores a generic `label` + ordered `subsectionPath`, so one recursive shape fits both. The human-readable `citation` is rendered from `path` by a single centralized formatter, so every citation string compared by later citation-span checks is produced one way.
+Hierarchy-vocabulary normalization: the statute nests _subdivision (h) → paragraph (1) → subparagraph (A)_; the regulation nests _subsection (a) → (1) → (A)_. The schema does **not** hardcode level names — it stores a generic `label` + ordered `subsectionPath`, so one recursive shape fits both. The human-readable `citation` is rendered from `path` by a single centralized formatter, so every citation string compared by later citation-span checks is produced one way.
 
 Cross-references: kept **inline in `text` verbatim** (D13 — resolving "as defined in Section 2695.2" is the agentic loop's job, not the parser's). An extracted cross-reference list is explicitly deferred.
 
 ## Repo layout
 
-```
+```text
 corpus/ca/
   raw/         ins-code-790.03.txt · 10-ccr-2695.01.txt … 10-ccr-2695.14.txt · SOURCES.md
   structured/  ins-code-790.03.json · 10-ccr-2695.01.json … · manifest.json
@@ -107,7 +107,7 @@ Tooling addition: **`tsx`** as an exact-pinned devDependency (per D9's no-`^`/no
 
 1. **Coverage** — every section listed in `manifest.json` has both a `raw/` and a `structured/` file; none missing, none extra.
 2. **Schema** — every structured JSON validates against the Zod schema.
-3. **Round-trip fidelity** *(load-bearing)* — a deterministic serializer walks the tree in document order and re-emits each node's `label`, `heading`, and `text` (markers and captions are stored in `label`/`heading`, not `text`, so a pure `text` concatenation would miss them); the reconstruction must equal the cleaned raw snapshot exactly, modulo **one documented, symmetric** whitespace/line-ending normalization applied identically to both sides. This guarantees no character of the legal text — body, marker, or caption — was silently dropped or mutated, so downstream citation-span checks stand on solid ground.
+3. **Round-trip fidelity** _(load-bearing)_ — a deterministic serializer walks the tree in document order and re-emits each node's `label`, `heading`, and `text` (markers and captions are stored in `label`/`heading`, not `text`, so a pure `text` concatenation would miss them); the reconstruction must equal the cleaned raw snapshot exactly, modulo **one documented, symmetric** whitespace/line-ending normalization applied identically to both sides. This guarantees no character of the legal text — body, marker, or caption — was silently dropped or mutated, so downstream citation-span checks stand on solid ground.
 4. **Citation well-formedness** — every node's `citation` renders deterministically from `path`, is unique within a document, and round-trips (`citation → path → citation`). Every leaf is addressable.
 
 Error handling: the parser fails **loudly** — an unrecognized subsection marker throws with the section + offending line rather than silently skipping text ("refuse rather than guess," applied to tooling).
@@ -134,4 +134,4 @@ The design is nonetheless **update-ready by construction**, so a refresh is a re
 
 ## Out of scope (deferred, not omitted)
 
-Chunking (size/overlap — D13/D5) · contextual-prefix generation · embedding · BM25 / Postgres FTS indexing · Postgres / pgvector / Hyperdrive · the golden set & DOI exam reports (M3) · cross-reference *resolution* (D3 agentic loop) · an extracted cross-reference convenience list · New York (D12 deferred second state).
+Chunking (size/overlap — D13/D5) · contextual-prefix generation · embedding · BM25 / Postgres FTS indexing · Postgres / pgvector / Hyperdrive · the golden set & DOI exam reports (M3) · cross-reference _resolution_ (D3 agentic loop) · an extracted cross-reference convenience list · New York (D12 deferred second state).
