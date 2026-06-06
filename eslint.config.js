@@ -15,6 +15,24 @@ export default [
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^#/(shared|ingest|retrieval|agent|evals|observability)/.+',
+              message:
+                'Import a domain through its public surface (e.g. "#/shared"), not its internals. See DECISIONS D8.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ignores: ['eslint.config.js', 'prettier.config.js'],
   },
 ]
