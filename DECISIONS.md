@@ -108,7 +108,7 @@ The de-risk gate was executed (spec: [docs/superpowers/specs/2026-06-04-d10-soli
   `vite.config.ts` plugin order (scaffolder-generated): `cloudflare({ viteEnvironment: { name: 'ssr' } })` → `tanstackStart()` (from `@tanstack/solid-start/plugin/vite`) → `solidPlugin({ ssr: true })`.
 
 - **Versions on the green build:** `@tanstack/solid-start@1.168.20`, `@tanstack/solid-router@1.170.11`, `solid-js@1.9.13`, `@cloudflare/vite-plugin@1.40.0`, `wrangler@4.98.0`, `vite@8.0.16`, `typescript@6.0.3`, `vite-plugin-solid@2.11.12`. **Bleeding-edge (Vite 8 / TS 6; scaffold pins `@tanstack/* latest`, unpinned) — pin exact versions at real-scaffold time** per the D9 maturity-risk note.
-- **Package manager:** pnpm (invoke scripts as `pnpm run <script>` — `pnpm deploy` is a reserved built-in). Tailwind v4 is included by the scaffolder and cannot be opted out via flag (harmless).
+- **Package manager:** pnpm (invoke scripts as `pnpm run <script>` — `pnpm deploy` is a reserved built-in). Tailwind v4 is included by the scaffolder and cannot be opted out via flag — **ratified (not merely tolerated) in D15**, paired with Kobalte for accessible primitives.
 
 ## D11 — LLM providers: Gemini (reasoning) + Cloudflare Workers AI (co-located retrieval stack) · DECIDED (resolves T1's provider half) · 2026-06-04
 
@@ -173,6 +173,34 @@ T5 has two halves; they resolve to **two best-of-breed, open-source tools** rath
 **Why two tools, not one (kept honest).** Langfuse _can_ run experiments and Braintrust _can_ ingest OTel, so a single-platform answer existed. The split is deliberate: Promptfoo gives the better **TypeScript CI-gate ergonomics** (custom provider/assertion + GitHub Action + PR diff); Langfuse gives the better **OTel-native, open-source trace+score backend** (and its experiment-runner examples are Python-first, so we don't lean on its TS experiment ergonomics for the gate). The only seam is the golden-set data — Promptfoo runs it in CI, Langfuse stores production scores — which is loose coupling, not lock-in. Both are OSS/self-hostable.
 
 **Still open (tuning, not vendor):** the faithfulness-judge model/prompt, the CI pass/fail threshold (set from D5 error-analysis, not guessed up front), and Langfuse Cloud vs self-host. Finalized in the build, consistent with D5.
+
+## D15 — Styling foundation + accessible component primitives: Tailwind CSS v4 (ratified) + Kobalte (`@kobalte/core`) · DECIDED · 2026-06-06
+
+The scaffolder's _unexamined default_ promoted to an _examined_ decision, plus the accessible-component layer the dense workbench UI needs. The `@tanstack/cli create` flow bundles Tailwind v4 with **no opt-out flag** (D10), so an honest, graded decision log shouldn't let a CLI silently pick the frontend's CSS strategy. Evidence base: a deep-research report — [docs/research/2026-06-06-styling-foundation-and-component-primitives.md](docs/research/2026-06-06-styling-foundation-and-component-primitives.md).
+
+**The pairing.**
+
+- **CSS foundation → Tailwind CSS v4 (ratified, not replaced).** CSS-first config (`@import "tailwindcss"` + a `@theme` token block; no `tailwind.config.js`), wired via `@tailwindcss/vite`, **zero-runtime** (compiles to static CSS via the Oxide engine — the right shape for the fresh-V8-isolate-per-request edge runtime of D10). It is the documented default path for _both_ TanStack Start-on-Solid and Cloudflare Workers, and the **D10 spike already deployed it green**. The historically-scary Tailwind-v4-Vite-plugin vs. Vite-environment-API bug (`tailwindlabs/tailwindcss#18002`) is **closed** (PR #18970; the env was renamed to `ssr` in `TanStack/router#4167`) — the exact path the scaffolder configures.
+- **Accessible primitives → Kobalte (`@kobalte/core`).** Unstyled, **Solid-native**, WAI-ARIA-conformant primitives — the Radix / React-Aria analogue for SolidJS. Ships every primitive this workbench needs, stable for ~a year: **Dialog** (answer-card focus), **Combobox + Listbox/Search** (citation picker / statute autocomplete), **NavigationMenu** (audit-trail nav), **ToggleGroup** (accept/reject diff control), Toast. Styled with Tailwind; `@kobalte/tailwindcss` maps its `data-*` states to `ui-expanded:*`-style modifiers.
+
+**Why Kobalte over Ark UI Solid (the real contest, kept honest).** Ark UI Solid (`@ark-ui/solid@5.37.0`) is the strongest alternative and **beats Kobalte on release cadence** (8 days vs. ~11 months since `@kobalte/core@0.13.11`, 27 Jul 2025) and breadth (45+ components incl. TreeView/Splitter, which Kobalte lacks). It loses on the one axis this stack makes decisive: **abstraction in the cold path.** Ark UI is a Zag.js _state-machine_ library with a Solid _adapter_ (`@zag-js/solid`); Kobalte imports `solid-js` directly. That cross-framework `solid-js/web` adapter pattern has already produced a documented Cloudflare Workers SSR break (`TanStack/devtools#375` — `No matching export … for import "use"`); Kobalte ships nothing analogous. On Workers, **fewer moving parts on a pre-1.0 Solid target beats more components.** Tailwind v4 integration is also first-class on Kobalte (its plugin) where Ark UI relies on raw `data-[state=…]:` selectors. This matches the **D9/D10 philosophy: pin exact versions, minimize moving parts.**
+
+**The honest risk (the line a reviewer will probe).** Kobalte's **release cadence has stalled** — no `@kobalte/core` release in ~11 months as of this decision — though the org is demonstrably alive (repo commits Mar 2026; sister project `solidbase` shipped Apr 2026). Best read: **feature-complete pending Solid 2.0, not abandoned.** Mitigant: the API surface we depend on (Combobox, Dialog, NavigationMenu) was already correct as of `0.13.5` (Aug 2024). If that read is wrong, the fallback below is cheap.
+
+**Fallback + tripwires.**
+
+- **Fallback:** swap the primitive layer to **Ark UI Solid without touching the CSS layer** — both consume Tailwind classes and emit `data-*` state attributes identically. **Not corvu as primary** — as of mid-2026 it still has no Combobox/Select/Listbox/Menu, which the citation picker requires.
+- **Flip to Ark UI if:** Kobalte goes ≥ 18 months without a release **and** Solid 2.0 ships **and** Ark UI ships Solid 2.0 support first.
+- **Flip CSS foundation to Panda CSS only if:** a second non-Tailwind consumer appears (marketing/docs site) needing cross-context token reuse. For one app, Panda's `codegen` step is overkill.
+
+**Supplements (targeted, not a second framework).** Pull in **corvu's `solid-focus-trap` + `@corvu/resizable`** for the document/diff split-view (Kobalte has no Resizable) and any custom overlay Kobalte doesn't cover.
+
+**Operational pins / sharp edges (carry into the scaffold task).**
+
+- Pin `@kobalte/core@0.13.11`, `@tailwindcss/vite >= 4.1.0`; choose a known-good `@tanstack/solid-start` patch and **avoid the `v1.132.x` window** where the CF-vite-plugin bug `TanStack/router#5291` was active; **force ESM resolution** in Vite to dodge `TanStack/router#6806` (CJS hydration crash on Workers); **gate AI Devtools behind `import.meta.env.DEV`** (the `#375` break). Verify `vite preview` + `wrangler deploy` round-trip before writing feature code.
+- **Dense-component maintainability** (the utility-soup concern): centralize tokens in `@theme`; extract dense JSX into Solid components (e.g. `<CitationCard>`) so utility strings are written once; manage card/diff state variants with `cva` / `tailwind-variants`; use **one CSS Module for the diff line-gutter math** where utilities fight algorithmic styling. (`cva` / `tailwind-variants` are inferred from common Tailwind practice — Solid-compatible, but verify the import surface at scaffold time.)
+
+**Reject ledger.** vanilla-extract (Node-only `chalk` dep pulls `os`/`tty` into the Workers bundle — `vanilla-extract#756`); UnoCSS (lateral to Tailwind v4, less momentum, no decisive win); CSS Modules as the _foundation_ (right as an escape hatch, not the base); solid-aria (dormant since ~2022, README still says "not ready for production"); hand-rolled primitives (re-implementing ARIA combobox / focus-trap is the credibility hit an a11y-first build is meant to avoid).
 
 ---
 
