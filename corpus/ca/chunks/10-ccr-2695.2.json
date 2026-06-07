@@ -1,0 +1,1293 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.2",
+    "sourceDocVersion": "1"
+  },
+  "chunks": [
+    {
+      "id": "10ccr-2695.2-a-1",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "a",
+            "1"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(a)(1)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (a)(1):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(a)",
+          "role": "chapeau",
+          "text": "\"Beneficiary\" means:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(a)(1)",
+          "role": "anchor",
+          "text": "for the purpose of life and disability claims, the party or parties entitled to receive the proceeds or benefits occurring under the policy in lieu of the insured; or,"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Beneficiary\" means:\nfor the purpose of life and disability claims, the party or parties entitled to receive the proceeds or benefits occurring under the policy in lieu of the insured; or,",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (a)(1):\nAs used in these regulations:\n\"Beneficiary\" means:\nfor the purpose of life and disability claims, the party or parties entitled to receive the proceeds or benefits occurring under the policy in lieu of the insured; or,",
+      "charCount": 218,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-a-2",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "a",
+            "2"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(a)(2)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (a)(2):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(a)",
+          "role": "chapeau",
+          "text": "\"Beneficiary\" means:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(a)(2)",
+          "role": "anchor",
+          "text": "for the purpose of surety claims, a person who is within the class of persons intended to benefit from the bond;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Beneficiary\" means:\nfor the purpose of surety claims, a person who is within the class of persons intended to benefit from the bond;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (a)(2):\nAs used in these regulations:\n\"Beneficiary\" means:\nfor the purpose of surety claims, a person who is within the class of persons intended to benefit from the bond;",
+      "charCount": 163,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-b",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "b"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(b)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (b):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(b)",
+          "role": "anchor",
+          "text": "\"Calendar days\" means each and every day including Saturdays, Sundays, Federal and California State Holidays, but if the last day for performance of any act required by these regulations falls on a Saturday, Sunday, Federal or State Holiday, then the period of time to perform the act is extended to and including the next calendar day which is not a Saturday, Sunday, or Federal or State holiday;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Calendar days\" means each and every day including Saturdays, Sundays, Federal and California State Holidays, but if the last day for performance of any act required by these regulations falls on a Saturday, Sunday, Federal or State Holiday, then the period of time to perform the act is extended to and including the next calendar day which is not a Saturday, Sunday, or Federal or State holiday;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (b):\nAs used in these regulations:\n\"Calendar days\" means each and every day including Saturdays, Sundays, Federal and California State Holidays, but if the last day for performance of any act required by these regulations falls on a Saturday, Sunday, Federal or State Holiday, then the period of time to perform the act is extended to and including the next calendar day which is not a Saturday, Sunday, or Federal or State holiday;",
+      "charCount": 427,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-c",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "c"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(c)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (c):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(c)",
+          "role": "anchor",
+          "text": "\"Claimant\" means a first or third party claimant as defined in these regulations, any person who asserts a right of recovery under a surety bond, an attorney, any person authorized by operation of law to represent the claimant, or any of the following persons properly designated by the claimant in the manner specified in subsection 2695.5(c): an insurance adjuster, a public adjuster, or any member of the claimant's family."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Claimant\" means a first or third party claimant as defined in these regulations, any person who asserts a right of recovery under a surety bond, an attorney, any person authorized by operation of law to represent the claimant, or any of the following persons properly designated by the claimant in the manner specified in subsection 2695.5(c): an insurance adjuster, a public adjuster, or any member of the claimant's family.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (c):\nAs used in these regulations:\n\"Claimant\" means a first or third party claimant as defined in these regulations, any person who asserts a right of recovery under a surety bond, an attorney, any person authorized by operation of law to represent the claimant, or any of the following persons properly designated by the claimant in the manner specified in subsection 2695.5(c): an insurance adjuster, a public adjuster, or any member of the claimant's family.",
+      "charCount": 456,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-d-1",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "d",
+            "1"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(d)(1)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (d)(1):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(d)",
+          "role": "chapeau",
+          "text": "\"Claims agent\" means any person employed or authorized by an insurer, to conduct an investigation of a claim on behalf of an insurer or a person who is licensed by the Commissioner to conduct investigations of claims on behalf of an insurer. The term \"claims agent\", however, shall not include the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(d)(1)",
+          "role": "anchor",
+          "text": "an attorney retained by an insurer to defend a claim brought against an insured; or,"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Claims agent\" means any person employed or authorized by an insurer, to conduct an investigation of a claim on behalf of an insurer or a person who is licensed by the Commissioner to conduct investigations of claims on behalf of an insurer. The term \"claims agent\", however, shall not include the following:\nan attorney retained by an insurer to defend a claim brought against an insured; or,",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (d)(1):\nAs used in these regulations:\n\"Claims agent\" means any person employed or authorized by an insurer, to conduct an investigation of a claim on behalf of an insurer or a person who is licensed by the Commissioner to conduct investigations of claims on behalf of an insurer. The term \"claims agent\", however, shall not include the following:\nan attorney retained by an insurer to defend a claim brought against an insured; or,",
+      "charCount": 423,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-d-2",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "d",
+            "2"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(d)(2)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (d)(2):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(d)",
+          "role": "chapeau",
+          "text": "\"Claims agent\" means any person employed or authorized by an insurer, to conduct an investigation of a claim on behalf of an insurer or a person who is licensed by the Commissioner to conduct investigations of claims on behalf of an insurer. The term \"claims agent\", however, shall not include the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(d)(2)",
+          "role": "anchor",
+          "text": "persons hired by an insurer solely to provide valuation as to the subject matter of a claim."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Claims agent\" means any person employed or authorized by an insurer, to conduct an investigation of a claim on behalf of an insurer or a person who is licensed by the Commissioner to conduct investigations of claims on behalf of an insurer. The term \"claims agent\", however, shall not include the following:\npersons hired by an insurer solely to provide valuation as to the subject matter of a claim.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (d)(2):\nAs used in these regulations:\n\"Claims agent\" means any person employed or authorized by an insurer, to conduct an investigation of a claim on behalf of an insurer or a person who is licensed by the Commissioner to conduct investigations of claims on behalf of an insurer. The term \"claims agent\", however, shall not include the following:\npersons hired by an insurer solely to provide valuation as to the subject matter of a claim.",
+      "charCount": 431,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-e",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "e"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(e)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (e):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(e)",
+          "role": "anchor",
+          "text": "\"Extraordinary circumstances\" means circumstances outside of the control of the licensee which severely and materially affect the licensee's ability to conduct normal business operations;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Extraordinary circumstances\" means circumstances outside of the control of the licensee which severely and materially affect the licensee's ability to conduct normal business operations;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (e):\nAs used in these regulations:\n\"Extraordinary circumstances\" means circumstances outside of the control of the licensee which severely and materially affect the licensee's ability to conduct normal business operations;",
+      "charCount": 217,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-f",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "f"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(f)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (f):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(f)",
+          "role": "anchor",
+          "text": "\"First party claimant\" means any person asserting a right under an insurance policy as a named insured, other insured or beneficiary under the terms of that insurance policy, and including any person seeking recovery of uninsured motorist benefits;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"First party claimant\" means any person asserting a right under an insurance policy as a named insured, other insured or beneficiary under the terms of that insurance policy, and including any person seeking recovery of uninsured motorist benefits;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (f):\nAs used in these regulations:\n\"First party claimant\" means any person asserting a right under an insurance policy as a named insured, other insured or beneficiary under the terms of that insurance policy, and including any person seeking recovery of uninsured motorist benefits;",
+      "charCount": 278,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-g",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "g"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(g)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (g):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(g)",
+          "role": "anchor",
+          "text": "\"Gross settlement amount\" means the amount tendered plus the amount deducted as provided in the policy in the settlement of an automobile total loss claim;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Gross settlement amount\" means the amount tendered plus the amount deducted as provided in the policy in the settlement of an automobile total loss claim;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (g):\nAs used in these regulations:\n\"Gross settlement amount\" means the amount tendered plus the amount deducted as provided in the policy in the settlement of an automobile total loss claim;",
+      "charCount": 185,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-h-1",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "h",
+            "1"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(h)(1)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (h)(1):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)",
+          "role": "chapeau",
+          "text": "\"Insurance agent\" means:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)(1)",
+          "role": "anchor",
+          "text": "the term \"insurance agent\" as used in section 31 of the California Insurance Code; or,"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Insurance agent\" means:\nthe term \"insurance agent\" as used in section 31 of the California Insurance Code; or,",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (h)(1):\nAs used in these regulations:\n\"Insurance agent\" means:\nthe term \"insurance agent\" as used in section 31 of the California Insurance Code; or,",
+      "charCount": 141,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-h-2",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "h",
+            "2"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(h)(2)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (h)(2):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)",
+          "role": "chapeau",
+          "text": "\"Insurance agent\" means:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)(2)",
+          "role": "anchor",
+          "text": "the term \"life agent\" as used in section 32 of the California Insurance Code; or,"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Insurance agent\" means:\nthe term \"life agent\" as used in section 32 of the California Insurance Code; or,",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (h)(2):\nAs used in these regulations:\n\"Insurance agent\" means:\nthe term \"life agent\" as used in section 32 of the California Insurance Code; or,",
+      "charCount": 136,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-h-3",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "h",
+            "3"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(h)(3)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (h)(3):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)",
+          "role": "chapeau",
+          "text": "\"Insurance agent\" means:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)(3)",
+          "role": "anchor",
+          "text": "any person who has authority or responsibility to notify an insurer of a claim upon receipt of a notice of claim by a claimant; or,"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Insurance agent\" means:\nany person who has authority or responsibility to notify an insurer of a claim upon receipt of a notice of claim by a claimant; or,",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (h)(3):\nAs used in these regulations:\n\"Insurance agent\" means:\nany person who has authority or responsibility to notify an insurer of a claim upon receipt of a notice of claim by a claimant; or,",
+      "charCount": 186,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-h-4",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "h",
+            "4"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(h)(4)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (h)(4):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)",
+          "role": "chapeau",
+          "text": "\"Insurance agent\" means:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(h)(4)",
+          "role": "anchor",
+          "text": "an underwritten title company."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Insurance agent\" means:\nan underwritten title company.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (h)(4):\nAs used in these regulations:\n\"Insurance agent\" means:\nan underwritten title company.",
+      "charCount": 85,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-i",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "i"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(i)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (i):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(i)",
+          "role": "anchor",
+          "text": "\"Insurer\" means a person licensed to issue or that issues an insurance policy or surety bond in this state, or that otherwise transacts the business of insurance in the state, including reciprocal and interinsurance exchanges, fraternal benefit societies, stock and mutual insurance companies, risk retention groups, California county mutual fire insurance companies, grants and annuities societies, entities holding certificates of exemption, non-profit hospital service plans, multiple employer welfare arrangements holding certificates of compliance pursuant to Article 4.7 of the California Insurance Code, and motor clubs, to the extent that they transact the business of insurance in the State. The term \"insurer\" for purposes of these regulations includes non-admitted insurers, the California FAIR Plan, the California Earthquake Authority, those persons licensed to issue or that issue an insurance policy pursuant to an assignment by the California Automobile Assigned Risk Plan, home protection companies as defined under California Insurance Code Section 12740, and any other entity subject to California Insurance Code Section 790.03(h). The term \"insurer\" shall not include insurance agents and brokers, surplus line brokers and special lines surplus line brokers."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Insurer\" means a person licensed to issue or that issues an insurance policy or surety bond in this state, or that otherwise transacts the business of insurance in the state, including reciprocal and interinsurance exchanges, fraternal benefit societies, stock and mutual insurance companies, risk retention groups, California county mutual fire insurance companies, grants and annuities societies, entities holding certificates of exemption, non-profit hospital service plans, multiple employer welfare arrangements holding certificates of compliance pursuant to Article 4.7 of the California Insurance Code, and motor clubs, to the extent that they transact the business of insurance in the State. The term \"insurer\" for purposes of these regulations includes non-admitted insurers, the California FAIR Plan, the California Earthquake Authority, those persons licensed to issue or that issue an insurance policy pursuant to an assignment by the California Automobile Assigned Risk Plan, home protection companies as defined under California Insurance Code Section 12740, and any other entity subject to California Insurance Code Section 790.03(h). The term \"insurer\" shall not include insurance agents and brokers, surplus line brokers and special lines surplus line brokers.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (i):\nAs used in these regulations:\n\"Insurer\" means a person licensed to issue or that issues an insurance policy or surety bond in this state, or that otherwise transacts the business of insurance in the state, including reciprocal and interinsurance exchanges, fraternal benefit societies, stock and mutual insurance companies, risk retention groups, California county mutual fire insurance companies, grants and annuities societies, entities holding certificates of exemption, non-profit hospital service plans, multiple employer welfare arrangements holding certificates of compliance pursuant to Article 4.7 of the California Insurance Code, and motor clubs, to the extent that they transact the business of insurance in the State. The term \"insurer\" for purposes of these regulations includes non-admitted insurers, the California FAIR Plan, the California Earthquake Authority, those persons licensed to issue or that issue an insurance policy pursuant to an assignment by the California Automobile Assigned Risk Plan, home protection companies as defined under California Insurance Code Section 12740, and any other entity subject to California Insurance Code Section 790.03(h). The term \"insurer\" shall not include insurance agents and brokers, surplus line brokers and special lines surplus line brokers.",
+      "charCount": 1308,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-j",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "j"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(j)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (j):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(j)",
+          "role": "anchor",
+          "text": "\"Insurance policy\" or \"policy\" means the written instrument in which any certificate of group insurance, contract of insurance, or non-profit hospital service plan is set forth. For the purposes of these regulations the terms insurance policy or policy do not include \"surety bond\" or \"bond\". For the purposes of these regulations the term insurance policy or policy includes a home protection contract or any written instrument in which any certificate of insurance or contract of insurance is set forth that is issued pursuant to the California Automobile Assigned Risk Plan, the California Earthquake Authority, or the California FAIR Plan;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Insurance policy\" or \"policy\" means the written instrument in which any certificate of group insurance, contract of insurance, or non-profit hospital service plan is set forth. For the purposes of these regulations the terms insurance policy or policy do not include \"surety bond\" or \"bond\". For the purposes of these regulations the term insurance policy or policy includes a home protection contract or any written instrument in which any certificate of insurance or contract of insurance is set forth that is issued pursuant to the California Automobile Assigned Risk Plan, the California Earthquake Authority, or the California FAIR Plan;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (j):\nAs used in these regulations:\n\"Insurance policy\" or \"policy\" means the written instrument in which any certificate of group insurance, contract of insurance, or non-profit hospital service plan is set forth. For the purposes of these regulations the terms insurance policy or policy do not include \"surety bond\" or \"bond\". For the purposes of these regulations the term insurance policy or policy includes a home protection contract or any written instrument in which any certificate of insurance or contract of insurance is set forth that is issued pursuant to the California Automobile Assigned Risk Plan, the California Earthquake Authority, or the California FAIR Plan;",
+      "charCount": 673,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-k",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "k"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(k)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (k):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(k)",
+          "role": "anchor",
+          "text": "\"Investigation\" means all activities of an insurer or its claims agent related to the determination of coverage, liabilities, or nature and extent of loss or damage for which benefits are afforded by an insurance policy, obligations or duties under a bond, and other obligations or duties arising from an insurance policy or bond."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Investigation\" means all activities of an insurer or its claims agent related to the determination of coverage, liabilities, or nature and extent of loss or damage for which benefits are afforded by an insurance policy, obligations or duties under a bond, and other obligations or duties arising from an insurance policy or bond.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (k):\nAs used in these regulations:\n\"Investigation\" means all activities of an insurer or its claims agent related to the determination of coverage, liabilities, or nature and extent of loss or damage for which benefits are afforded by an insurance policy, obligations or duties under a bond, and other obligations or duties arising from an insurance policy or bond.",
+      "charCount": 360,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-l",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "l"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(l)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (l):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(l)",
+          "role": "anchor",
+          "text": "\"Knowingly committed\" means performed with actual, implied or constructive knowledge, including, but not limited to, that which is implied by operation of law."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Knowingly committed\" means performed with actual, implied or constructive knowledge, including, but not limited to, that which is implied by operation of law.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (l):\nAs used in these regulations:\n\"Knowingly committed\" means performed with actual, implied or constructive knowledge, including, but not limited to, that which is implied by operation of law.",
+      "charCount": 189,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-m",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "m"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(m)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (m):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(m)",
+          "role": "anchor",
+          "text": "\"Licensee\" means any person that holds a license or Certificate of Authority from the Insurance Commissioner, or any other entity for whom the Insurance Commissioner's consent is required before transacting business in the State of California or with California residents. The term \"licensee\" for purpose of these regulations does not include an underwritten title company if the underwriting agreement between the underwritten title company and the title insurer affirmatively states that the underwritten title company is not authorized to handle policy claims on behalf of the title insurer."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Licensee\" means any person that holds a license or Certificate of Authority from the Insurance Commissioner, or any other entity for whom the Insurance Commissioner's consent is required before transacting business in the State of California or with California residents. The term \"licensee\" for purpose of these regulations does not include an underwritten title company if the underwriting agreement between the underwritten title company and the title insurer affirmatively states that the underwritten title company is not authorized to handle policy claims on behalf of the title insurer.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (m):\nAs used in these regulations:\n\"Licensee\" means any person that holds a license or Certificate of Authority from the Insurance Commissioner, or any other entity for whom the Insurance Commissioner's consent is required before transacting business in the State of California or with California residents. The term \"licensee\" for purpose of these regulations does not include an underwritten title company if the underwriting agreement between the underwritten title company and the title insurer affirmatively states that the underwritten title company is not authorized to handle policy claims on behalf of the title insurer.",
+      "charCount": 624,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-n",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "n"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(n)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (n):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(n)",
+          "role": "anchor",
+          "text": "\"Notice of claim\" means any written or oral notification to an insurer or its agent that reasonably apprises the insurer that the claimant wishes to make a claim against a policy or bond issued by the insurer and that a condition giving rise to the insurer's obligations under that policy or bond may have arisen. For purposes of these regulations the term \"notice of claim\" shall not include any written or oral communication provided by an insured or principal solely for informational or incident reporting purposes."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Notice of claim\" means any written or oral notification to an insurer or its agent that reasonably apprises the insurer that the claimant wishes to make a claim against a policy or bond issued by the insurer and that a condition giving rise to the insurer's obligations under that policy or bond may have arisen. For purposes of these regulations the term \"notice of claim\" shall not include any written or oral communication provided by an insured or principal solely for informational or incident reporting purposes.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (n):\nAs used in these regulations:\n\"Notice of claim\" means any written or oral notification to an insurer or its agent that reasonably apprises the insurer that the claimant wishes to make a claim against a policy or bond issued by the insurer and that a condition giving rise to the insurer's obligations under that policy or bond may have arisen. For purposes of these regulations the term \"notice of claim\" shall not include any written or oral communication provided by an insured or principal solely for informational or incident reporting purposes.",
+      "charCount": 549,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-o",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "o"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(o)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (o):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(o)",
+          "role": "anchor",
+          "text": "\"Notice of legal action\" means notice of an action commenced against the insurer with respect to a claim, or notice of action against the insured received by the insurer, or notice of action against the principal under a bond, and includes any arbitration proceeding;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Notice of legal action\" means notice of an action commenced against the insurer with respect to a claim, or notice of action against the insured received by the insurer, or notice of action against the principal under a bond, and includes any arbitration proceeding;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (o):\nAs used in these regulations:\n\"Notice of legal action\" means notice of an action commenced against the insurer with respect to a claim, or notice of action against the insured received by the insurer, or notice of action against the principal under a bond, and includes any arbitration proceeding;",
+      "charCount": 297,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-p",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "p"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(p)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (p):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(p)",
+          "role": "anchor",
+          "text": "\"Obligee\" means the person named as obligee in a bond;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Obligee\" means the person named as obligee in a bond;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (p):\nAs used in these regulations:\n\"Obligee\" means the person named as obligee in a bond;",
+      "charCount": 84,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-q",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "q"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(q)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (q):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(q)",
+          "role": "anchor",
+          "text": "\"Person\" means any individual, association, organization, partnership, business, trust, corporation or other entity;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Person\" means any individual, association, organization, partnership, business, trust, corporation or other entity;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (q):\nAs used in these regulations:\n\"Person\" means any individual, association, organization, partnership, business, trust, corporation or other entity;",
+      "charCount": 146,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-r",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "r"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(r)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (r):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(r)",
+          "role": "anchor",
+          "text": "\"Principal\" means the person whose debt or other obligation is secured or guaranteed by a bond and who has the primary duty to pay the debt or discharge the obligation;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Principal\" means the person whose debt or other obligation is secured or guaranteed by a bond and who has the primary duty to pay the debt or discharge the obligation;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (r):\nAs used in these regulations:\n\"Principal\" means the person whose debt or other obligation is secured or guaranteed by a bond and who has the primary duty to pay the debt or discharge the obligation;",
+      "charCount": 198,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-s",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "s"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(s)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (s):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(s)",
+          "role": "anchor",
+          "text": "\"Proof of claim\" means any evidence or documentation in the possession of the insurer, whether as a result of its having been submitted by the claimant or obtained by the insurer in the course of its investigation, that provides any evidence of the claim and that reasonably supports the magnitude or the amount of the claimed loss."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Proof of claim\" means any evidence or documentation in the possession of the insurer, whether as a result of its having been submitted by the claimant or obtained by the insurer in the course of its investigation, that provides any evidence of the claim and that reasonably supports the magnitude or the amount of the claimed loss.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (s):\nAs used in these regulations:\n\"Proof of claim\" means any evidence or documentation in the possession of the insurer, whether as a result of its having been submitted by the claimant or obtained by the insurer in the course of its investigation, that provides any evidence of the claim and that reasonably supports the magnitude or the amount of the claimed loss.",
+      "charCount": 362,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-t-1",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "t",
+            "1"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(t)(1)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (t)(1):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(t)",
+          "role": "chapeau",
+          "text": "\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(t)(1)",
+          "role": "anchor",
+          "text": "written notice to the insurance agent that the insurance agent is in violation of the regulations contained in this subchapter;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:\nwritten notice to the insurance agent that the insurance agent is in violation of the regulations contained in this subchapter;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (t)(1):\nAs used in these regulations:\n\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:\nwritten notice to the insurance agent that the insurance agent is in violation of the regulations contained in this subchapter;",
+      "charCount": 386,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-t-2",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "t",
+            "2"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(t)(2)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (t)(2):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(t)",
+          "role": "chapeau",
+          "text": "\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(t)(2)",
+          "role": "anchor",
+          "text": "transmission of a copy of the regulations contained in this subchapter and instructions for their implementation;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:\ntransmission of a copy of the regulations contained in this subchapter and instructions for their implementation;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (t)(2):\nAs used in these regulations:\n\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:\ntransmission of a copy of the regulations contained in this subchapter and instructions for their implementation;",
+      "charCount": 372,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-t-3",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "t",
+            "3"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(t)(3)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (t)(3):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(t)",
+          "role": "chapeau",
+          "text": "\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(t)(3)",
+          "role": "anchor",
+          "text": "reporting the error or omission in the handling of claims by the insurance agent to the Department of Insurance;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:\nreporting the error or omission in the handling of claims by the insurance agent to the Department of Insurance;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (t)(3):\nAs used in these regulations:\n\"Remedial measures\" means those actions taken by an insurer to correct or cure any error or omission in the handling of claims on the part of its insurance agent as defined in subsection 2695.2(h), including, but not limited to:\nreporting the error or omission in the handling of claims by the insurance agent to the Department of Insurance;",
+      "charCount": 371,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-u",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "u"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(u)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (u):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(u)",
+          "role": "anchor",
+          "text": "\"Replacement crash part\" means a replacement for any of the nonmechanical sheet metal or plastic parts which generally constitute the exterior of a motor vehicle, including inner and outer panels;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Replacement crash part\" means a replacement for any of the nonmechanical sheet metal or plastic parts which generally constitute the exterior of a motor vehicle, including inner and outer panels;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (u):\nAs used in these regulations:\n\"Replacement crash part\" means a replacement for any of the nonmechanical sheet metal or plastic parts which generally constitute the exterior of a motor vehicle, including inner and outer panels;",
+      "charCount": 226,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-v",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "v"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(v)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (v):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(v)",
+          "role": "anchor",
+          "text": "\"Single act\" for the purpose of determining any penalty pursuant to California Insurance Code Section 790.035 is any commission or omission which in and of itself constitutes a violation of California Insurance Code Section 790.03 or this subchapter;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Single act\" for the purpose of determining any penalty pursuant to California Insurance Code Section 790.035 is any commission or omission which in and of itself constitutes a violation of California Insurance Code Section 790.03 or this subchapter;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (v):\nAs used in these regulations:\n\"Single act\" for the purpose of determining any penalty pursuant to California Insurance Code Section 790.035 is any commission or omission which in and of itself constitutes a violation of California Insurance Code Section 790.03 or this subchapter;",
+      "charCount": 280,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-w",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "w"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(w)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (w):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(w)",
+          "role": "anchor",
+          "text": "\"Surety bond\" or \"bond\" means the written instrument in which a contract of surety insurance, as defined in California Insurance Code Section 105, is set forth;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Surety bond\" or \"bond\" means the written instrument in which a contract of surety insurance, as defined in California Insurance Code Section 105, is set forth;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (w):\nAs used in these regulations:\n\"Surety bond\" or \"bond\" means the written instrument in which a contract of surety insurance, as defined in California Insurance Code Section 105, is set forth;",
+      "charCount": 190,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-x",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "x"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(x)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (x):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(x)",
+          "role": "anchor",
+          "text": "\"Third party claimant\" means any person asserting a claim against any person or the interests insured under an insurance policy;"
+        }
+      ],
+      "text": "As used in these regulations:\n\"Third party claimant\" means any person asserting a claim against any person or the interests insured under an insurance policy;",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (x):\nAs used in these regulations:\n\"Third party claimant\" means any person asserting a claim against any person or the interests insured under an insurance policy;",
+      "charCount": 158,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    },
+    {
+      "id": "10ccr-2695.2-y",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.2",
+          "subsectionPath": [
+            "y"
+          ]
+        },
+        "citation": "10 CCR § 2695.2(y)"
+      },
+      "contextPrefix": "10 CCR § 2695.2 — Definitions; subsection (y):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.2",
+          "role": "chapeau",
+          "text": "As used in these regulations:"
+        },
+        {
+          "citation": "10 CCR § 2695.2(y)",
+          "role": "anchor",
+          "text": "\"Willful\" or \"Willfully\" when applied to the intent with which an act is done or omitted means simply a purpose or willingness to commit the act, or make the omission referred to in the California Insurance Code or this subchapter. It does not require any intent to violate law, or to injure another, or to acquire any advantage."
+        }
+      ],
+      "text": "As used in these regulations:\n\"Willful\" or \"Willfully\" when applied to the intent with which an act is done or omitted means simply a purpose or willingness to commit the act, or make the omission referred to in the California Insurance Code or this subchapter. It does not require any intent to violate law, or to injure another, or to acquire any advantage.",
+      "embeddingInput": "10 CCR § 2695.2 — Definitions; subsection (y):\nAs used in these regulations:\n\"Willful\" or \"Willfully\" when applied to the intent with which an act is done or omitted means simply a purpose or willingness to commit the act, or make the omission referred to in the California Insurance Code or this subchapter. It does not require any intent to violate law, or to injure another, or to acquire any advantage.",
+      "charCount": 359,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.2",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.2",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Definitions"
+    }
+  ]
+}

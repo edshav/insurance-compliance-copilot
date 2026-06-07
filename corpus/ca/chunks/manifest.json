@@ -1,0 +1,102 @@
+{
+  "corpus": "ca",
+  "asOf": "2026-06-06",
+  "version": "1",
+  "params": {
+    "strategy": "leaf-atom",
+    "packingThreshold": 0,
+    "contextPrefixFormat": "v1"
+  },
+  "sections": [
+    {
+      "file": "ins-code-790.03",
+      "instrument": "Ins. Code",
+      "section": "790.03",
+      "chunkCount": 28
+    },
+    {
+      "file": "10-ccr-2695.1",
+      "instrument": "10 CCR",
+      "section": "2695.1",
+      "chunkCount": 13
+    },
+    {
+      "file": "10-ccr-2695.2",
+      "instrument": "10 CCR",
+      "section": "2695.2",
+      "chunkCount": 32
+    },
+    {
+      "file": "10-ccr-2695.3",
+      "instrument": "10 CCR",
+      "section": "2695.3",
+      "chunkCount": 5
+    },
+    {
+      "file": "10-ccr-2695.4",
+      "instrument": "10 CCR",
+      "section": "2695.4",
+      "chunkCount": 8
+    },
+    {
+      "file": "10-ccr-2695.5",
+      "instrument": "10 CCR",
+      "section": "2695.5",
+      "chunkCount": 8
+    },
+    {
+      "file": "10-ccr-2695.6",
+      "instrument": "10 CCR",
+      "section": "2695.6",
+      "chunkCount": 7
+    },
+    {
+      "file": "10-ccr-2695.7",
+      "instrument": "10 CCR",
+      "section": "2695.7",
+      "chunkCount": 29
+    },
+    {
+      "file": "10-ccr-2695.8",
+      "instrument": "10 CCR",
+      "section": "2695.8",
+      "chunkCount": 44
+    },
+    {
+      "file": "10-ccr-2695.9",
+      "instrument": "10 CCR",
+      "section": "2695.9",
+      "chunkCount": 10
+    },
+    {
+      "file": "10-ccr-2695.10",
+      "instrument": "10 CCR",
+      "section": "2695.10",
+      "chunkCount": 12
+    },
+    {
+      "file": "10-ccr-2695.11",
+      "instrument": "10 CCR",
+      "section": "2695.11",
+      "chunkCount": 12
+    },
+    {
+      "file": "10-ccr-2695.12",
+      "instrument": "10 CCR",
+      "section": "2695.12",
+      "chunkCount": 15
+    },
+    {
+      "file": "10-ccr-2695.13",
+      "instrument": "10 CCR",
+      "section": "2695.13",
+      "chunkCount": 1
+    },
+    {
+      "file": "10-ccr-2695.14",
+      "instrument": "10 CCR",
+      "section": "2695.14",
+      "chunkCount": 3
+    }
+  ]
+}

@@ -1,0 +1,473 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.11",
+    "sourceDocVersion": "1"
+  },
+  "chunks": [
+    {
+      "id": "10ccr-2695.11-a-1",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "a",
+            "1"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(a)(1)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(1):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(a)",
+          "role": "chapeau",
+          "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(1)",
+          "role": "anchor",
+          "text": "the insurer's files contain clear, documented evidence of an overpayment and written authorization from the insured or assignee, if applicable, permitting the reimbursement or withholding procedure, or"
+        }
+      ],
+      "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence of an overpayment and written authorization from the insured or assignee, if applicable, permitting the reimbursement or withholding procedure, or",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(1):\nNo insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence of an overpayment and written authorization from the insured or assignee, if applicable, permitting the reimbursement or withholding procedure, or",
+      "charCount": 469,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-a-2-A",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "a",
+            "2",
+            "A"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(a)(2)(A)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(A):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(a)",
+          "role": "chapeau",
+          "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)",
+          "role": "chapeau",
+          "text": "the insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)(A)",
+          "role": "anchor",
+          "text": "The overpayment was erroneous under the provisions of the policy."
+        }
+      ],
+      "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe overpayment was erroneous under the provisions of the policy.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(A):\nNo insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe overpayment was erroneous under the provisions of the policy.",
+      "charCount": 440,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-a-2-B",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "a",
+            "2",
+            "B"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(a)(2)(B)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(B):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(a)",
+          "role": "chapeau",
+          "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)",
+          "role": "chapeau",
+          "text": "the insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)(B)",
+          "role": "anchor",
+          "text": "The error which resulted in the payment is not a mistake of the law."
+        }
+      ],
+      "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe error which resulted in the payment is not a mistake of the law.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(B):\nNo insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe error which resulted in the payment is not a mistake of the law.",
+      "charCount": 443,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-a-2-C",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "a",
+            "2",
+            "C"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(a)(2)(C)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(C):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(a)",
+          "role": "chapeau",
+          "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)",
+          "role": "chapeau",
+          "text": "the insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)(C)",
+          "role": "anchor",
+          "text": "The insurer notifies the insured within six (6) months of the date of the error, except that in instances of error prompted by representations or nondisclosure of claimants or third parties, the insurer notifies the insured within fifteen (15) calendar days after the date of discovery of such error. For the purpose of this subsection, the date of the error shall be the day on which the draft for benefits is issued."
+        }
+      ],
+      "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe insurer notifies the insured within six (6) months of the date of the error, except that in instances of error prompted by representations or nondisclosure of claimants or third parties, the insurer notifies the insured within fifteen (15) calendar days after the date of discovery of such error. For the purpose of this subsection, the date of the error shall be the day on which the draft for benefits is issued.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(C):\nNo insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe insurer notifies the insured within six (6) months of the date of the error, except that in instances of error prompted by representations or nondisclosure of claimants or third parties, the insurer notifies the insured within fifteen (15) calendar days after the date of discovery of such error. For the purpose of this subsection, the date of the error shall be the day on which the draft for benefits is issued.",
+      "charCount": 793,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-a-2-D",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "a",
+            "2",
+            "D"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(a)(2)(D)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(D):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(a)",
+          "role": "chapeau",
+          "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)",
+          "role": "chapeau",
+          "text": "the insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)(D)",
+          "role": "anchor",
+          "text": "Such notice states clearly the cause of the error and states the amount of the overpayment."
+        }
+      ],
+      "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nSuch notice states clearly the cause of the error and states the amount of the overpayment.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(D):\nNo insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nSuch notice states clearly the cause of the error and states the amount of the overpayment.",
+      "charCount": 466,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-a-2-E",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "a",
+            "2",
+            "E"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(a)(2)(E)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(E):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(a)",
+          "role": "chapeau",
+          "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)",
+          "role": "chapeau",
+          "text": "the insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.11(a)(2)(E)",
+          "role": "anchor",
+          "text": "The procedure set forth above in (a)(2)(A) through (D) above may not be used if the overpayment is the subject of a reasonable dispute as to facts."
+        }
+      ],
+      "text": "No insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe procedure set forth above in (a)(2)(A) through (D) above may not be used if the overpayment is the subject of a reasonable dispute as to facts.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (a)(2)(E):\nNo insurer shall seek reimbursement of an overpayment or withhold any portion of any benefit payable as a result of a claim on the basis that the sum withheld or reimbursement sought is an adjustment or correction for an overpayment made under the same policy unless:\nthe insurer's files contain clear, documented evidence pursuant to section 2695.3 of all of the following:\nThe procedure set forth above in (a)(2)(A) through (D) above may not be used if the overpayment is the subject of a reasonable dispute as to facts.",
+      "charCount": 522,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-b",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "b"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(b)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (b):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(b)",
+          "role": "anchor",
+          "text": "With each claim payment, the insurer shall provide to the claimant and assignee, if any, an explanation of benefits which shall include, if applicable, the name of the provider or services covered, dates of service, and a clear explanation of the computation of benefits."
+        }
+      ],
+      "text": "With each claim payment, the insurer shall provide to the claimant and assignee, if any, an explanation of benefits which shall include, if applicable, the name of the provider or services covered, dates of service, and a clear explanation of the computation of benefits.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (b):\nWith each claim payment, the insurer shall provide to the claimant and assignee, if any, an explanation of benefits which shall include, if applicable, the name of the provider or services covered, dates of service, and a clear explanation of the computation of benefits.",
+      "charCount": 271,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-c",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "c"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(c)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (c):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(c)",
+          "role": "anchor",
+          "text": "An insurer may not impose a penalty upon any insured for noncompliance with insurer requirements for precertification of benefits unless such penalties are specifically and clearly set forth in writing in the policy or certificate of insurance."
+        }
+      ],
+      "text": "An insurer may not impose a penalty upon any insured for noncompliance with insurer requirements for precertification of benefits unless such penalties are specifically and clearly set forth in writing in the policy or certificate of insurance.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (c):\nAn insurer may not impose a penalty upon any insured for noncompliance with insurer requirements for precertification of benefits unless such penalties are specifically and clearly set forth in writing in the policy or certificate of insurance.",
+      "charCount": 244,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-d",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "d"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(d)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (d):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(d)",
+          "role": "anchor",
+          "text": "An insurer that contests a claim under California Insurance Code Section 10123.13 shall subsequently affirm or deny the claim within thirty (30) calendar days from the original notification. In the event an insurer requires additional time to affirm or deny the claim, it shall notify the claimant and assignee in writing. This written notice shall specify any additional information the insurer requires in order to make a determination and shall state any continuing reasons for the insurer's inability to make a determination. This notice shall be given within thirty (30) calendar days of the notice (required under Insurance Code Section 10123.13) that the claim is being contested and every thirty (30) calendar days thereafter until a determination is made or legal action is served. If the determination cannot be made until some future event occurs, the insurer shall comply with this continuing notice requirement by advising the claimant and assignee of the situation and providing an estimate as to when the determination can be made."
+        }
+      ],
+      "text": "An insurer that contests a claim under California Insurance Code Section 10123.13 shall subsequently affirm or deny the claim within thirty (30) calendar days from the original notification. In the event an insurer requires additional time to affirm or deny the claim, it shall notify the claimant and assignee in writing. This written notice shall specify any additional information the insurer requires in order to make a determination and shall state any continuing reasons for the insurer's inability to make a determination. This notice shall be given within thirty (30) calendar days of the notice (required under Insurance Code Section 10123.13) that the claim is being contested and every thirty (30) calendar days thereafter until a determination is made or legal action is served. If the determination cannot be made until some future event occurs, the insurer shall comply with this continuing notice requirement by advising the claimant and assignee of the situation and providing an estimate as to when the determination can be made.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (d):\nAn insurer that contests a claim under California Insurance Code Section 10123.13 shall subsequently affirm or deny the claim within thirty (30) calendar days from the original notification. In the event an insurer requires additional time to affirm or deny the claim, it shall notify the claimant and assignee in writing. This written notice shall specify any additional information the insurer requires in order to make a determination and shall state any continuing reasons for the insurer's inability to make a determination. This notice shall be given within thirty (30) calendar days of the notice (required under Insurance Code Section 10123.13) that the claim is being contested and every thirty (30) calendar days thereafter until a determination is made or legal action is served. If the determination cannot be made until some future event occurs, the insurer shall comply with this continuing notice requirement by advising the claimant and assignee of the situation and providing an estimate as to when the determination can be made.",
+      "charCount": 1046,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-e",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "e"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(e)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (e):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(e)",
+          "role": "anchor",
+          "text": "When a policy requires preauthorization of non-emergency medical services, the preauthorization must be given immediately but in no event more than five (5) calendar days after the request for preauthorization. The preauthorization shall be communicated or confirmed in writing to the insured and the medical service provider, and shall explain the scope of the preauthorization and whether the preauthorization is or is not a guarantee of acceptance of the claim. In the event the preauthorization is denied, the reason(s) for the denial shall be communicated in writing to the insured and the medical service provider."
+        }
+      ],
+      "text": "When a policy requires preauthorization of non-emergency medical services, the preauthorization must be given immediately but in no event more than five (5) calendar days after the request for preauthorization. The preauthorization shall be communicated or confirmed in writing to the insured and the medical service provider, and shall explain the scope of the preauthorization and whether the preauthorization is or is not a guarantee of acceptance of the claim. In the event the preauthorization is denied, the reason(s) for the denial shall be communicated in writing to the insured and the medical service provider.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (e):\nWhen a policy requires preauthorization of non-emergency medical services, the preauthorization must be given immediately but in no event more than five (5) calendar days after the request for preauthorization. The preauthorization shall be communicated or confirmed in writing to the insured and the medical service provider, and shall explain the scope of the preauthorization and whether the preauthorization is or is not a guarantee of acceptance of the claim. In the event the preauthorization is denied, the reason(s) for the denial shall be communicated in writing to the insured and the medical service provider.",
+      "charCount": 620,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-f",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "f"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(f)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (f):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(f)",
+          "role": "anchor",
+          "text": "No preauthorization shall be required by an insurer for emergency medical services."
+        }
+      ],
+      "text": "No preauthorization shall be required by an insurer for emergency medical services.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (f):\nNo preauthorization shall be required by an insurer for emergency medical services.",
+      "charCount": 83,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    },
+    {
+      "id": "10ccr-2695.11-g",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.11",
+          "subsectionPath": [
+            "g"
+          ]
+        },
+        "citation": "10 CCR § 2695.11(g)"
+      },
+      "contextPrefix": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (g):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.11(g)",
+          "role": "anchor",
+          "text": "An insurer shall reimburse the insured or medical service provider for reasonable expenses incurred in copying medical records requested by the insurer."
+        }
+      ],
+      "text": "An insurer shall reimburse the insured or medical service provider for reasonable expenses incurred in copying medical records requested by the insurer.",
+      "embeddingInput": "10 CCR § 2695.11 — Additional Standards Applicable to Life and Disability Insurance Claims; subsection (g):\nAn insurer shall reimburse the insured or medical service provider for reasonable expenses incurred in copying medical records requested by the insurer.",
+      "charCount": 152,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.11",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.11",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Additional Standards Applicable to Life and Disability Insurance Claims"
+    }
+  ]
+}
