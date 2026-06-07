@@ -14,9 +14,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.3",
-          "subsectionPath": [
-            "a"
-          ]
+          "subsectionPath": ["a"]
         },
         "citation": "10 CCR § 2695.3(a)"
       },
@@ -47,10 +45,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.3",
-          "subsectionPath": [
-            "b",
-            "1"
-          ]
+          "subsectionPath": ["b", "1"]
         },
         "citation": "10 CCR § 2695.3(b)(1)"
       },
@@ -86,10 +81,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.3",
-          "subsectionPath": [
-            "b",
-            "2"
-          ]
+          "subsectionPath": ["b", "2"]
         },
         "citation": "10 CCR § 2695.3(b)(2)"
       },
@@ -125,10 +117,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.3",
-          "subsectionPath": [
-            "b",
-            "3"
-          ]
+          "subsectionPath": ["b", "3"]
         },
         "citation": "10 CCR § 2695.3(b)(3)"
       },
@@ -164,9 +153,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.3",
-          "subsectionPath": [
-            "c"
-          ]
+          "subsectionPath": ["c"]
         },
         "citation": "10 CCR § 2695.3(c)"
       },

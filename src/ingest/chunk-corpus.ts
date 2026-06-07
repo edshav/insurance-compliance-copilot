@@ -1,8 +1,9 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { corpusDocumentSchema, corpusManifestSchema } from '#/shared'
 import type { Instrument } from '#/shared'
 import { chunkDocument } from './chunk'
+import { writeJson } from './write-json'
 
 const corpusDir = join(process.cwd(), 'corpus', 'ca')
 const structuredDir = join(corpusDir, 'structured')
@@ -26,10 +27,7 @@ for (const entry of manifest.sections) {
     JSON.parse(readFileSync(join(structuredDir, `${entry.file}.json`), 'utf8')),
   )
   const doc = chunkDocument(structured)
-  writeFileSync(
-    join(chunksDir, `${entry.file}.json`),
-    `${JSON.stringify(doc, null, 2)}\n`,
-  )
+  await writeJson(join(chunksDir, `${entry.file}.json`), doc)
   sections.push({
     file: entry.file,
     instrument: entry.instrument,
@@ -50,8 +48,5 @@ const chunkManifest = {
   },
   sections,
 }
-writeFileSync(
-  join(chunksDir, 'manifest.json'),
-  `${JSON.stringify(chunkManifest, null, 2)}\n`,
-)
+await writeJson(join(chunksDir, 'manifest.json'), chunkManifest)
 console.log(`wrote chunks/manifest.json (${sections.length} sections)`)

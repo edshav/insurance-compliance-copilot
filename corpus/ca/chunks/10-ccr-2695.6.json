@@ -14,9 +14,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "a"
-          ]
+          "subsectionPath": ["a"]
         },
         "citation": "10 CCR § 2695.6(a)"
       },
@@ -47,10 +45,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "b",
-            "1"
-          ]
+          "subsectionPath": ["b", "1"]
         },
         "citation": "10 CCR § 2695.6(b)(1)"
       },
@@ -86,11 +81,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "b",
-            "2",
-            "A"
-          ]
+          "subsectionPath": ["b", "2", "A"]
         },
         "citation": "10 CCR § 2695.6(b)(2)(A)"
       },
@@ -131,11 +122,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "b",
-            "2",
-            "B"
-          ]
+          "subsectionPath": ["b", "2", "B"]
         },
         "citation": "10 CCR § 2695.6(b)(2)(B)"
       },
@@ -176,10 +163,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "b",
-            "3"
-          ]
+          "subsectionPath": ["b", "3"]
         },
         "citation": "10 CCR § 2695.6(b)(3)"
       },
@@ -215,10 +199,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "b",
-            "4"
-          ]
+          "subsectionPath": ["b", "4"]
         },
         "citation": "10 CCR § 2695.6(b)(4)"
       },
@@ -254,10 +235,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "b",
-            "5"
-          ]
+          "subsectionPath": ["b", "5"]
         },
         "citation": "10 CCR § 2695.6(b)(5)"
       },
