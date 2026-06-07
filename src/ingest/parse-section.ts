@@ -39,8 +39,8 @@ export function parseSection(
     )
 
   const root = makeNode(meta, `§ ${header[1]}`, [], '')
-  // `(header[2] || '')` not `header[2]?.trim()`: the group types as `string`, so
-  // optional-chaining trips @typescript-eslint/no-unnecessary-condition.
+  // `(header[2] || '')` not `header[2]?.trim()`: the capture group is typed
+  // `string`, but an optional group is `undefined` at runtime, so guard with `||`.
   const heading = (header[2] || '').trim()
   if (heading) root.heading = heading
 

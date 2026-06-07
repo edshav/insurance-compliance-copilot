@@ -278,6 +278,22 @@ The pending re-scaffold flagged in D16 is done — the app on disk is now **TanS
 
 ---
 
+## D19 — Linter: Oxlint replaces ESLint (Prettier + markdownlint-cli2 retained) · DECIDED · 2026-06-07
+
+The `lint` step of the canonical `pnpm check` gate is now **Oxlint** (`oxc` 1.68.0), replacing **ESLint 9 + `@tanstack/eslint-config`**. Prettier (formatting) and `markdownlint-cli2` (Markdown lint) are **retained** — this is a linter swap, not a formatter swap.
+
+**Why.** Speed and dependency surface. Removing `eslint` + `@tanstack/eslint-config` dropped **115 transitive packages**; Oxlint is a single Rust binary that lints the tree in milliseconds. The gate's _shape_ is unchanged (`typecheck + lint + format:check + lint:md + test`), so the "clean local `pnpm check` ⇒ clean CI" property (Lefthook pre-push + CI both run it verbatim) holds.
+
+**Make-or-break, verified first.** The D8 import-boundary guard is a custom `no-restricted-imports` rule using the **`regex`** matcher (not `group` — gitignore-style `group` silently drops `#/*` patterns). Oxlint's docs only show `group`, so support was **empirically spiked** before committing: Oxlint flags a deep `#/shared/citation` import and allows the public `#/shared` surface. It ports cleanly.
+
+**Parity.** `@tanstack/eslint-config` is ~90% ESLint-core + typescript-eslint **correctness** rules, all natively reimplemented by Oxlint. Only three were genuinely **type-aware** (`no-unnecessary-condition`, `no-for-in-array`, `no-unnecessary-type-assertion`); that class is already covered by the `tsc --noEmit` gate, and the config notably never enabled `no-floating-promises` (no async-safety regression). Oxlint runs the full existing `src/` (39 files) clean with zero churn. Type-aware Oxlint (`--type-aware` via `tsgolint`) is available as a future upgrade if error-analysis later wants those three rules back.
+
+**Config.** [.oxlintrc.json](.oxlintrc.json) — plugins `typescript`/`unicorn`/`import`/`react`, `correctness` category as `error`, generated `src/routeTree.gen.ts` ignored, and the D8 boundary rule scoped to a `src/**` override. `lint` → `oxlint`; `format` → `oxlint --fix` then Prettier (formatter has the final say on style); Lefthook pre-commit mirrors that order. **Verified green:** `pnpm check` passes (typecheck, oxlint, `prettier --check`, markdownlint 20 files / 0 errors, 68 tests).
+
+**Supersedes / defers.** Supersedes the ESLint half of D18's "toolchain = ESLint + Prettier" knob. **Oxfmt is _not_ adopted** — it is pre-1.0 and formats no Markdown/CSS/YAML, which Prettier here must (CSS tokens in `styles.css`, the docs-as-deliverable Markdown, YAML config); Prettier stays. Revisit Oxfmt post-1.0 as an additive, separately-scored decision.
+
+---
+
 ## First-build-task resolutions (current-docs pass)
 
 The T-items below were the open decisions for the first build task. **All are now resolved or strategy-resolved** (D9–D14); the table is kept as the resolution ledger. The only residuals are **tuning** values (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that D5's error-analysis-first discipline _requires_ be set from real traces, not guessed up front — those are flagged inline, not left open.
