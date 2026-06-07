@@ -1,8 +1,9 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { corpusManifestSchema } from '#/shared'
 import type { SectionMeta } from '#/shared'
 import { parseSection } from './parse-section'
+import { writeJson } from './write-json'
 
 const corpusDir = join(process.cwd(), 'corpus', 'ca')
 const structuredDir = join(corpusDir, 'structured')
@@ -23,10 +24,7 @@ for (const entry of manifest.sections) {
     sourceDocVersion: entry.sourceDocVersion,
   }
   const doc = parseSection(rawText, meta)
-  writeFileSync(
-    join(structuredDir, `${entry.file}.json`),
-    `${JSON.stringify(doc, null, 2)}\n`,
-  )
+  await writeJson(join(structuredDir, `${entry.file}.json`), doc)
   console.log(
     `parsed ${entry.file} -> ${doc.root.children.length} top-level subsections`,
   )

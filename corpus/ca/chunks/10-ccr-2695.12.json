@@ -1,0 +1,546 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.12",
+    "sourceDocVersion": "1"
+  },
+  "chunks": [
+    {
+      "id": "10ccr-2695.12-a-1",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "1"]
+        },
+        "citation": "10 CCR § 2695.12(a)(1)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(1):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(1)",
+          "role": "anchor",
+          "text": "the existence of extraordinary circumstances;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe existence of extraordinary circumstances;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(1):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe existence of extraordinary circumstances;",
+      "charCount": 207,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-2",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "2"]
+        },
+        "citation": "10 CCR § 2695.12(a)(2)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(2):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(2)",
+          "role": "anchor",
+          "text": "whether the licensee has a good faith and reasonable basis to believe that the claim or claims are fraudulent or otherwise in violation of applicable law and the licensee has complied with the provisions of Section 1872.4 of the California Insurance Code;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether the licensee has a good faith and reasonable basis to believe that the claim or claims are fraudulent or otherwise in violation of applicable law and the licensee has complied with the provisions of Section 1872.4 of the California Insurance Code;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(2):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether the licensee has a good faith and reasonable basis to believe that the claim or claims are fraudulent or otherwise in violation of applicable law and the licensee has complied with the provisions of Section 1872.4 of the California Insurance Code;",
+      "charCount": 417,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-3",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "3"]
+        },
+        "citation": "10 CCR § 2695.12(a)(3)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(3):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(3)",
+          "role": "anchor",
+          "text": "the complexity of the claims involved;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe complexity of the claims involved;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(3):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe complexity of the claims involved;",
+      "charCount": 200,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-4",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "4"]
+        },
+        "citation": "10 CCR § 2695.12(a)(4)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(4):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(4)",
+          "role": "anchor",
+          "text": "gross exaggeration of the value of the property or severity of the injury, or amount of damages incurred;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\ngross exaggeration of the value of the property or severity of the injury, or amount of damages incurred;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(4):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\ngross exaggeration of the value of the property or severity of the injury, or amount of damages incurred;",
+      "charCount": 267,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-5",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "5"]
+        },
+        "citation": "10 CCR § 2695.12(a)(5)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(5):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(5)",
+          "role": "anchor",
+          "text": "substantial mischaracterization of the circumstances surrounding the loss or the alleged default of the principal;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nsubstantial mischaracterization of the circumstances surrounding the loss or the alleged default of the principal;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(5):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nsubstantial mischaracterization of the circumstances surrounding the loss or the alleged default of the principal;",
+      "charCount": 276,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-6",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "6"]
+        },
+        "citation": "10 CCR § 2695.12(a)(6)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(6):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(6)",
+          "role": "anchor",
+          "text": "secreting of property which has been claimed as lost or destroyed."
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nsecreting of property which has been claimed as lost or destroyed.",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(6):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nsecreting of property which has been claimed as lost or destroyed.",
+      "charCount": 228,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-7",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "7"]
+        },
+        "citation": "10 CCR § 2695.12(a)(7)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(7):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(7)",
+          "role": "anchor",
+          "text": "the relative number of claims where the noncomplying act(s) are found to exist, the total number of claims handled by the licensee and the total number of claims reviewed by the Department during the relevant time period;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe relative number of claims where the noncomplying act(s) are found to exist, the total number of claims handled by the licensee and the total number of claims reviewed by the Department during the relevant time period;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(7):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe relative number of claims where the noncomplying act(s) are found to exist, the total number of claims handled by the licensee and the total number of claims reviewed by the Department during the relevant time period;",
+      "charCount": 383,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-8",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "8"]
+        },
+        "citation": "10 CCR § 2695.12(a)(8)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(8):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(8)",
+          "role": "anchor",
+          "text": "whether the licensee has taken remedial measures with respect to the noncomplying act(s);"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether the licensee has taken remedial measures with respect to the noncomplying act(s);",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(8):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether the licensee has taken remedial measures with respect to the noncomplying act(s);",
+      "charCount": 251,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-9",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "9"]
+        },
+        "citation": "10 CCR § 2695.12(a)(9)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(9):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(9)",
+          "role": "anchor",
+          "text": "the existence or nonexistence of previous violations by the licensee;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe existence or nonexistence of previous violations by the licensee;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(9):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe existence or nonexistence of previous violations by the licensee;",
+      "charCount": 231,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-10",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "10"]
+        },
+        "citation": "10 CCR § 2695.12(a)(10)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(10):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(10)",
+          "role": "anchor",
+          "text": "the degree of harm occasioned by the noncompliance;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe degree of harm occasioned by the noncompliance;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(10):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe degree of harm occasioned by the noncompliance;",
+      "charCount": 213,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-11",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "11"]
+        },
+        "citation": "10 CCR § 2695.12(a)(11)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(11):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(11)",
+          "role": "anchor",
+          "text": "whether, under the totality of circumstances, the licensee made a good faith attempt to comply with the provisions of this subchapter;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether, under the totality of circumstances, the licensee made a good faith attempt to comply with the provisions of this subchapter;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(11):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether, under the totality of circumstances, the licensee made a good faith attempt to comply with the provisions of this subchapter;",
+      "charCount": 296,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-12",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "12"]
+        },
+        "citation": "10 CCR § 2695.12(a)(12)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(12):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(12)",
+          "role": "anchor",
+          "text": "the frequency of occurrence and/or severity of the detriment to the public caused by the violation of a particular subsection of this subchapter;"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe frequency of occurrence and/or severity of the detriment to the public caused by the violation of a particular subsection of this subchapter;",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(12):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe frequency of occurrence and/or severity of the detriment to the public caused by the violation of a particular subsection of this subchapter;",
+      "charCount": 307,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-13",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "13"]
+        },
+        "citation": "10 CCR § 2695.12(a)(13)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(13):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(13)",
+          "role": "anchor",
+          "text": "whether the licensee's management was aware of facts that apprised or should have apprised the licensee of the act(s) and the licensee failed to take any remedial measures; and"
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether the licensee's management was aware of facts that apprised or should have apprised the licensee of the act(s) and the licensee failed to take any remedial measures; and",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(13):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nwhether the licensee's management was aware of facts that apprised or should have apprised the licensee of the act(s) and the licensee failed to take any remedial measures; and",
+      "charCount": 338,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-a-14",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["a", "14"]
+        },
+        "citation": "10 CCR § 2695.12(a)(14)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (a)(14):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(a)",
+          "role": "chapeau",
+          "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:"
+        },
+        {
+          "citation": "10 CCR § 2695.12(a)(14)",
+          "role": "anchor",
+          "text": "the licensee's reasonable mistakes or opinions as to valuation of property, losses or damages."
+        }
+      ],
+      "text": "In determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe licensee's reasonable mistakes or opinions as to valuation of property, losses or damages.",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (a)(14):\nIn determining whether to assess penalties and if so the appropriate amount to be assessed, the Commissioner shall consider admissible evidence on the following:\nthe licensee's reasonable mistakes or opinions as to valuation of property, losses or damages.",
+      "charCount": 256,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    },
+    {
+      "id": "10ccr-2695.12-b",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.12",
+          "subsectionPath": ["b"]
+        },
+        "citation": "10 CCR § 2695.12(b)"
+      },
+      "contextPrefix": "10 CCR § 2695.12 — Penalties; subsection (b):",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.12(b)",
+          "role": "anchor",
+          "text": "This section shall not bar, obstruct or restrict any right to administrative due process an insurer may be afforded under California Insurance Code Sections 790.05, 790.06, and 790.07."
+        }
+      ],
+      "text": "This section shall not bar, obstruct or restrict any right to administrative due process an insurer may be afforded under California Insurance Code Sections 790.05, 790.06, and 790.07.",
+      "embeddingInput": "10 CCR § 2695.12 — Penalties; subsection (b):\nThis section shall not bar, obstruct or restrict any right to administrative due process an insurer may be afforded under California Insurance Code Sections 790.05, 790.06, and 790.07.",
+      "charCount": 184,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.12",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.12",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Penalties"
+    }
+  ]
+}

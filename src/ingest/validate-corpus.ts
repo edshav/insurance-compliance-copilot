@@ -15,6 +15,7 @@ import type {
 import { parseSection } from './parse-section'
 import { serializeDocument } from './serialize'
 import { normalizeForCompare } from './normalize'
+import { stableStringify } from './stable-json'
 
 export interface ValidationResult {
   ok: boolean
@@ -24,24 +25,6 @@ export interface ValidationResult {
 function walk(node: CorpusNode, visit: (n: CorpusNode) => void): void {
   visit(node)
   for (const child of node.children) walk(child, visit)
-}
-
-/** Order-insensitive structural compare (Zod reorders object keys on parse). */
-function sortKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeys)
-  if (value && typeof value === 'object') {
-    const obj = value as Record<string, unknown>
-    return Object.fromEntries(
-      Object.keys(obj)
-        .sort()
-        .map((k) => [k, sortKeys(obj[k])]),
-    )
-  }
-  return value
-}
-
-function stableStringify(value: unknown): string {
-  return JSON.stringify(sortKeys(value))
 }
 
 export function validateCorpus(dir: string): ValidationResult {

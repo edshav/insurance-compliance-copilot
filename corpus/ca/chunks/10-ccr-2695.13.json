@@ -1,0 +1,42 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.13",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.13",
+    "sourceDocVersion": "1"
+  },
+  "chunks": [
+    {
+      "id": "10ccr-2695.13",
+      "anchor": {
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.13",
+          "subsectionPath": []
+        },
+        "citation": "10 CCR § 2695.13"
+      },
+      "contextPrefix": "10 CCR § 2695.13 — Severability:",
+      "segments": [
+        {
+          "citation": "10 CCR § 2695.13",
+          "role": "anchor",
+          "text": "If any provision or clause of this rule or the application thereof to any person or situation is held invalid, such invalidity shall not affect any other provision or application of this rule which can be given effect without the invalid provision or application, and to this end the provisions of this rule are declared to be severable."
+        }
+      ],
+      "text": "If any provision or clause of this rule or the application thereof to any person or situation is held invalid, such invalidity shall not affect any other provision or application of this rule which can be given effect without the invalid provision or application, and to this end the provisions of this rule are declared to be severable.",
+      "embeddingInput": "10 CCR § 2695.13 — Severability:\nIf any provision or clause of this rule or the application thereof to any person or situation is held invalid, such invalidity shall not affect any other provision or application of this rule which can be given effect without the invalid provision or application, and to this end the provisions of this rule are declared to be severable.",
+      "charCount": 337,
+      "source": {
+        "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.13",
+        "retrievedDate": "2026-06-06",
+        "instrument": "10 CCR",
+        "sectionLabel": "§ 2695.13",
+        "sourceDocVersion": "1"
+      },
+      "heading": "Severability"
+    }
+  ]
+}
