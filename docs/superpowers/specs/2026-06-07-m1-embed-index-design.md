@@ -123,30 +123,56 @@ interface Embedder {
 
 > The exact Workers AI REST request/response shape and the `pg`/HNSW DDL specifics will be pinned in the implementation plan via `find-docs`; the shapes above are the architecture, not the final wire format.
 
+## The store boundary
+
+D11 locks **one unified Postgres store** (dense + sparse together) and rejected a separate vector DB. So Postgres is encapsulated as a cohesive module, `src/retrieval/store`, that owns **all** database access — connection, migrations, SQL — and exposes only **domain-typed** functions through `#/retrieval`. Nothing outside it sees `pg`, SQL, or a table row.
+
+```ts
+// what callers see — domain types in, domain types out
+type SearchHit = { chunk: Chunk; rank: number; score: number } // rank is 1-based
+
+upsertChunks(chunks: Chunk[], vectors: EmbeddedVectors): Promise<void> // idempotent
+denseSearch(queryVec: number[], k: number, embedder: string): Promise<SearchHit[]>
+sparseSearch(query: string, k: number): Promise<SearchHit[]>
+```
+
+**Dependency direction is the whole point.** The store is the _stable, locked_ thing (D11); the embedder is the _varying_ thing (D5). The stable thing must not depend on the varying one — so the **store never imports the embedder**. `denseSearch` takes a query _vector_, not text: turning text into a vector is the embedder's job, and composing "embed the query, then search" is a thin layer _above_ both (used by the read-primitive entry point and the integration test). `sparseSearch` takes text, because Postgres FTS tokenizes server-side — the asymmetry is correct, not an oversight.
+
+**`SearchHit` is shaped for the next slice.** It carries `rank` because RRF (next slice) fuses on rank, not raw score — cosine distance and `ts_rank` are not cross-comparable. That makes RRF a _pure function over two `SearchHit[]` lists_ with zero database knowledge — the isolation paying off a slice early.
+
+**What stays concrete (deliberate non-abstractions, the same YAGNI bar as everywhere else):**
+
+- Hand-written SQL — no ORM or query builder (it is two tables).
+- A tiny forward-only migration runner over ordered `.sql` files, tracked in a `schema_migrations` table — no migration framework. Enough to make a future D5 different-dimension column a clean, reviewable migration.
+- The store is **functions over an injected `pg` Pool**, not a class — and **not a keyword-`interface`**. An interface waits for a real second implementation: the exact bar `Embedder` cleared (two impls today) and the store has not (one, and its only alternative was rejected).
+
+**Rejected: a `VectorStore` swap interface.** Tempting by symmetry with `Embedder`, but wrong on the axis of variation. D11 rejected Cloudflare Vectorize _specifically_ so dense + BM25 stay in one store and RRF is a single query, not a cross-store join. A type named `VectorStore` models the **dense half alone** — the very seam D11 forbids — and would be a one-implementation interface inviting a future split of vectors and FTS across systems. Encapsulation (the cohesive module above) delivers the isolation; modeling a false seam does not.
+
+**Connection — one client, two sources.** `store/client.ts` yields a `pg` Pool from `DATABASE_URL` in Node (the offline CLI + tests) and from `env.HYPERDRIVE.connectionString` inside the Worker (Phase B, `nodejs_compat`). The query functions take the pool as an argument, so tests inject the Testcontainers pool directly.
+
 ## Index job + read primitives (data flow)
 
 ```text
 corpus/ca/chunks/*.json   (committed chunk artifact — input)
    │  validate against chunkDocumentSchema (#/shared)
    │  embed each chunk.embeddingInput   (FakeEmbedder in CI · WorkersAiEmbedder for real)
-   ▼  src/retrieval/index-corpus.ts  (offline CLI: pnpm run index:corpus)
-Postgres
-   ├─ chunks      (row per chunk; fts generated column auto-filled)   ── GIN(fts)
-   └─ embeddings  (row per chunk × embedder; vec)                     ── HNSW(vec, cosine)
-   │  idempotent: re-running upserts, never duplicates
-   ▼  src/retrieval/search.ts  (read primitives — prove the store)
-denseSearch(q, k):  embed(q,'query') → SELECT … ORDER BY vec <=> $q::vector LIMIT k   (filter embedder = default)
-sparseSearch(q, k): websearch_to_tsquery('english', q) → SELECT … ORDER BY ts_rank(fts, …) LIMIT k
+   ▼  src/retrieval/index-corpus.ts  (thin orchestrator: read → embed → store.upsertChunks)
+store boundary (src/retrieval/store — owns all Postgres)
+   ├─ chunks      (row per chunk; fts generated column)   ── GIN(fts)
+   └─ embeddings  (row per chunk × embedder; vec)          ── HNSW(vec, cosine)
+   │  store.upsertChunks is idempotent — re-running replaces, never duplicates
+   ▼  read primitives — domain-typed (SearchHit[]), prove each index
+denseSearch(queryVec, k, embedder) → SELECT … ORDER BY vec <=> $1::vector LIMIT k  (WHERE embedder = $2)
+sparseSearch(query, k)             → websearch_to_tsquery('english', $1) … ORDER BY ts_rank(fts, …) LIMIT k
+   ▲  compose above the store:  denseSearch(embedder.embed([q], 'query')[0], k, embedder.id)
 ```
 
-The DB client (`src/retrieval/db/client.ts`) is a `pg` Pool whose connection string comes from `DATABASE_URL` in Node (the offline CLI + tests) and from `env.HYPERDRIVE.connectionString` inside the Worker (Phase B, with `nodejs_compat`). One client, two connection sources.
-
-**Migrations** are ordered `.sql` files applied forward-only by a tiny runner that records applied filenames in a `schema_migrations` table. Forward-only + a tracking table is enough to make a future D5 different-dimension column a clean, reviewable migration.
+`index-corpus.ts` stays a **thin orchestrator** — read artifacts, embed, hand rows to `store.upsertChunks`. Each piece (embedder, store, orchestrator) is independently testable; the orchestrator holds no SQL and no model logic.
 
 ## Testing & the "done" bar
 
-- **Unit (no DB):** `FakeEmbedder` determinism + normalization; the chunk-artifact → row mapping; the FTS/`tsquery` and KNN SQL builders.
-- **Integration (real Postgres + pgvector via Testcontainers):** spin a `pgvector/pgvector` container → migrate → `index:corpus` a small fixture with `FakeEmbedder` → assert `denseSearch` returns the seeded-nearest chunk and `sparseSearch` returns a chunk containing the query term, and that a re-run is idempotent (row counts stable).
+- **Unit (no DB):** `FakeEmbedder` determinism + normalization; the store's row↔domain mapping (`Chunk` / `SearchHit`); the FTS/`tsquery` and KNN SQL builders.
+- **Integration (real Postgres + pgvector via Testcontainers):** spin a `pgvector/pgvector` container → migrate → `index:corpus` a small fixture with `FakeEmbedder` → embed a query with the same `FakeEmbedder` and assert `denseSearch(queryVec, …)` returns the seeded-nearest chunk and `sparseSearch(text, …)` returns a chunk containing the query term, and that a re-run is idempotent (row counts stable).
 
 **Why Testcontainers (not a CI service container):** it auto-spins the container in _both_ local `pnpm check` and CI, preserving the project's documented **"clean local `pnpm check` ⇒ clean CI"** invariant. Cost: `pnpm check` now requires Docker running locally. Accepted deliberately for that invariant.
 
@@ -155,19 +181,20 @@ The DB client (`src/retrieval/db/client.ts`) is a `pg` Pool whose connection str
 ```text
 src/
   retrieval/
-    embedder/
+    embedder/           # the varying dependency (D5 bake-off)
       types.ts          # Embedder interface + EmbedMode
       fake.ts           # FakeEmbedder (deterministic; CI)
       workers-ai.ts     # WorkersAiEmbedder (@cf/baai/bge-m3 via REST)
-    db/
+    store/              # the unified store boundary — owns ALL Postgres access
       client.ts         # pg Pool: DATABASE_URL (Node) | Hyperdrive (Worker)
       migrate.ts        # tiny forward-only .sql runner + schema_migrations
       migrations/
         001_chunks.sql
         002_embeddings.sql
-    index-corpus.ts     # offline CLI: artifacts → embed → upsert + FTS
-    search.ts           # denseSearch() · sparseSearch()  (read primitives)
-    index.ts            # public surface (#/retrieval)
+      chunk-store.ts    # upsertChunks() · denseSearch() · sparseSearch() → domain types
+      types.ts          # SearchHit, EmbeddedVectors (no SQL / row leak)
+    index-corpus.ts     # thin orchestrator: artifacts → embed → store.upsertChunks
+    index.ts            # public surface (#/retrieval): store reads + types
     + unit tests + an integration suite (Testcontainers)
 ```
 
@@ -176,7 +203,7 @@ src/
 **Tooling / new dependencies** (exact-pinned, per D9): `pg` + `@types/pg` (the Postgres client, the D10 choice) and `@testcontainers/postgresql` (dev-only, integration tests). The Workers AI REST call uses `fetch` — no SDK. Two new scripts:
 
 ```json
-"db:migrate":   "tsx src/retrieval/db/migrate.ts",
+"db:migrate":   "tsx src/retrieval/store/migrate.ts",
 "index:corpus": "tsx src/retrieval/index-corpus.ts",
 ```
 
