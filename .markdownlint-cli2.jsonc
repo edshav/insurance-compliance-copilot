@@ -1,7 +1,10 @@
 // .markdownlint-cli2.jsonc — repo-wide Markdown lint config.
-// Consumed by the global PostToolUse hook (`markdownlint-cli2 --fix "$f"`) and any
-// manual `markdownlint-cli2 "**/*.md"` runs. markdownlint-cli2 resolves this by walking
-// up from each linted file's directory, so it covers every .md under the repo root.
+// NOTE: markdownlint-cli2 is no longer a project dependency and is NOT part of
+// `pnpm check` (the project gate dropped Markdown linting in DECISIONS D20 — Oxfmt
+// now formats Markdown; nothing lints it). This file is retained solely for the
+// editor-time global PostToolUse hook (`markdownlint-cli2 --fix "$f"`, which brings
+// its own binary). markdownlint-cli2 resolves this by walking up from each linted
+// file's directory, so the hook covers every .md under the repo root.
 {
   // No `$schema` on purpose: the cli2 schema $ref's the markdownlint config schema,
   // and VS Code blocks that transitive remote fetch ("untrusted location"). The
