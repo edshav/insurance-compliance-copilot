@@ -1,0 +1,153 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.5",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.5",
+    "sourceDocVersion": "1"
+  },
+  "root": {
+    "label": "§ 2695.5",
+    "path": {
+      "jurisdiction": "CA",
+      "instrument": "10 CCR",
+      "section": "2695.5",
+      "subsectionPath": []
+    },
+    "citation": "10 CCR § 2695.5",
+    "text": "",
+    "children": [
+      {
+        "label": "(a)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": [
+            "a"
+          ]
+        },
+        "citation": "10 CCR § 2695.5(a)",
+        "text": "Upon receiving any written or oral inquiry from the Department of Insurance concerning a claim, every licensee shall immediately, but in no event more than twenty-one (21) calendar days of receipt of that inquiry, furnish the Department of Insurance with a complete written response based on the facts as then known by the licensee. A complete written response addresses all issues raised by the Department of Insurance in its inquiry and includes copies of any documentation and claim files requested. This section is not intended to permit delay in responding to inquiries by Department personnel conducting a scheduled examination on the insurer's premises.",
+        "children": []
+      },
+      {
+        "label": "(b)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": [
+            "b"
+          ]
+        },
+        "citation": "10 CCR § 2695.5(b)",
+        "text": "Upon receiving any communication from a claimant, regarding a claim, that reasonably suggests that a response is expected, every licensee shall immediately, but in no event more than fifteen (15) calendar days after receipt of that communication, furnish the claimant with a complete response based on the facts as then known by the licensee. This subsection shall not apply to require communication with a claimant subsequent to receipt by the licensee of a notice of legal action by that claimant.",
+        "children": []
+      },
+      {
+        "label": "(c)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": [
+            "c"
+          ]
+        },
+        "citation": "10 CCR § 2695.5(c)",
+        "text": "The designation specified in subsection 2695.2(c) shall be in writing, signed and dated by the claimant, and shall indicate that the designated person is authorized to handle the claim. All designations shall be transmitted to the insurer and shall be valid from the date of execution until the claim is settled or the designation is revoked. A designation may be revoked by a writing transmitted to the insurer, signed and dated by the claimant, indicating that the designation is to be revoked and the effective date of the revocation.",
+        "children": []
+      },
+      {
+        "label": "(d)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": [
+            "d"
+          ]
+        },
+        "citation": "10 CCR § 2695.5(d)",
+        "text": "Upon receiving notice of claim, every licensee or claims agent shall immediately transmit notice of claim to the insurer.",
+        "children": []
+      },
+      {
+        "label": "(e)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": [
+            "e"
+          ]
+        },
+        "citation": "10 CCR § 2695.5(e)",
+        "text": "Upon receiving notice of claim, every insurer shall immediately, but in no event more than fifteen (15) calendar days later, do the following unless the notice of claim received is a notice of legal action:",
+        "children": [
+          {
+            "label": "(1)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.5",
+              "subsectionPath": [
+                "e",
+                "1"
+              ]
+            },
+            "citation": "10 CCR § 2695.5(e)(1)",
+            "text": "acknowledge receipt of such notice to the claimant unless payment is made within that period of time. If the acknowledgement is not in writing, a notation of acknowledgement shall be made in the insurer's claim file and dated. Failure of an insurance agent or claims agent to promptly transmit notice of claim to the insurer shall be imputed to the insurer except where the subject policy was issued pursuant to the California Automobile Assigned Risk Program.",
+            "children": []
+          },
+          {
+            "label": "(2)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.5",
+              "subsectionPath": [
+                "e",
+                "2"
+              ]
+            },
+            "citation": "10 CCR § 2695.5(e)(2)",
+            "text": "provide to the claimant necessary forms, instructions, and reasonable assistance, including but not limited to, specifying the information the claimant must provide for proof of claim;",
+            "children": []
+          },
+          {
+            "label": "(3)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.5",
+              "subsectionPath": [
+                "e",
+                "3"
+              ]
+            },
+            "citation": "10 CCR § 2695.5(e)(3)",
+            "text": "begin any necessary investigation of the claim.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "label": "(f)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": [
+            "f"
+          ]
+        },
+        "citation": "10 CCR § 2695.5(f)",
+        "text": "An insurer may not require that the notice of claim under a policy be provided in writing unless such requirement is specified in the insurance policy or an endorsement thereto.\n",
+        "children": []
+      }
+    ],
+    "heading": "Duties Upon Receipt of Communications"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.9",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.9",
+    "sourceDocVersion": "1"
+  },
+  "root": {
+    "label": "§ 2695.9",
+    "path": {
+      "jurisdiction": "CA",
+      "instrument": "10 CCR",
+      "section": "2695.9",
+      "subsectionPath": []
+    },
+    "citation": "10 CCR § 2695.9",
+    "text": "",
+    "children": [
+      {
+        "label": "(a)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.9",
+          "subsectionPath": [
+            "a"
+          ]
+        },
+        "citation": "10 CCR § 2695.9(a)",
+        "text": "When a residential or commercial property insurance policy provides for the adjustment and settlement of first party losses based on replacement cost, the following standards apply:",
+        "children": [
+          {
+            "label": "(1)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "a",
+                "1"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(a)(1)",
+            "text": "When a loss requires repair or replacement of an item or part, any consequential physical damage incurred in making the repair or replacement not otherwise excluded by the policy shall be included in the loss. The insured shall not have to pay for depreciation nor any other cost except for the applicable deductible.",
+            "children": []
+          },
+          {
+            "label": "(2)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "a",
+                "2"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(a)(2)",
+            "text": "When a loss requires replacement of items and the replaced items do not match in quality, color or size, the insurer shall replace all items in the damaged area so as to conform to a reasonably uniform appearance.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "label": "(b)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.9",
+          "subsectionPath": [
+            "b"
+          ]
+        },
+        "citation": "10 CCR § 2695.9(b)",
+        "text": "No insurer shall require that the insured have the property repaired by a specific individual or entity.",
+        "children": []
+      },
+      {
+        "label": "(c)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.9",
+          "subsectionPath": [
+            "c"
+          ]
+        },
+        "citation": "10 CCR § 2695.9(c)",
+        "text": "No insurer shall suggest or recommend that the insured have the property repaired by a specific individual or entity unless:",
+        "children": [
+          {
+            "label": "(1)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "c",
+                "1"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(c)(1)",
+            "text": "the referral is expressly requested by the claimant; or",
+            "children": []
+          },
+          {
+            "label": "(2)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "c",
+                "2"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(c)(2)",
+            "text": "the claimant has been informed in writing of the right to select a repair individual or entity and, if the claimant accepts the suggestion or recommendation, the insurer shall cause the damaged property to be restored to no less than its condition prior to the loss and repaired in a manner which meets accepted trade standards for good and workmanlike construction at no additional cost to the claimant other than as stated in the policy or as otherwise allowed by these regulations.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "label": "(d)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.9",
+          "subsectionPath": [
+            "d"
+          ]
+        },
+        "citation": "10 CCR § 2695.9(d)",
+        "text": "If losses are settled on the basis of a written scope and/or estimate prepared by or for the insurer, the insurer shall supply the claimant with a copy of each document upon which the settlement is based. The estimate prepared by or for the insurer shall be in accordance with applicable policy provisions, of an amount which will restore the damaged property to no less than its condition prior to the loss and which will allow for repairs to be made in a manner which meets accepted trade standards for good and workmanlike construction. The insurer shall take reasonable steps to verify that the repair or rebuilding costs utilized by the insurer or its claims agents are accurate and representative of costs in the local market area. If the claimant subsequently contends, based upon a written estimate which the claimant obtains, that necessary repairs will exceed the written estimate prepared by or for the insurer, the insurer shall:",
+        "children": [
+          {
+            "label": "(1)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "d",
+                "1"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(d)(1)",
+            "text": "pay the difference between its written estimate and a higher estimate obtained by the claimant; or,",
+            "children": []
+          },
+          {
+            "label": "(2)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "d",
+                "2"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(d)(2)",
+            "text": "if requested by the claimant, promptly provide the claimant with the name of at least one repair individual or entity that will make the repairs for the amount of the written estimate. The insurer shall cause the damaged property to be restored to no less than its condition prior to the loss and which will allow for repairs in a manner which meets accepted trade standards for good and workmanlike construction at no additional cost to the claimant other than as stated in the policy or as otherwise allowed by these regulations; or,",
+            "children": []
+          },
+          {
+            "label": "(3)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "d",
+                "3"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(d)(3)",
+            "text": "reasonably adjust any written estimates prepared by the repair individual or entity of the insured's choice and provide a copy of the adjusted estimate to the claimant.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "label": "(e)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.9",
+          "subsectionPath": [
+            "e"
+          ]
+        },
+        "citation": "10 CCR § 2695.9(e)",
+        "text": "Once the appraisal provision under an insurance policy is invoked, the appraisal process shall not include any legal proceeding or procedure not specified under California Insurance Code Section 2071. Nothing herein is intended to preclude separate legal proceedings on issues unrelated to the appraisal process.",
+        "children": []
+      },
+      {
+        "label": "(f)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.9",
+          "subsectionPath": [
+            "f"
+          ]
+        },
+        "citation": "10 CCR § 2695.9(f)",
+        "text": "When the amount claimed is adjusted because of betterment, depreciation, or salvage, all justification for the adjustment shall be contained in the claim file. Any adjustments shall be discernable, measurable, itemized, and specified as to dollar amount, and shall accurately reflect the value of the betterment, depreciation, or salvage. Any adjustments for betterment or depreciation shall reflect a measurable difference in market value attributable to the condition and age of the property and apply only to property normally subject to repair and replacement during the useful life of the property. The basis for any adjustment shall be fully explained to the claimant in writing.",
+        "children": [
+          {
+            "label": "(1)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.9",
+              "subsectionPath": [
+                "f",
+                "1"
+              ]
+            },
+            "citation": "10 CCR § 2695.9(f)(1)",
+            "text": "Under a policy, subject to California Insurance Code Section 2071, where the insurer is required to pay the expense of repairing, rebuilding or replacing the property destroyed or damaged with other of like kind and quality, the measure of recovery is determined by the actual cash value of the damaged or destroyed property, as set forth in California Insurance Code Section 2051. Except for the intrinsic labor costs that are included in the cost of manufactured materials or goods, the expense of labor necessary to repair, rebuild or replace covered property is not a component of physical depreciation and shall not be subject to depreciation or betterment.\n",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "heading": "Additional Standards Applicable to First Party Residential and Commercial Property Insurance Policies"
+  }
+}
