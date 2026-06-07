@@ -42,29 +42,16 @@ jobs:
         id: install
         run: pnpm install --frozen-lockfile
 
-      # Full-report mode: every check runs as long as install succeeded, even if
-      # an earlier check failed — so one run surfaces ALL failures, not just the
-      # first. Each failed step still turns the job red (the gate still holds).
-      - name: Typecheck
+      # Single source of truth: the exact same `pnpm check` developers run
+      # locally and that the pre-push git hook runs (typecheck + lint + format
+      # check + markdown lint + unit tests). No validation logic is duplicated in
+      # YAML — change the pipeline in package.json, not here.
+      - name: Check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm run typecheck
+        run: pnpm check
 
-      - name: Lint
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm run lint
-
-      - name: Format check
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm run check
-
-      - name: Markdown lint
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm run lint:md
-
-      - name: Test
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test
-
+      # Build is a deploy-readiness step (produces the Worker bundle), kept in CI
+      # only. Runs even when Check failed so one run surfaces both kinds of break.
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run build
