@@ -538,7 +538,10 @@ export function classifyMarker(line: string): Marker | null {
     return null
   }
   const token = m[1]
-  const rest = m[2] ?? ''
+  // `|| ''` not `?? ''`: RegExp match groups type as `string`, so `??` trips
+  // @typescript-eslint/no-unnecessary-condition. `|| ''` is lint-clean and
+  // behaviorally identical (handles the runtime undefined for an absent group).
+  const rest = m[2] || ''
   const kind: MarkerKind = /^\d+$/.test(token)
     ? 'numeric'
     : /^[a-z]$/.test(token)
@@ -671,7 +674,9 @@ export function parseSection(rawText: string, meta: SectionMeta): CorpusDocument
   if (!header) throw new Error(`Section ${meta.section}: first line is not a "§ <section>." header: ${JSON.stringify(lines[0])}`)
 
   const root = makeNode(meta, `§ ${header[1]}`, [], '')
-  const heading = header[2]?.trim()
+  // `(header[2] || '')` not `header[2]?.trim()`: the group types as `string`, so
+  // optional-chaining trips @typescript-eslint/no-unnecessary-condition.
+  const heading = (header[2] || '').trim()
   if (heading) root.heading = heading
 
   const stack: Array<Frame> = [{ node: root, rank: 0 }]
