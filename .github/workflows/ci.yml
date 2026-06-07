@@ -1,0 +1,69 @@
+name: CI
+
+# Code auto-checks: typecheck, lint, format, markdown, tests, build.
+# Runs on every PR (incl. each push to the PR via the default `synchronize`
+# event) and on direct pushes to main. The AI code review (ai-code-review.yml)
+# is separate and fires only on PR open/reopen/ready.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# One in-flight run per ref; a new push cancels the stale run to save minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only: this workflow verifies code, it never writes back to the repo.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      # action-setup BEFORE setup-node: setup-node's pnpm cache needs the pnpm
+      # binary present to resolve the store path. Version is read from the
+      # `packageManager` field in package.json (no `version:` input).
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        id: install
+        run: pnpm install --frozen-lockfile
+
+      # Full-report mode: every check runs as long as install succeeded, even if
+      # an earlier check failed — so one run surfaces ALL failures, not just the
+      # first. Each failed step still turns the job red (the gate still holds).
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run typecheck
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run lint
+
+      - name: Format check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run check
+
+      - name: Markdown lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run lint:md
+
+      - name: Test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm test
+
+      - name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run build
