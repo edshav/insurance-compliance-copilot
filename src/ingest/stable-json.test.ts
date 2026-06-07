@@ -3,7 +3,9 @@ import { stableStringify } from './stable-json'
 
 describe('stableStringify', () => {
   it('is insensitive to object key order', () => {
-    expect(stableStringify({ a: 1, b: 2 })).toBe(stableStringify({ b: 2, a: 1 }))
+    expect(stableStringify({ a: 1, b: 2 })).toBe(
+      stableStringify({ b: 2, a: 1 }),
+    )
   })
 
   it('recurses into nested objects and arrays', () => {

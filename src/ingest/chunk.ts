@@ -18,9 +18,11 @@ function instrumentSlug(instrument: Instrument): string {
 // like "2695.4", and single-char/digit subsection markers — see markers.ts),
 // so this hyphen-join yields a collision-free, unique id.
 function chunkId(path: CitationPath): string {
-  return [instrumentSlug(path.instrument), path.section, ...path.subsectionPath].join(
-    '-',
-  )
+  return [
+    instrumentSlug(path.instrument),
+    path.section,
+    ...path.subsectionPath,
+  ].join('-')
 }
 
 function makeChunk(

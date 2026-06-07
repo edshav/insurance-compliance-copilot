@@ -47,7 +47,9 @@ describe('chunkSchema', () => {
   })
 
   it('rejects a chunk with no segments', () => {
-    expect(chunkSchema.safeParse({ ...chunk, segments: [] }).success).toBe(false)
+    expect(chunkSchema.safeParse({ ...chunk, segments: [] }).success).toBe(
+      false,
+    )
   })
 })
 
@@ -59,7 +61,8 @@ describe('chunkDocumentSchema', () => {
 
   it('rejects a document with no chunks', () => {
     expect(
-      chunkDocumentSchema.safeParse({ source: chunk.source, chunks: [] }).success,
+      chunkDocumentSchema.safeParse({ source: chunk.source, chunks: [] })
+        .success,
     ).toBe(false)
   })
 })
@@ -110,7 +113,12 @@ describe('chunkManifestSchema', () => {
         contextPrefixFormat: 'v1',
       },
       sections: [
-        { file: '../evil', instrument: '10 CCR', section: '2695.5', chunkCount: 1 },
+        {
+          file: '../evil',
+          instrument: '10 CCR',
+          section: '2695.5',
+          chunkCount: 1,
+        },
       ],
     }
     expect(chunkManifestSchema.safeParse(manifest).success).toBe(false)

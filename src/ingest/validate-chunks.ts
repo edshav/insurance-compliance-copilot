@@ -67,12 +67,16 @@ export function validateChunks(dir: string): ValidationResult {
   const chunkFiles = new Set(manifest.sections.map((s) => s.file))
   for (const f of corpusFiles) {
     if (!chunkFiles.has(f)) {
-      errors.push(`coverage: structured section ${f} has no chunk manifest entry`)
+      errors.push(
+        `coverage: structured section ${f} has no chunk manifest entry`,
+      )
     }
   }
   for (const f of chunkFiles) {
     if (!corpusFiles.has(f)) {
-      errors.push(`coverage: chunk manifest entry ${f} has no structured section`)
+      errors.push(
+        `coverage: chunk manifest entry ${f} has no structured section`,
+      )
     }
   }
 
@@ -154,11 +158,14 @@ export function validateChunks(dir: string): ValidationResult {
 
     const anchors = new Set(chunkDoc.chunks.map((c) => c.anchor.citation))
     for (const leaf of leaves) {
-      if (!anchors.has(leaf)) errors.push(`${entry.file}: leaf ${leaf} has no chunk`)
+      if (!anchors.has(leaf))
+        errors.push(`${entry.file}: leaf ${leaf} has no chunk`)
     }
     for (const anchor of anchors) {
       if (!leaves.has(anchor)) {
-        errors.push(`${entry.file}: chunk anchor ${anchor} is not a leaf in structured`)
+        errors.push(
+          `${entry.file}: chunk anchor ${anchor} is not a leaf in structured`,
+        )
       }
     }
 
@@ -192,7 +199,9 @@ export function validateChunks(dir: string): ValidationResult {
         )
       }
       if (c.contextPrefix !== renderContextPrefix(c.anchor.path, c.heading)) {
-        errors.push(`${entry.file}: chunk ${c.id} contextPrefix is not deterministic`)
+        errors.push(
+          `${entry.file}: chunk ${c.id} contextPrefix is not deterministic`,
+        )
       }
       if (c.anchor.citation !== formatCitation(c.anchor.path)) {
         errors.push(
@@ -209,12 +218,17 @@ export function validateChunks(dir: string): ValidationResult {
           )
         }
       } catch {
-        errors.push(`${entry.file}: chunk ${c.id} anchor citation is unparseable`)
+        errors.push(
+          `${entry.file}: chunk ${c.id} anchor citation is unparseable`,
+        )
       }
-      if (allIds.has(c.id)) errors.push(`${entry.file}: duplicate chunk id ${c.id}`)
+      if (allIds.has(c.id))
+        errors.push(`${entry.file}: duplicate chunk id ${c.id}`)
       allIds.add(c.id)
       if (allAnchors.has(c.anchor.citation)) {
-        errors.push(`${entry.file}: duplicate anchor citation ${c.anchor.citation}`)
+        errors.push(
+          `${entry.file}: duplicate anchor citation ${c.anchor.citation}`,
+        )
       }
       allAnchors.add(c.anchor.citation)
       if (
