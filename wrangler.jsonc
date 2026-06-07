@@ -4,7 +4,7 @@
   "compatibility_date": "2026-06-05",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
   // Bindings added as features land (keeps the scaffold a clean hello-world):
   //   "ai": { "binding": "AI" }              → M1, when the Workers AI cheap path / embeddings are wired (D11)
   //   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "..." }] → M1, Supabase Postgres + pgvector via Hyperdrive (D10)

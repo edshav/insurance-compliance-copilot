@@ -6,7 +6,12 @@ import {
   formatCitation,
   parseCitation,
 } from '#/shared'
-import type { CorpusDocument, CorpusManifest, CorpusNode, SectionMeta } from '#/shared'
+import type {
+  CorpusDocument,
+  CorpusManifest,
+  CorpusNode,
+  SectionMeta,
+} from '#/shared'
 import { parseSection } from './parse-section'
 import { serializeDocument } from './serialize'
 import { normalizeForCompare } from './normalize'
@@ -26,7 +31,11 @@ function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeys)
   if (value && typeof value === 'object') {
     const obj = value as Record<string, unknown>
-    return Object.fromEntries(Object.keys(obj).sort().map((k) => [k, sortKeys(obj[k])]))
+    return Object.fromEntries(
+      Object.keys(obj)
+        .sort()
+        .map((k) => [k, sortKeys(obj[k])]),
+    )
   }
   return value
 }
@@ -40,21 +49,33 @@ export function validateCorpus(dir: string): ValidationResult {
   const rawDir = join(dir, 'raw')
   const structuredDir = join(dir, 'structured')
 
-  const manifestJson: unknown = JSON.parse(readFileSync(join(structuredDir, 'manifest.json'), 'utf8'))
+  const manifestJson: unknown = JSON.parse(
+    readFileSync(join(structuredDir, 'manifest.json'), 'utf8'),
+  )
   const manifestParse = corpusManifestSchema.safeParse(manifestJson)
   if (!manifestParse.success) {
-    return { ok: false, errors: [`manifest.json failed schema: ${manifestParse.error.message}`] }
+    return {
+      ok: false,
+      errors: [`manifest.json failed schema: ${manifestParse.error.message}`],
+    }
   }
   const manifest: CorpusManifest = manifestParse.data
 
   // Coverage: no unexpected files.
-  const expectedRaw = new Set(['SOURCES.md', ...manifest.sections.map((s) => `${s.file}.txt`)])
+  const expectedRaw = new Set([
+    'SOURCES.md',
+    ...manifest.sections.map((s) => `${s.file}.txt`),
+  ])
   for (const f of readdirSync(rawDir)) {
     if (!expectedRaw.has(f)) errors.push(`raw/: unexpected file ${f}`)
   }
-  const expectedStructured = new Set(['manifest.json', ...manifest.sections.map((s) => `${s.file}.json`)])
+  const expectedStructured = new Set([
+    'manifest.json',
+    ...manifest.sections.map((s) => `${s.file}.json`),
+  ])
   for (const f of readdirSync(structuredDir)) {
-    if (!expectedStructured.has(f)) errors.push(`structured/: unexpected file ${f}`)
+    if (!expectedStructured.has(f))
+      errors.push(`structured/: unexpected file ${f}`)
   }
 
   for (const entry of manifest.sections) {
@@ -70,11 +91,15 @@ export function validateCorpus(dir: string): ValidationResult {
     }
 
     const rawText = readFileSync(rawPath, 'utf8')
-    const structuredJson: unknown = JSON.parse(readFileSync(structuredPath, 'utf8'))
+    const structuredJson: unknown = JSON.parse(
+      readFileSync(structuredPath, 'utf8'),
+    )
 
     const schema = corpusDocumentSchema.safeParse(structuredJson)
     if (!schema.success) {
-      errors.push(`${entry.file}: structured JSON failed schema: ${schema.error.message}`)
+      errors.push(
+        `${entry.file}: structured JSON failed schema: ${schema.error.message}`,
+      )
       continue
     }
     const doc: CorpusDocument = schema.data
@@ -96,12 +121,19 @@ export function validateCorpus(dir: string): ValidationResult {
       continue
     }
     if (stableStringify(reparsed) !== stableStringify(doc)) {
-      errors.push(`${entry.file}: structured JSON does not reproduce from raw (re-run parse:corpus)`)
+      errors.push(
+        `${entry.file}: structured JSON does not reproduce from raw (re-run parse:corpus)`,
+      )
     }
 
     // Round-trip fidelity: serialize(structured) must equal raw.
-    if (normalizeForCompare(serializeDocument(doc)) !== normalizeForCompare(rawText)) {
-      errors.push(`${entry.file}: round-trip mismatch — serialize(structured) does not reproduce raw`)
+    if (
+      normalizeForCompare(serializeDocument(doc)) !==
+      normalizeForCompare(rawText)
+    ) {
+      errors.push(
+        `${entry.file}: round-trip mismatch — serialize(structured) does not reproduce raw`,
+      )
     }
 
     // Citation well-formedness.
@@ -112,24 +144,38 @@ export function validateCorpus(dir: string): ValidationResult {
       // node (normalizeForCompare strips it from both sides — see PR #1), so
       // this is the invariant that does.
       if (/^\s|\s$/.test(n.text)) {
-        errors.push(`${entry.file}: node "${n.citation}" text has leading or trailing whitespace`)
+        errors.push(
+          `${entry.file}: node "${n.citation}" text has leading or trailing whitespace`,
+        )
       }
       if (n.citation !== formatCitation(n.path)) {
-        errors.push(`${entry.file}: citation "${n.citation}" does not match formatCitation(path)`)
+        errors.push(
+          `${entry.file}: citation "${n.citation}" does not match formatCitation(path)`,
+        )
       }
       // Defense-in-depth: parseCitation can only diverge from formatCitation for
       // malformed section numbers (e.g. whitespace), which the schema doesn't forbid.
       try {
-        if (stableStringify(parseCitation(n.citation)) !== stableStringify(n.path)) {
-          errors.push(`${entry.file}: citation "${n.citation}" does not round-trip through parseCitation`)
+        if (
+          stableStringify(parseCitation(n.citation)) !== stableStringify(n.path)
+        ) {
+          errors.push(
+            `${entry.file}: citation "${n.citation}" does not round-trip through parseCitation`,
+          )
         }
       } catch {
         errors.push(`${entry.file}: citation "${n.citation}" is unparseable`)
       }
-      if (seen.has(n.citation)) errors.push(`${entry.file}: duplicate citation "${n.citation}"`)
+      if (seen.has(n.citation))
+        errors.push(`${entry.file}: duplicate citation "${n.citation}"`)
       seen.add(n.citation)
-      if (n.path.section !== entry.section || n.path.instrument !== entry.instrument) {
-        errors.push(`${entry.file}: node "${n.citation}" has section/instrument mismatching the manifest`)
+      if (
+        n.path.section !== entry.section ||
+        n.path.instrument !== entry.instrument
+      ) {
+        errors.push(
+          `${entry.file}: node "${n.citation}" has section/instrument mismatching the manifest`,
+        )
       }
     })
   }

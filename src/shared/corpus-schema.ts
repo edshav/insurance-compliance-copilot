@@ -64,7 +64,10 @@ export const corpusManifestSchema = z.object({
       // when `file` is interpolated into filesystem paths (parse-corpus / validate-corpus).
       file: z
         .string()
-        .regex(/^[a-z0-9][a-z0-9.-]*$/, 'file must be a bare filename (no slashes or path segments)'),
+        .regex(
+          /^[a-z0-9][a-z0-9.-]*$/,
+          'file must be a bare filename (no slashes or path segments)',
+        ),
     }),
   ),
 })
