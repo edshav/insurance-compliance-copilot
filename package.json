@@ -18,10 +18,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
-    "format": "prettier --write . && eslint --fix",
-    "check": "prettier --check .",
+    "format": "prettier --write . && eslint --fix --cache --cache-location node_modules/.cache/eslint/",
+    "format:check": "prettier --check .",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run lint:md && pnpm run test",
     "cf-types": "wrangler types",
     "deploy": "pnpm run build && wrangler deploy",
     "parse:corpus": "tsx src/ingest/parse-corpus.ts",
@@ -62,6 +63,7 @@
     "@vitejs/plugin-react": "6.0.2",
     "eslint": "9.39.4",
     "jsdom": "28.1.0",
+    "lefthook": "2.1.9",
     "markdownlint-cli2": "0.22.1",
     "prettier": "3.8.3",
     "tsx": "4.22.4",
@@ -75,7 +77,8 @@
       "esbuild",
       "lightningcss",
       "workerd",
-      "unrs-resolver"
+      "unrs-resolver",
+      "lefthook"
     ]
   }
 }
