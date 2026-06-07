@@ -2,23 +2,24 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Status: scaffolded (bare app), pre-feature-work
+## Status: M1 in progress — retrieval backend
 
-The app is **scaffolded** as of 2026-06-06: **TanStack Start (React)** on Cloudflare Workers, exact-pinned deps. The framework pivoted Solid→React (D16) with a **Tailwind v4 + shadcn/ui (Radix, Base-UI escape hatch) + TanStack AI streaming** UI (D17) — superseding D9's Solid target and D15's Kobalte. The **React re-scaffold has landed** (D18), replacing the superseded Solid build (commit `057426a`, Tailwind v4 + Kobalte) and verified green (build + typecheck + lint + live SSR smoke). It is currently a **bare hello-world** — the retrieval/agent/eval features (M1–M3 in the [README roadmap](README.md)) are **not built yet**; the TanStack AI surface (D17) is deferred to M3. The architecture and framework decisions are locked up front (D1–D18); residual values are **tuning** (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) deliberately deferred to D5 error-analysis. Use the `find-docs` skill for any library/SDK/API question rather than relying on training data.
+**Live progress tracker: the [README roadmap](README.md#roadmap) milestone checklist is the single source of truth — read it for slice-level status; don't duplicate that status here.** As of 2026-06-07, M1's ingest + contextual-chunking slice has landed (`src/ingest`, `src/shared`, generated + validated chunks under `corpus/ca/`); the retrieval core (embed + BM25 index → hybrid retrieve → rerank → cite → refuse guard → agentic loop) is next. The app sits on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (framework pivoted Solid→React, D16/D17; React re-scaffold landed D18, superseding the Solid build at commit `057426a`). The TanStack AI surface (D17) is deferred to M3. The architecture and framework decisions are locked up front (D1–D18); residual values are **tuning** (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) deliberately deferred to D5 error-analysis. Use the `find-docs` skill for any library/SDK/API question rather than relying on training data.
 
 ### Commands (pnpm; `pnpm deploy` is reserved — use `pnpm run deploy`)
 
 - `pnpm dev` — local dev server on :3000 (Vite + `@cloudflare/vite-plugin` → workerd; SSR).
 - `pnpm run build` — production build (client + SSR worker bundle to `dist/`). Auto-generates `src/routeTree.gen.ts`.
+- **`pnpm check`** — the canonical validation gate: `typecheck + lint + format:check + lint:md + test`. The Lefthook pre-push hook and CI's `checks` job both run it **verbatim** (`pnpm install` installs the hooks), so a clean local `pnpm check` ⇒ clean CI. Run it before claiming work is done. The pipeline lives in `package.json`, never duplicated in YAML. (CI also has a cost-gated AI `review` job, gated on `checks` — see the README "Continuous integration" section; don't re-describe it here.)
 - `pnpm run typecheck` — `tsc --noEmit`.
 - `pnpm run lint` / `pnpm run format` — ESLint (flat config, `@tanstack/eslint-config`) / Prettier + `eslint --fix`.
-- `pnpm test` — Vitest (`@testing-library/react`, jsdom). No tests yet.
+- `pnpm test` — Vitest (`@testing-library/react`, jsdom). Ingest + shared unit/validation tests exist (`src/ingest`, `src/shared`); no component tests yet. Also: `pnpm run validate:corpus`, `pnpm run validate:chunks`, `pnpm run parse:corpus`, `pnpm run chunk:corpus`.
 - `pnpm run deploy` — `build` then `wrangler deploy`.
 - `pnpm run cf-types` — regenerate the typed Cloudflare `env` after editing `wrangler.jsonc` bindings.
 
 ### Layout
 
-`src/routes/` (file-based routing; `__root.tsx` is the document shell), `src/router.tsx` (TanStack Router + `setupRouterSsrQueryIntegration`), `src/styles.css` (Tailwind v4 `@import` + `@theme` tokens + the shadcn new-york/zinc token set), `src/components/ui/` + `src/lib/utils.ts` (`cn`) + `components.json` (shadcn copy-in; aliased via `#/*` → `./src/*`), `src/integrations/tanstack-query/` (QueryClient provider + devtools). Config: `vite.config.ts` (plugin order: `devtools → cloudflare → tailwindcss → tanstackStart → react`), `wrangler.jsonc` (React server-entry; bindings added per-feature — AI/Hyperdrive land in M1). The D8 domain folders (`src/ingest`, `src/retrieval`, `src/agent`, `src/evals`, `src/observability`, `src/shared`) don't exist yet — create them as M1 begins, with the import-boundary lint rule.
+`src/routes/` (file-based routing; `__root.tsx` is the document shell), `src/router.tsx` (TanStack Router + `setupRouterSsrQueryIntegration`), `src/styles.css` (Tailwind v4 `@import` + `@theme` tokens + the shadcn new-york/zinc token set), `src/components/ui/` + `src/lib/utils.ts` (`cn`) + `components.json` (shadcn copy-in; aliased via `#/*` → `./src/*`), `src/integrations/tanstack-query/` (QueryClient provider + devtools). Config: `vite.config.ts` (plugin order: `devtools → cloudflare → tailwindcss → tanstackStart → react`), `wrangler.jsonc` (React server-entry; bindings added per-feature — AI/Hyperdrive land in M1's retrieval-core slices). D8 domain folders: `src/ingest` (parse → normalize → contextual-prefix → chunker → validators) and `src/shared` (Zod schemas: corpus, chunk, citation) exist; `src/retrieval`, `src/agent`, `src/evals`, `src/observability` don't exist yet — create them as their slices begin, with the import-boundary lint rule.
 
 ## What this is
 

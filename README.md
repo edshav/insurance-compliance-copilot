@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D18). The app is scaffolded: a verified-green bare **TanStack Start (React)** app on Cloudflare Workers. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D18), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is underway** — see the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
@@ -89,22 +89,66 @@ A **reference-grounding prototype, not filing-ready legal determinations.** It s
 
 ## Roadmap
 
+This checklist is the **single source of truth for build progress** — slices are checked off as their PRs merge.
+
 - **M1 — Retrieval backend:** ingest + contextual chunking + hybrid retrieval + rerank + citations + refuse guard, behind the agentic loop.
+  - [x] Corpus acquisition + parse → structured citation tree (#1)
+  - [x] Contextual chunking + chunk artifacts + validation (#6)
+  - [ ] Embed + BM25 index (Postgres + pgvector, reached via Hyperdrive)
+  - [ ] Hybrid retrieve (dense + sparse, RRF fusion) + rerank
+  - [ ] Generate with section-level citations + refuse-if-unsupported guard
+  - [ ] Agentic retrieval loop + query-complexity gate
 - **M2 — Review workbench:** generative-UI answer cards + HITL diff/accept-reject surface, with an audit record of each decision (the change, the citations, accept/reject).
+  - [ ] Structured compliance-artifact schema (register row / SOP clause)
+  - [ ] Generative-UI answer cards (cited passage + source links + impact view)
+  - [ ] HITL diff propose + accept/reject surface
+  - [ ] Audit record (change + citations + decision)
+  - [ ] MCP tool exposure
 - **M3 — Evals + hardening:** error-analysis on real traces → golden set → faithfulness/citation metrics → CI gate; tracing, rate limiting, error handling.
+  - [ ] Error-analysis on real traces (20–50, failure-mode clustering)
+  - [ ] Golden Q&A set + adversarial no-answer set
+  - [ ] Faithfulness + citation-span metrics
+  - [ ] Promptfoo CI gate (before/after delta on this corpus)
+  - [ ] OTel → Langfuse tracing, rate limiting, error handling
+  - [ ] TanStack AI streaming surface (deferred here from M1, D17)
 - **M4 — Deploy + writeup:** live URL, `DECISIONS.md`, architecture diagram, eval results, demo walkthrough.
+  - [ ] Live Cloudflare Workers URL (+ AI Gateway)
+  - [ ] Architecture diagram + measured eval results in README/`DECISIONS.md`
+  - [ ] Demo walkthrough
 - **Later (deferred, by design):** online/production eval tier + feedback flywheel, guardrail spans, context/memory management, semantic caching.
 
 ## Local development
 
-The app is **scaffolded** — a bare **TanStack Start (React)** app on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17), verified green (build + typecheck + lint + SSR smoke). Feature work (M1–M3) is next.
+The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is underway** — the ingest + contextual-chunking slice has landed ([src/ingest/](src/ingest/), [src/shared/](src/shared/), generated chunks under [corpus/ca/](corpus/ca/)); the retrieval core is next. See the [Roadmap](#roadmap) for live status.
 
 ```sh
-pnpm install
+pnpm install        # also installs the Lefthook git hooks (pre-commit + pre-push)
+
 pnpm dev            # local dev server on :3000 (Vite + Cloudflare plugin → workerd, SSR)
 pnpm run build      # client + SSR worker bundle → dist/
-pnpm run typecheck  # tsc --noEmit
-pnpm run lint       # ESLint (flat config)
-pnpm test           # Vitest (none yet)
 pnpm run deploy     # build + wrangler deploy to Cloudflare Workers
+
+pnpm check          # canonical gate: typecheck + lint + format:check + lint:md + test
+pnpm test           # Vitest — ingest + shared unit/validation tests
+pnpm run format     # Prettier, then eslint --fix
 ```
+
+`pnpm check` is the single validation command — the Lefthook pre-push hook and CI both run it verbatim (see below), so a clean local push is a clean CI run.
+
+The M1 ingest slice has its own corpus → chunks pipeline:
+
+```sh
+pnpm run parse:corpus     # raw statute/reg text → structured citation tree
+pnpm run validate:corpus  # validate the structured corpus artifact
+pnpm run chunk:corpus     # structured tree → contextual chunks
+pnpm run validate:chunks  # validate the chunk artifact
+```
+
+### Continuous integration
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`, in two jobs:
+
+- **`checks`** — runs `pnpm check` (the _same_ command the Lefthook pre-push hook runs locally) plus a production `build` to confirm the Worker bundle compiles. The validation pipeline lives in [package.json](package.json), never duplicated in YAML — change it there, not here.
+- **`review`** — a cost-gated AI code review ([Claude Code Action](https://github.com/anthropics/claude-code-action)) that runs only after `checks` passes, and only when a PR is opened, reopened, or marked ready — never on every commit push — so review cost stays bounded.
+
+The Promptfoo eval gate (golden-set faithfulness + citation-span checks, M3) layers onto this workflow later — see the [Roadmap](#roadmap).
