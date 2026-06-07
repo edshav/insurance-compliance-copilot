@@ -48,4 +48,11 @@ describe('parseSection', () => {
     const doc = parseSection('§ 9999.3.\n(a) Line one.\ncontinued.', { ...meta, section: '9999.3' })
     expect(doc.root.children[0].text).toBe('Line one.\ncontinued.')
   })
+
+  it('does not leak the file-final newline into the last node text', () => {
+    // Real corpus files end in a POSIX newline; rawText.split('\n') yields a
+    // trailing '' that must not append a spurious '\n' to the last node.
+    const doc = parseSection('§ 9999.4.\n(a) Only text.\n', { ...meta, section: '9999.4' })
+    expect(doc.root.children[0].text).toBe('Only text.')
+  })
 })

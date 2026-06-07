@@ -107,6 +107,13 @@ export function validateCorpus(dir: string): ValidationResult {
     // Citation well-formedness.
     const seen = new Set<string>()
     walk(doc.root, (n) => {
+      // Text cleanliness: no node may carry leading/trailing whitespace. The
+      // round-trip check can't catch a trailing newline on the document's last
+      // node (normalizeForCompare strips it from both sides — see PR #1), so
+      // this is the invariant that does.
+      if (/^\s|\s$/.test(n.text)) {
+        errors.push(`${entry.file}: node "${n.citation}" text has leading or trailing whitespace`)
+      }
       if (n.citation !== formatCitation(n.path)) {
         errors.push(`${entry.file}: citation "${n.citation}" does not match formatCitation(path)`)
       }

@@ -20,7 +20,10 @@ function makeNode(meta: SectionMeta, label: string, subsectionPath: Array<string
 }
 
 export function parseSection(rawText: string, meta: SectionMeta): CorpusDocument {
-  const lines = rawText.split('\n')
+  // Strip the file-final newline(s) before splitting: a POSIX trailing '\n'
+  // would otherwise yield a final '' line that appends a spurious '\n' to the
+  // last node's text. Mirrors normalizeForCompare's `\n+$` trailing-newline rule.
+  const lines = rawText.replace(/\n+$/, '').split('\n')
   const header = lines[0].match(HEADER_RE)
   if (!header) throw new Error(`Section ${meta.section}: first line is not a "§ <section>." header: ${JSON.stringify(lines[0])}`)
 

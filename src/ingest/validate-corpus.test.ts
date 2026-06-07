@@ -92,6 +92,18 @@ describe('validateCorpus', () => {
     expect(result.errors.join('\n')).toMatch(/duplicate citation/i)
   })
 
+  it('fails on node text with trailing whitespace the round-trip check would mask', () => {
+    // The PR #1 masked case: a trailing '\n' on the *last* node lands exactly
+    // where normalizeForCompare strips it, so the round-trip check passes. The
+    // explicit whitespace invariant must still catch it.
+    const doc = parseSection(raw, meta)
+    doc.root.children[1].text = `${doc.root.children[1].text}\n`
+    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    const result = validateCorpus(dir)
+    expect(result.ok).toBe(false)
+    expect(result.errors.join('\n')).toMatch(/trailing whitespace/i)
+  })
+
   it('fails when a node section/instrument disagrees with the manifest', () => {
     const doc = parseSection(raw, meta)
     doc.root.path = { ...doc.root.path, section: '0000.0' }
