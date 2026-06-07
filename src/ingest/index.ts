@@ -1,0 +1,5 @@
+export { parseSection } from './parse-section'
+export { serializeDocument } from './serialize'
+export { normalizeForCompare } from './normalize'
+export { validateCorpus } from './validate-corpus'
+export type { ValidationResult } from './validate-corpus'

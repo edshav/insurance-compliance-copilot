@@ -1,0 +1,65 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.14",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.14",
+    "sourceDocVersion": "1"
+  },
+  "root": {
+    "label": "§ 2695.14",
+    "path": {
+      "jurisdiction": "CA",
+      "instrument": "10 CCR",
+      "section": "2695.14",
+      "subsectionPath": []
+    },
+    "citation": "10 CCR § 2695.14",
+    "text": "",
+    "children": [
+      {
+        "label": "(a)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.14",
+          "subsectionPath": [
+            "a"
+          ]
+        },
+        "citation": "10 CCR § 2695.14(a)",
+        "text": "Any amendments to these regulations shall be complied with within ninety (90) calendar days after they are filed with the Secretary of State.",
+        "children": []
+      },
+      {
+        "label": "(b)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.14",
+          "subsectionPath": [
+            "b"
+          ]
+        },
+        "citation": "10 CCR § 2695.14(b)",
+        "text": "Prior to the compliance date of these regulations, licensees shall, pursuant to Section 2695.6, adopt and communicate to their claims agents standards for the prompt investigation and processing of claims, and provide training and instruction on these regulations.",
+        "children": []
+      },
+      {
+        "label": "(c)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.14",
+          "subsectionPath": [
+            "c"
+          ]
+        },
+        "citation": "10 CCR § 2695.14(c)",
+        "text": "These regulations shall apply to any claims handling that takes place on or after the compliance date set forth under subsection 2695.14(a).",
+        "children": []
+      }
+    ],
+    "heading": "Compliance Date"
+  }
+}

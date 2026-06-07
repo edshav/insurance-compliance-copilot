@@ -1,0 +1,111 @@
+{
+  "source": {
+    "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.3",
+    "retrievedDate": "2026-06-06",
+    "instrument": "10 CCR",
+    "sectionLabel": "§ 2695.3",
+    "sourceDocVersion": "1"
+  },
+  "root": {
+    "label": "§ 2695.3",
+    "path": {
+      "jurisdiction": "CA",
+      "instrument": "10 CCR",
+      "section": "2695.3",
+      "subsectionPath": []
+    },
+    "citation": "10 CCR § 2695.3",
+    "text": "",
+    "children": [
+      {
+        "label": "(a)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.3",
+          "subsectionPath": [
+            "a"
+          ]
+        },
+        "citation": "10 CCR § 2695.3(a)",
+        "text": "Every licensee's claim files shall be subject to examination by the Commissioner or by the Commissioner's duly appointed designees. These files shall contain all documents, notes and work papers (including copies of all correspondence) which reasonably pertain to each claim in such detail that pertinent events and the dates of the events can be reconstructed and the licensee's actions pertaining to the claim can be determined;",
+        "children": []
+      },
+      {
+        "label": "(b)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.3",
+          "subsectionPath": [
+            "b"
+          ]
+        },
+        "citation": "10 CCR § 2695.3(b)",
+        "text": "To assist in such examination all insurers shall:",
+        "children": [
+          {
+            "label": "(1)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.3",
+              "subsectionPath": [
+                "b",
+                "1"
+              ]
+            },
+            "citation": "10 CCR § 2695.3(b)(1)",
+            "text": "maintain claim data that are accessible, legible and retrievable for examination so that an insurer shall be able to provide the claim number, line of coverage, date of loss and date of payment of the claim, date of acceptance, denial or date closed without payment. This data must be available for all open and closed files for the current year and the four preceding years;",
+            "children": []
+          },
+          {
+            "label": "(2)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.3",
+              "subsectionPath": [
+                "b",
+                "2"
+              ]
+            },
+            "citation": "10 CCR § 2695.3(b)(2)",
+            "text": "record in the file the date the licensee received, date(s) the licensee processed and date the licensee transmitted or mailed every material and relevant document in the file; and",
+            "children": []
+          },
+          {
+            "label": "(3)",
+            "path": {
+              "jurisdiction": "CA",
+              "instrument": "10 CCR",
+              "section": "2695.3",
+              "subsectionPath": [
+                "b",
+                "3"
+              ]
+            },
+            "citation": "10 CCR § 2695.3(b)(3)",
+            "text": "maintain hard copy files or maintain claim files that are accessible, legible and capable of duplication to hard copy; files shall be maintained for the current year and the preceding four years.",
+            "children": []
+          }
+        ]
+      },
+      {
+        "label": "(c)",
+        "path": {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.3",
+          "subsectionPath": [
+            "c"
+          ]
+        },
+        "citation": "10 CCR § 2695.3(c)",
+        "text": "The requirements of this section shall be satisfied where the licensee provides documentation evidencing inability to obtain data, nonexistence of data, or difficulty in obtaining clear documentary support for actions due to catastrophic losses, or other unusual circumstances providing the licensee establishes to the satisfaction of the Commissioner that the circumstances alleged by the licensee do exist and have materially affected the licensee's ability to comply with this regulation. Any licensee that alleges an inability to comply with this section shall establish and submit to the Commissioner a plan for file and record documentation to be used by such licensee while the circumstances alleged to preclude compliance with this subsection continue to exist.",
+        "children": []
+      }
+    ],
+    "heading": "File and Record Documentation"
+  }
+}
