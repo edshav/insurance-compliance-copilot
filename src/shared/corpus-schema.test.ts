@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { corpusNodeSchema, corpusDocumentSchema } from './corpus-schema'
+import { corpusNodeSchema, corpusDocumentSchema, corpusManifestSchema } from './corpus-schema'
 
 const leaf = {
   label: '(1)',
@@ -57,5 +57,21 @@ describe('corpusDocumentSchema', () => {
   it('rejects a document missing its root', () => {
     const doc = { source: { url: 'https://example.gov/2695.7', retrievedDate: '2026-06-06', instrument: '10 CCR', sectionLabel: '§ 2695.7', sourceDocVersion: '1' } }
     expect(corpusDocumentSchema.safeParse(doc).success).toBe(false)
+  })
+})
+
+describe('corpusManifestSchema', () => {
+  const baseSection = { instrument: '10 CCR', section: '2695.7', url: 'https://example.gov/x', retrievedDate: '2026-06-06', sourceDocVersion: '1' }
+  const manifest = (file: string) => ({ corpus: 'ca', asOf: '2026-06-06', version: '1', sections: [{ ...baseSection, file }] })
+
+  it('accepts safe bare filenames (with dots and hyphens)', () => {
+    expect(corpusManifestSchema.safeParse(manifest('10-ccr-2695.07')).success).toBe(true)
+    expect(corpusManifestSchema.safeParse(manifest('ins-code-790.03')).success).toBe(true)
+  })
+
+  it('rejects a file field containing path separators or traversal', () => {
+    expect(corpusManifestSchema.safeParse(manifest('../secrets')).success).toBe(false)
+    expect(corpusManifestSchema.safeParse(manifest('a/b')).success).toBe(false)
+    expect(corpusManifestSchema.safeParse(manifest('.hidden')).success).toBe(false)
   })
 })

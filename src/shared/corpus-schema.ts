@@ -57,6 +57,15 @@ export const corpusManifestSchema = z.object({
   corpus: z.literal('ca'),
   asOf: isoDateSchema,
   version: z.string().min(1),
-  sections: z.array(sectionMetaSchema.extend({ file: z.string().min(1) })),
+  sections: z.array(
+    sectionMetaSchema.extend({
+      // Safe bare filename only (lowercase alphanumerics, dots, hyphens; must start
+      // alphanumeric). Forbids slashes and leading dots, preventing path traversal
+      // when `file` is interpolated into filesystem paths (parse-corpus / validate-corpus).
+      file: z
+        .string()
+        .regex(/^[a-z0-9][a-z0-9.-]*$/, 'file must be a bare filename (no slashes or path segments)'),
+    }),
+  ),
 })
 export type CorpusManifest = z.infer<typeof corpusManifestSchema>
