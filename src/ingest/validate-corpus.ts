@@ -110,6 +110,8 @@ export function validateCorpus(dir: string): ValidationResult {
       if (n.citation !== formatCitation(n.path)) {
         errors.push(`${entry.file}: citation "${n.citation}" does not match formatCitation(path)`)
       }
+      // Defense-in-depth: parseCitation can only diverge from formatCitation for
+      // malformed section numbers (e.g. whitespace), which the schema doesn't forbid.
       try {
         if (stableStringify(parseCitation(n.citation)) !== stableStringify(n.path)) {
           errors.push(`${entry.file}: citation "${n.citation}" does not round-trip through parseCitation`)

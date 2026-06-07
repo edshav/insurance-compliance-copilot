@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { parseSection } from './parse-section'
 import { validateCorpus } from './validate-corpus'
+import { formatCitation } from '#/shared'
 import type { SectionMeta } from '#/shared'
 
 const meta: SectionMeta = {
@@ -53,5 +54,51 @@ describe('validateCorpus', () => {
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/missing/i)
+  })
+
+  it('fails when a structured file violates the schema', () => {
+    const badDoc = parseSection(raw, meta)
+    badDoc.root.citation = '' // violates corpusNodeSchema (citation min(1))
+    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(badDoc, null, 2))
+    const result = validateCorpus(dir)
+    expect(result.ok).toBe(false)
+    expect(result.errors.join('\n')).toMatch(/failed schema/i)
+  })
+
+  it('fails on an unexpected stray file in structured/', () => {
+    writeFileSync(join(dir, 'structured', 'stray.json'), '{}')
+    const result = validateCorpus(dir)
+    expect(result.ok).toBe(false)
+    expect(result.errors.join('\n')).toMatch(/unexpected file/i)
+  })
+
+  it('fails when a citation does not match its path', () => {
+    const doc = parseSection(raw, meta)
+    doc.root.children[0].citation = '10 CCR § 9999.1(z)' // path is (a), citation says (z)
+    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    const result = validateCorpus(dir)
+    expect(result.ok).toBe(false)
+    expect(result.errors.join('\n')).toMatch(/does not match formatCitation/i)
+  })
+
+  it('fails on a duplicate citation within a document', () => {
+    const doc = parseSection(raw, meta)
+    doc.root.children[1].citation = doc.root.children[0].citation
+    doc.root.children[1].path = doc.root.children[0].path
+    doc.root.children[1].label = doc.root.children[0].label
+    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    const result = validateCorpus(dir)
+    expect(result.ok).toBe(false)
+    expect(result.errors.join('\n')).toMatch(/duplicate citation/i)
+  })
+
+  it('fails when a node section/instrument disagrees with the manifest', () => {
+    const doc = parseSection(raw, meta)
+    doc.root.path = { ...doc.root.path, section: '0000.0' }
+    doc.root.citation = formatCitation(doc.root.path)
+    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    const result = validateCorpus(dir)
+    expect(result.ok).toBe(false)
+    expect(result.errors.join('\n')).toMatch(/mismatching the manifest/i)
   })
 })
