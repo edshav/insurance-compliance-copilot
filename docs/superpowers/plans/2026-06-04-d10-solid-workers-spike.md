@@ -112,19 +112,19 @@ Expected: both install without peer-dependency errors.
 Open `$SPIKE/vite.config.ts`. It already contains a working `tanstackStart()` + solid plugin setup from the scaffold — **preserve those**. Add the cloudflare plugin as the **first** plugin and its import. Result should look like:
 
 ```ts
-import { defineConfig } from "vite";
-import { cloudflare } from "@cloudflare/vite-plugin";
+import { defineConfig } from 'vite'
+import { cloudflare } from '@cloudflare/vite-plugin'
 // ↓ keep whatever the scaffold imported for Start + Solid (do not remove):
-import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solid from "vite-plugin-solid";
+import { tanstackStart } from '@tanstack/solid-start/plugin/vite'
+import solid from 'vite-plugin-solid'
 
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart(),
     solid(),
   ],
-});
+})
 ```
 
 Only difference from the scaffold's file: the `cloudflare` import and the `cloudflare({ ... })` entry as the first plugin. If the scaffold ordered/wrapped the Solid plugin differently, keep its ordering for Start+Solid and just prepend `cloudflare(...)`.
@@ -146,13 +146,13 @@ Only difference from the scaffold's file: the `cloudflare` import and the `cloud
 Note on `main`: this points directly at the Solid package server-entry (mirroring the Cloudflare guide's React `@tanstack/react-start/server-entry`). **Fallback:** if Task 5 deploy fails to resolve this entry, create `$SPIKE/src/server.ts` with:
 
 ```ts
-import handler, { createServerEntry } from "@tanstack/solid-start/server-entry";
+import handler, { createServerEntry } from '@tanstack/solid-start/server-entry'
 
 export default createServerEntry({
   fetch(request) {
-    return handler.fetch(request);
+    return handler.fetch(request)
   },
-});
+})
 ```
 
 …and change `wrangler.jsonc` `"main"` to `"src/server.ts"`. Try the direct package entry first.
@@ -203,50 +203,50 @@ Expected: exit 0. A failure here (vite/cloudflare plugin incompatibility with th
 Replace the contents of `$SPIKE/src/routes/index.tsx` with:
 
 ```tsx
-import { createFileRoute } from "@tanstack/solid-router";
-import { createSignal } from "solid-js";
+import { createFileRoute } from '@tanstack/solid-router'
+import { createSignal } from 'solid-js'
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute('/')({
   component: Home,
-});
+})
 
 function Home() {
-  const [text, setText] = createSignal("");
+  const [text, setText] = createSignal('')
   const [status, setStatus] = createSignal<
-    "idle" | "streaming" | "done" | "error"
-  >("idle");
+    'idle' | 'streaming' | 'done' | 'error'
+  >('idle')
 
   async function run() {
-    setText("");
-    setStatus("streaming");
+    setText('')
+    setStatus('streaming')
     try {
-      const res = await fetch("/api/stream");
-      if (!res.ok || !res.body) throw new Error(`bad response: ${res.status}`);
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buf = "";
+      const res = await fetch('/api/stream')
+      if (!res.ok || !res.body) throw new Error(`bad response: ${res.status}`)
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buf = ''
       for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const frames = buf.split("\n\n");
-        buf = frames.pop() ?? "";
+        const { done, value } = await reader.read()
+        if (done) break
+        buf += decoder.decode(value, { stream: true })
+        const frames = buf.split('\n\n')
+        buf = frames.pop() ?? ''
         for (const frame of frames) {
-          const line = frame.split("\n").find((l) => l.startsWith("data:"));
-          if (!line) continue;
-          const payload = line.slice(line.indexOf(":") + 1).trim();
-          if (payload === "[DONE]") continue;
+          const line = frame.split('\n').find((l) => l.startsWith('data:'))
+          if (!line) continue
+          const payload = line.slice(line.indexOf(':') + 1).trim()
+          if (payload === '[DONE]') continue
           try {
-            const obj = JSON.parse(payload);
-            if (obj.response) setText((t) => t + obj.response);
+            const obj = JSON.parse(payload)
+            if (obj.response) setText((t) => t + obj.response)
           } catch {
             /* ignore keep-alive / non-JSON frames */
           }
         }
       }
-      setStatus("done");
+      setStatus('done')
     } catch {
-      setStatus("error");
+      setStatus('error')
     }
   }
 
@@ -258,7 +258,7 @@ function Home() {
       <pre id="ai-output">{text()}</pre>
       <p>status: {status()}</p>
     </main>
-  );
+  )
 }
 ```
 
@@ -287,35 +287,35 @@ Expected: exit 0.
 Create `$SPIKE/src/routes/api/stream.ts`:
 
 ```ts
-import { createFileRoute } from "@tanstack/solid-router";
-import { env } from "cloudflare:workers";
+import { createFileRoute } from '@tanstack/solid-router'
+import { env } from 'cloudflare:workers'
 
-export const Route = createFileRoute("/api/stream")({
+export const Route = createFileRoute('/api/stream')({
   server: {
     handlers: {
       GET: async () => {
-        const stream = await env.AI.run("@cf/meta/llama-3.2-1b-instruct", {
+        const stream = await env.AI.run('@cf/meta/llama-3.2-1b-instruct', {
           messages: [
             {
-              role: "system",
+              role: 'system',
               content:
-                "You are a friendly assistant. Keep replies to one short sentence.",
+                'You are a friendly assistant. Keep replies to one short sentence.',
             },
             {
-              role: "user",
+              role: 'user',
               content:
-                "Say hello and confirm you are running on Cloudflare Workers.",
+                'Say hello and confirm you are running on Cloudflare Workers.',
             },
           ],
           stream: true,
-        });
+        })
         return new Response(stream as ReadableStream, {
-          headers: { "content-type": "text/event-stream" },
-        });
+          headers: { 'content-type': 'text/event-stream' },
+        })
       },
     },
   },
-});
+})
 ```
 
 If `pnpm run cf-typegen` (Task 2) typed `env.AI.run` precisely, the `as ReadableStream` cast may be unnecessary — keep it; it's harmless and avoids a type error if the binding type is loose.

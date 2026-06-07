@@ -9,7 +9,12 @@ interface Frame {
   rank: number
 }
 
-function makeNode(meta: SectionMeta, label: string, subsectionPath: Array<string>, text: string): CorpusNode {
+function makeNode(
+  meta: SectionMeta,
+  label: string,
+  subsectionPath: Array<string>,
+  text: string,
+): CorpusNode {
   const path = {
     jurisdiction: 'CA' as const,
     instrument: meta.instrument,
@@ -19,13 +24,19 @@ function makeNode(meta: SectionMeta, label: string, subsectionPath: Array<string
   return { label, path, citation: formatCitation(path), text, children: [] }
 }
 
-export function parseSection(rawText: string, meta: SectionMeta): CorpusDocument {
+export function parseSection(
+  rawText: string,
+  meta: SectionMeta,
+): CorpusDocument {
   // Strip the file-final newline(s) before splitting: a POSIX trailing '\n'
   // would otherwise yield a final '' line that appends a spurious '\n' to the
   // last node's text. Mirrors normalizeForCompare's `\n+$` trailing-newline rule.
   const lines = rawText.replace(/\n+$/, '').split('\n')
   const header = lines[0].match(HEADER_RE)
-  if (!header) throw new Error(`Section ${meta.section}: first line is not a "§ <section>." header: ${JSON.stringify(lines[0])}`)
+  if (!header)
+    throw new Error(
+      `Section ${meta.section}: first line is not a "§ <section>." header: ${JSON.stringify(lines[0])}`,
+    )
 
   const root = makeNode(meta, `§ ${header[1]}`, [], '')
   // `(header[2] || '')` not `header[2]?.trim()`: the group types as `string`, so
@@ -38,9 +49,15 @@ export function parseSection(rawText: string, meta: SectionMeta): CorpusDocument
   for (const line of lines.slice(1)) {
     const marker = classifyMarker(line)
     if (marker) {
-      while (stack.length > 1 && stack[stack.length - 1].rank >= marker.rank) stack.pop()
+      while (stack.length > 1 && stack[stack.length - 1].rank >= marker.rank)
+        stack.pop()
       const parent = stack[stack.length - 1].node
-      const node = makeNode(meta, marker.label, [...parent.path.subsectionPath, marker.token], marker.rest)
+      const node = makeNode(
+        meta,
+        marker.label,
+        [...parent.path.subsectionPath, marker.token],
+        marker.rest,
+      )
       parent.children.push(node)
       stack.push({ node, rank: marker.rank })
     } else {

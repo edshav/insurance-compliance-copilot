@@ -14,31 +14,31 @@
 
 Created in this slice:
 
-| Path | Responsibility |
-|---|---|
-| `src/shared/corpus-schema.ts` | Zod schemas + inferred types: `CitationPath`, `CorpusNode`, `CorpusDocument`, `CorpusManifest`, `Instrument`, `SectionMeta` |
-| `src/shared/citation.ts` | `formatCitation(path)` and `parseCitation(str)` — round-trippable citation rendering |
-| `src/shared/index.ts` | Public surface for the `shared` domain (re-exports schema + citation) |
-| `src/ingest/markers.ts` | `classifyMarker(line)` — the subsection-marker grammar; throws on unrecognized markers |
-| `src/ingest/parse-section.ts` | `parseSection(rawText, meta)` → `CorpusDocument` (the deterministic parser) |
-| `src/ingest/serialize.ts` | `serializeDocument(doc)` → string (inverse of `parseSection`) |
-| `src/ingest/normalize.ts` | `normalizeForCompare(text)` — the one documented, symmetric normalization |
-| `src/ingest/validate-corpus.ts` | `validateCorpus(dir)` → `{ ok, errors }` (coverage + schema + round-trip + citation) |
-| `src/ingest/parse-corpus.ts` | CLI (run via tsx): read manifest + raw → write structured JSON |
-| `src/ingest/index.ts` | Public surface for the `ingest` domain |
-| `corpus/ca/raw/*.txt` | Cleaned canonical source snapshots (committed provenance anchor) |
-| `corpus/ca/raw/SOURCES.md` | Human-readable provenance (URLs, retrieval dates, licensing note) |
-| `corpus/ca/structured/*.json` | Parser output, one per section (committed artifact) |
-| `corpus/ca/structured/manifest.json` | Corpus manifest: `asOf`, `version`, per-section provenance |
-| `vitest.config.ts` | Vitest config (node environment, `#` alias) |
-| Tests | `src/shared/citation.test.ts`, `src/ingest/markers.test.ts`, `src/ingest/parse-section.test.ts`, `src/ingest/serialize.test.ts`, `src/ingest/normalize.test.ts`, `src/ingest/validate-corpus.test.ts`, `src/ingest/corpus.validate.test.ts` |
+| Path                                 | Responsibility                                                                                                                                                                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shared/corpus-schema.ts`        | Zod schemas + inferred types: `CitationPath`, `CorpusNode`, `CorpusDocument`, `CorpusManifest`, `Instrument`, `SectionMeta`                                                                                                                 |
+| `src/shared/citation.ts`             | `formatCitation(path)` and `parseCitation(str)` — round-trippable citation rendering                                                                                                                                                        |
+| `src/shared/index.ts`                | Public surface for the `shared` domain (re-exports schema + citation)                                                                                                                                                                       |
+| `src/ingest/markers.ts`              | `classifyMarker(line)` — the subsection-marker grammar; throws on unrecognized markers                                                                                                                                                      |
+| `src/ingest/parse-section.ts`        | `parseSection(rawText, meta)` → `CorpusDocument` (the deterministic parser)                                                                                                                                                                 |
+| `src/ingest/serialize.ts`            | `serializeDocument(doc)` → string (inverse of `parseSection`)                                                                                                                                                                               |
+| `src/ingest/normalize.ts`            | `normalizeForCompare(text)` — the one documented, symmetric normalization                                                                                                                                                                   |
+| `src/ingest/validate-corpus.ts`      | `validateCorpus(dir)` → `{ ok, errors }` (coverage + schema + round-trip + citation)                                                                                                                                                        |
+| `src/ingest/parse-corpus.ts`         | CLI (run via tsx): read manifest + raw → write structured JSON                                                                                                                                                                              |
+| `src/ingest/index.ts`                | Public surface for the `ingest` domain                                                                                                                                                                                                      |
+| `corpus/ca/raw/*.txt`                | Cleaned canonical source snapshots (committed provenance anchor)                                                                                                                                                                            |
+| `corpus/ca/raw/SOURCES.md`           | Human-readable provenance (URLs, retrieval dates, licensing note)                                                                                                                                                                           |
+| `corpus/ca/structured/*.json`        | Parser output, one per section (committed artifact)                                                                                                                                                                                         |
+| `corpus/ca/structured/manifest.json` | Corpus manifest: `asOf`, `version`, per-section provenance                                                                                                                                                                                  |
+| `vitest.config.ts`                   | Vitest config (node environment, `#` alias)                                                                                                                                                                                                 |
+| Tests                                | `src/shared/citation.test.ts`, `src/ingest/markers.test.ts`, `src/ingest/parse-section.test.ts`, `src/ingest/serialize.test.ts`, `src/ingest/normalize.test.ts`, `src/ingest/validate-corpus.test.ts`, `src/ingest/corpus.validate.test.ts` |
 
 Modified:
 
-| Path | Change |
-|---|---|
-| `package.json` | add `zod` (dep) + `tsx` (devDep), exact-pinned; add `imports` subpath keys; add `parse:corpus` + `validate:corpus` scripts |
-| `eslint.config.js` | add the import-boundary `no-restricted-imports` rule |
+| Path               | Change                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `package.json`     | add `zod` (dep) + `tsx` (devDep), exact-pinned; add `imports` subpath keys; add `parse:corpus` + `validate:corpus` scripts |
+| `eslint.config.js` | add the import-boundary `no-restricted-imports` rule                                                                       |
 
 ---
 
@@ -200,7 +200,12 @@ import { corpusNodeSchema, corpusDocumentSchema } from './corpus-schema'
 
 const leaf = {
   label: '(1)',
-  path: { jurisdiction: 'CA', instrument: '10 CCR', section: '2695.7', subsectionPath: ['b', '1'] },
+  path: {
+    jurisdiction: 'CA',
+    instrument: '10 CCR',
+    section: '2695.7',
+    subsectionPath: ['b', '1'],
+  },
   citation: '10 CCR § 2695.7(b)(1)',
   text: 'A leaf.',
   children: [],
@@ -208,7 +213,14 @@ const leaf = {
 
 describe('corpusNodeSchema', () => {
   it('accepts a well-formed recursive node', () => {
-    const node = { ...leaf, label: '(b)', path: { ...leaf.path, subsectionPath: ['b'] }, citation: '10 CCR § 2695.7(b)', text: '', children: [leaf] }
+    const node = {
+      ...leaf,
+      label: '(b)',
+      path: { ...leaf.path, subsectionPath: ['b'] },
+      citation: '10 CCR § 2695.7(b)',
+      text: '',
+      children: [leaf],
+    }
     expect(corpusNodeSchema.safeParse(node).success).toBe(true)
   })
 
@@ -228,7 +240,14 @@ describe('corpusDocumentSchema', () => {
         sectionLabel: '§ 2695.7',
         sourceDocVersion: '1',
       },
-      root: { ...leaf, label: '§ 2695.7', path: { ...leaf.path, subsectionPath: [] }, citation: '10 CCR § 2695.7', text: '', children: [] },
+      root: {
+        ...leaf,
+        label: '§ 2695.7',
+        path: { ...leaf.path, subsectionPath: [] },
+        citation: '10 CCR § 2695.7',
+        text: '',
+        children: [],
+      },
     }
     expect(corpusDocumentSchema.safeParse(doc).success).toBe(true)
   })
@@ -340,9 +359,33 @@ import { formatCitation, parseCitation } from './citation'
 import type { CitationPath } from './corpus-schema'
 
 const cases: Array<[CitationPath, string]> = [
-  [{ jurisdiction: 'CA', instrument: 'Ins. Code', section: '790.03', subsectionPath: ['h', '1'] }, 'Cal. Ins. Code § 790.03(h)(1)'],
-  [{ jurisdiction: 'CA', instrument: '10 CCR', section: '2695.7', subsectionPath: ['b', '1'] }, '10 CCR § 2695.7(b)(1)'],
-  [{ jurisdiction: 'CA', instrument: '10 CCR', section: '2695.7', subsectionPath: [] }, '10 CCR § 2695.7'],
+  [
+    {
+      jurisdiction: 'CA',
+      instrument: 'Ins. Code',
+      section: '790.03',
+      subsectionPath: ['h', '1'],
+    },
+    'Cal. Ins. Code § 790.03(h)(1)',
+  ],
+  [
+    {
+      jurisdiction: 'CA',
+      instrument: '10 CCR',
+      section: '2695.7',
+      subsectionPath: ['b', '1'],
+    },
+    '10 CCR § 2695.7(b)(1)',
+  ],
+  [
+    {
+      jurisdiction: 'CA',
+      instrument: '10 CCR',
+      section: '2695.7',
+      subsectionPath: [],
+    },
+    '10 CCR § 2695.7',
+  ],
 ]
 
 describe('formatCitation', () => {
@@ -384,10 +427,15 @@ export function formatCitation(path: CitationPath): string {
 }
 
 export function parseCitation(citation: string): CitationPath {
-  const m = citation.match(/^(Cal\. Ins\. Code|10 CCR) §\s(\S+?)((?:\([^)]+\))*)$/)
+  const m = citation.match(
+    /^(Cal\. Ins\. Code|10 CCR) §\s(\S+?)((?:\([^)]+\))*)$/,
+  )
   if (!m) throw new Error(`Unparseable citation: ${JSON.stringify(citation)}`)
-  const instrument: Instrument = m[1] === 'Cal. Ins. Code' ? 'Ins. Code' : '10 CCR'
-  const subsectionPath = m[3] ? [...m[3].matchAll(/\(([^)]+)\)/g)].map((x) => x[1]) : []
+  const instrument: Instrument =
+    m[1] === 'Cal. Ins. Code' ? 'Ins. Code' : '10 CCR'
+  const subsectionPath = m[3]
+    ? [...m[3].matchAll(/\(([^)]+)\)/g)].map((x) => x[1])
+    : []
   return { jurisdiction: 'CA', instrument, section: m[2], subsectionPath }
 }
 ```
@@ -478,19 +526,39 @@ import { classifyMarker } from './markers'
 
 describe('classifyMarker', () => {
   it('classifies a lowercase-letter subdivision', () => {
-    expect(classifyMarker('(h) text here')).toEqual({ token: 'h', label: '(h)', kind: 'alpha-lower', rank: 1, rest: 'text here' })
+    expect(classifyMarker('(h) text here')).toEqual({
+      token: 'h',
+      label: '(h)',
+      kind: 'alpha-lower',
+      rank: 1,
+      rest: 'text here',
+    })
   })
   it('classifies a numeric paragraph', () => {
-    expect(classifyMarker('(12) text')).toEqual({ token: '12', label: '(12)', kind: 'numeric', rank: 2, rest: 'text' })
+    expect(classifyMarker('(12) text')).toEqual({
+      token: '12',
+      label: '(12)',
+      kind: 'numeric',
+      rank: 2,
+      rest: 'text',
+    })
   })
   it('classifies an uppercase subparagraph', () => {
-    expect(classifyMarker('(A) text')).toEqual({ token: 'A', label: '(A)', kind: 'alpha-upper', rank: 3, rest: 'text' })
+    expect(classifyMarker('(A) text')).toEqual({
+      token: 'A',
+      label: '(A)',
+      kind: 'alpha-upper',
+      rank: 3,
+      rest: 'text',
+    })
   })
   it('returns null for a plain text line', () => {
     expect(classifyMarker('This is body text.')).toBeNull()
   })
   it('throws loudly on an unrecognized marker-like token', () => {
-    expect(() => classifyMarker('(ii) roman clause')).toThrow(/Unrecognized subsection marker/)
+    expect(() => classifyMarker('(ii) roman clause')).toThrow(
+      /Unrecognized subsection marker/,
+    )
   })
 })
 ```
@@ -596,7 +664,14 @@ const meta: SectionMeta = {
   sourceDocVersion: '1',
 }
 
-const raw = ['§ 9999.1. Test Heading', 'Lead-in text.', '(a) First subsection.', '(1) A paragraph.', '(A) A subparagraph.', '(b) Second subsection.'].join('\n')
+const raw = [
+  '§ 9999.1. Test Heading',
+  'Lead-in text.',
+  '(a) First subsection.',
+  '(1) A paragraph.',
+  '(A) A subparagraph.',
+  '(b) Second subsection.',
+].join('\n')
 
 describe('parseSection', () => {
   it('builds a nested tree with citation paths', () => {
@@ -624,14 +699,20 @@ describe('parseSection', () => {
   })
 
   it('treats a section with no heading correctly', () => {
-    const doc = parseSection('§ 9999.2.\n(a) Only.', { ...meta, section: '9999.2' })
+    const doc = parseSection('§ 9999.2.\n(a) Only.', {
+      ...meta,
+      section: '9999.2',
+    })
     expect(doc.root.heading).toBeUndefined()
     expect(doc.root.text).toBe('')
     expect(doc.root.children[0].text).toBe('Only.')
   })
 
   it('appends continuation lines to the current node', () => {
-    const doc = parseSection('§ 9999.3.\n(a) Line one.\ncontinued.', { ...meta, section: '9999.3' })
+    const doc = parseSection('§ 9999.3.\n(a) Line one.\ncontinued.', {
+      ...meta,
+      section: '9999.3',
+    })
     expect(doc.root.children[0].text).toBe('Line one.\ncontinued.')
   })
 })
@@ -658,7 +739,12 @@ interface Frame {
   rank: number
 }
 
-function makeNode(meta: SectionMeta, label: string, subsectionPath: Array<string>, text: string): CorpusNode {
+function makeNode(
+  meta: SectionMeta,
+  label: string,
+  subsectionPath: Array<string>,
+  text: string,
+): CorpusNode {
   const path = {
     jurisdiction: 'CA' as const,
     instrument: meta.instrument,
@@ -668,10 +754,16 @@ function makeNode(meta: SectionMeta, label: string, subsectionPath: Array<string
   return { label, path, citation: formatCitation(path), text, children: [] }
 }
 
-export function parseSection(rawText: string, meta: SectionMeta): CorpusDocument {
+export function parseSection(
+  rawText: string,
+  meta: SectionMeta,
+): CorpusDocument {
   const lines = rawText.split('\n')
   const header = lines[0].match(HEADER_RE)
-  if (!header) throw new Error(`Section ${meta.section}: first line is not a "§ <section>." header: ${JSON.stringify(lines[0])}`)
+  if (!header)
+    throw new Error(
+      `Section ${meta.section}: first line is not a "§ <section>." header: ${JSON.stringify(lines[0])}`,
+    )
 
   const root = makeNode(meta, `§ ${header[1]}`, [], '')
   // `(header[2] || '')` not `header[2]?.trim()`: the group types as `string`, so
@@ -684,9 +776,15 @@ export function parseSection(rawText: string, meta: SectionMeta): CorpusDocument
   for (const line of lines.slice(1)) {
     const marker = classifyMarker(line)
     if (marker) {
-      while (stack.length > 1 && stack[stack.length - 1].rank >= marker.rank) stack.pop()
+      while (stack.length > 1 && stack[stack.length - 1].rank >= marker.rank)
+        stack.pop()
       const parent = stack[stack.length - 1].node
-      const node = makeNode(meta, marker.label, [...parent.path.subsectionPath, marker.token], marker.rest)
+      const node = makeNode(
+        meta,
+        marker.label,
+        [...parent.path.subsectionPath, marker.token],
+        marker.rest,
+      )
       parent.children.push(node)
       stack.push({ node, rank: marker.rank })
     } else {
@@ -749,13 +847,23 @@ const meta: SectionMeta = {
 
 describe('serializeDocument', () => {
   it('is the inverse of parseSection (round-trips)', () => {
-    const raw = ['§ 9999.1. Test Heading', 'Lead-in text.', '(a) First subsection.', '(1) A paragraph.', '(A) A subparagraph.', '(b) Second subsection.', 'continued.'].join('\n')
+    const raw = [
+      '§ 9999.1. Test Heading',
+      'Lead-in text.',
+      '(a) First subsection.',
+      '(1) A paragraph.',
+      '(A) A subparagraph.',
+      '(b) Second subsection.',
+      'continued.',
+    ].join('\n')
     expect(serializeDocument(parseSection(raw, meta))).toBe(raw)
   })
 
   it('round-trips a section with no heading and no lead-in', () => {
     const raw = ['§ 9999.2.', '(a) Only.'].join('\n')
-    expect(serializeDocument(parseSection(raw, { ...meta, section: '9999.2' }))).toBe(raw)
+    expect(
+      serializeDocument(parseSection(raw, { ...meta, section: '9999.2' })),
+    ).toBe(raw)
   })
 })
 ```
@@ -778,7 +886,8 @@ function emit(node: CorpusNode, isRoot: boolean, out: Array<string>): void {
     if (node.text) out.push(node.text)
   } else {
     const textLines = node.text === '' ? [] : node.text.split('\n')
-    const first = textLines.length > 0 ? `${node.label} ${textLines[0]}` : node.label
+    const first =
+      textLines.length > 0 ? `${node.label} ${textLines[0]}` : node.label
     out.push(first)
     for (const line of textLines.slice(1)) out.push(line)
   }
@@ -915,10 +1024,22 @@ function makeCorpus(): string {
   mkdirSync(join(dir, 'raw'))
   mkdirSync(join(dir, 'structured'))
   writeFileSync(join(dir, 'raw', 'sec.txt'), raw)
-  writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(parseSection(raw, meta), null, 2))
+  writeFileSync(
+    join(dir, 'structured', 'sec.json'),
+    JSON.stringify(parseSection(raw, meta), null, 2),
+  )
   writeFileSync(
     join(dir, 'structured', 'manifest.json'),
-    JSON.stringify({ corpus: 'ca', asOf: '2026-06-06', version: '1', sections: [{ file: 'sec', ...meta }] }, null, 2),
+    JSON.stringify(
+      {
+        corpus: 'ca',
+        asOf: '2026-06-06',
+        version: '1',
+        sections: [{ file: 'sec', ...meta }],
+      },
+      null,
+      2,
+    ),
   )
   return dir
 }
@@ -934,7 +1055,14 @@ describe('validateCorpus', () => {
   })
 
   it('fails when a structured file drifts from its raw source', () => {
-    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(parseSection('§ 9999.1. Test Heading\n(a) TAMPERED.', meta), null, 2))
+    writeFileSync(
+      join(dir, 'structured', 'sec.json'),
+      JSON.stringify(
+        parseSection('§ 9999.1. Test Heading\n(a) TAMPERED.', meta),
+        null,
+        2,
+      ),
+    )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/round-trip|reproduce/i)
@@ -943,7 +1071,19 @@ describe('validateCorpus', () => {
   it('fails when a manifest section has no structured file', () => {
     writeFileSync(
       join(dir, 'structured', 'manifest.json'),
-      JSON.stringify({ corpus: 'ca', asOf: '2026-06-06', version: '1', sections: [{ file: 'sec', ...meta }, { file: 'missing', ...meta }] }, null, 2),
+      JSON.stringify(
+        {
+          corpus: 'ca',
+          asOf: '2026-06-06',
+          version: '1',
+          sections: [
+            { file: 'sec', ...meta },
+            { file: 'missing', ...meta },
+          ],
+        },
+        null,
+        2,
+      ),
     )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
@@ -990,7 +1130,11 @@ function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeys)
   if (value && typeof value === 'object') {
     const obj = value as Record<string, unknown>
-    return Object.fromEntries(Object.keys(obj).sort().map((k) => [k, sortKeys(obj[k])]))
+    return Object.fromEntries(
+      Object.keys(obj)
+        .sort()
+        .map((k) => [k, sortKeys(obj[k])]),
+    )
   }
   return value
 }
@@ -1007,18 +1151,28 @@ export function validateCorpus(dir: string): ValidationResult {
   const manifestRaw = readFileSync(join(structuredDir, 'manifest.json'), 'utf8')
   const manifestParse = corpusManifestSchema.safeParse(JSON.parse(manifestRaw))
   if (!manifestParse.success) {
-    return { ok: false, errors: [`manifest.json failed schema: ${manifestParse.error.message}`] }
+    return {
+      ok: false,
+      errors: [`manifest.json failed schema: ${manifestParse.error.message}`],
+    }
   }
   const manifest: CorpusManifest = manifestParse.data
 
   // Coverage: no unexpected files.
-  const expectedRaw = new Set(['SOURCES.md', ...manifest.sections.map((s) => `${s.file}.txt`)])
+  const expectedRaw = new Set([
+    'SOURCES.md',
+    ...manifest.sections.map((s) => `${s.file}.txt`),
+  ])
   for (const f of readdirSync(rawDir)) {
     if (!expectedRaw.has(f)) errors.push(`raw/: unexpected file ${f}`)
   }
-  const expectedStructured = new Set(['manifest.json', ...manifest.sections.map((s) => `${s.file}.json`)])
+  const expectedStructured = new Set([
+    'manifest.json',
+    ...manifest.sections.map((s) => `${s.file}.json`),
+  ])
   for (const f of readdirSync(structuredDir)) {
-    if (!expectedStructured.has(f)) errors.push(`structured/: unexpected file ${f}`)
+    if (!expectedStructured.has(f))
+      errors.push(`structured/: unexpected file ${f}`)
   }
 
   for (const entry of manifest.sections) {
@@ -1034,11 +1188,15 @@ export function validateCorpus(dir: string): ValidationResult {
     }
 
     const rawText = readFileSync(rawPath, 'utf8')
-    const structuredJson: unknown = JSON.parse(readFileSync(structuredPath, 'utf8'))
+    const structuredJson: unknown = JSON.parse(
+      readFileSync(structuredPath, 'utf8'),
+    )
 
     const schema = corpusDocumentSchema.safeParse(structuredJson)
     if (!schema.success) {
-      errors.push(`${entry.file}: structured JSON failed schema: ${schema.error.message}`)
+      errors.push(
+        `${entry.file}: structured JSON failed schema: ${schema.error.message}`,
+      )
       continue
     }
     const doc = schema.data
@@ -1060,31 +1218,50 @@ export function validateCorpus(dir: string): ValidationResult {
       continue
     }
     if (stableStringify(reparsed) !== stableStringify(doc)) {
-      errors.push(`${entry.file}: structured JSON does not reproduce from raw (re-run parse:corpus)`)
+      errors.push(
+        `${entry.file}: structured JSON does not reproduce from raw (re-run parse:corpus)`,
+      )
     }
 
     // Round-trip fidelity: serialize(structured) must equal raw.
-    if (normalizeForCompare(serializeDocument(doc)) !== normalizeForCompare(rawText)) {
-      errors.push(`${entry.file}: round-trip mismatch — serialize(structured) does not reproduce raw`)
+    if (
+      normalizeForCompare(serializeDocument(doc)) !==
+      normalizeForCompare(rawText)
+    ) {
+      errors.push(
+        `${entry.file}: round-trip mismatch — serialize(structured) does not reproduce raw`,
+      )
     }
 
     // Citation well-formedness.
     const seen = new Set<string>()
     walk(doc.root, (n) => {
       if (n.citation !== formatCitation(n.path)) {
-        errors.push(`${entry.file}: citation "${n.citation}" does not match formatCitation(path)`)
+        errors.push(
+          `${entry.file}: citation "${n.citation}" does not match formatCitation(path)`,
+        )
       }
       try {
-        if (stableStringify(parseCitation(n.citation)) !== stableStringify(n.path)) {
-          errors.push(`${entry.file}: citation "${n.citation}" does not round-trip through parseCitation`)
+        if (
+          stableStringify(parseCitation(n.citation)) !== stableStringify(n.path)
+        ) {
+          errors.push(
+            `${entry.file}: citation "${n.citation}" does not round-trip through parseCitation`,
+          )
         }
       } catch {
         errors.push(`${entry.file}: citation "${n.citation}" is unparseable`)
       }
-      if (seen.has(n.citation)) errors.push(`${entry.file}: duplicate citation "${n.citation}"`)
+      if (seen.has(n.citation))
+        errors.push(`${entry.file}: duplicate citation "${n.citation}"`)
       seen.add(n.citation)
-      if (n.path.section !== entry.section || n.path.instrument !== entry.instrument) {
-        errors.push(`${entry.file}: node "${n.citation}" has section/instrument mismatching the manifest`)
+      if (
+        n.path.section !== entry.section ||
+        n.path.instrument !== entry.instrument
+      ) {
+        errors.push(
+          `${entry.file}: node "${n.citation}" has section/instrument mismatching the manifest`,
+        )
       }
     })
   }
@@ -1147,7 +1324,9 @@ const corpusDir = join(process.cwd(), 'corpus', 'ca')
 const structuredDir = join(corpusDir, 'structured')
 const rawDir = join(corpusDir, 'raw')
 
-const manifest = corpusManifestSchema.parse(JSON.parse(readFileSync(join(structuredDir, 'manifest.json'), 'utf8')))
+const manifest = corpusManifestSchema.parse(
+  JSON.parse(readFileSync(join(structuredDir, 'manifest.json'), 'utf8')),
+)
 
 for (const entry of manifest.sections) {
   const rawText = readFileSync(join(rawDir, `${entry.file}.txt`), 'utf8')
@@ -1159,8 +1338,13 @@ for (const entry of manifest.sections) {
     sourceDocVersion: entry.sourceDocVersion,
   }
   const doc = parseSection(rawText, meta)
-  writeFileSync(join(structuredDir, `${entry.file}.json`), `${JSON.stringify(doc, null, 2)}\n`)
-  console.log(`parsed ${entry.file} -> ${doc.root.children.length} top-level subsections`)
+  writeFileSync(
+    join(structuredDir, `${entry.file}.json`),
+    `${JSON.stringify(doc, null, 2)}\n`,
+  )
+  console.log(
+    `parsed ${entry.file} -> ${doc.root.children.length} top-level subsections`,
+  )
 }
 ```
 

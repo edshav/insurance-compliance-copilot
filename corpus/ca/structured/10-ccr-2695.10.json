@@ -23,9 +23,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "a"
-          ]
+          "subsectionPath": ["a"]
         },
         "citation": "10 CCR § 2695.10(a)",
         "text": "No insurer shall base or vary its claims settlement practices, or its standard of scrutiny and review, upon the claimant's age, gender, income, religion, language, sexual orientation, ancestry, national origin, or physical disability, or upon the territory of the property or person insured.",
@@ -37,9 +35,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "b"
-          ]
+          "subsectionPath": ["b"]
         },
         "citation": "10 CCR § 2695.10(b)",
         "text": "As soon as possible, but in no event later than forty (40) calendar days after receipt by the insurer of proof of claim, and provided the claim is not in litigation or arbitration, the insurer shall accept or deny the claim, in whole or in part, and affirm or deny liability. Every insurer that denies or rejects a claim in whole or in part, or disputes liability or damages, shall provide to the claimant a written statement listing all bases for such rejection or denial, and the factual and legal bases for each reason given for each rejection or denial, which are within the insurer's knowledge. If an insurer's denial of a claim in whole or in part is based on a specific statute or specific bond provisions, the denial shall include reference thereto and provide an explanation of the application of the statute or bond provision to the claim. Written notification pursuant to this subsection shall also include a notification that the claimant may have the matter reviewed by the California Department of Insurance and shall provide the address and telephone number of the unit of the Department which reviews complaints regarding claims practices.",
@@ -50,10 +46,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.10",
-              "subsectionPath": [
-                "b",
-                "1"
-              ]
+              "subsectionPath": ["b", "1"]
             },
             "citation": "10 CCR § 2695.10(b)(1)",
             "text": "A principal's absence, non-cooperation, or failure to meet the bonded obligation shall not excuse unreasonable delay by the insurer in determining whether a claim should be accepted or denied.",
@@ -65,10 +58,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.10",
-              "subsectionPath": [
-                "b",
-                "2"
-              ]
+              "subsectionPath": ["b", "2"]
             },
             "citation": "10 CCR § 2695.10(b)(2)",
             "text": "While an insurer may consider all information provided by a principal, absent reasonable factual and/or legal bases for denying a claim, no insurer shall deny a claim based solely upon a principal's protest of a claim or denial of liability for a claim.",
@@ -82,9 +72,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "c"
-          ]
+          "subsectionPath": ["c"]
         },
         "citation": "10 CCR § 2695.10(c)",
         "text": "In the event an insurer requires more time than is allotted in subsection 2695.10(b) to determine whether a claim should be accepted and/or denied, in whole or in part, the insurer shall provide the claimant with written notice of the need for such additional time within the time specified in subsection 2695.10(b). Such written notice shall specify the reasons for the need for such additional time, including specification of any additional information the insurer requires in order to make such determination. The insurer shall provide the claimant with written notice as to the continuing reasons for the insurer's inability to make such a determination. Except in cases where extraordinary circumstances are present which materially affect the insurer's ability to comply, such written notice shall be provided within 30 calendar days of the date of the initial notification, and every 30 calendar days thereafter until such determination is made or notice of legal action is received. If the determination cannot be made until some event, process, or third party determination is made, then the insurer shall comply with this requirement by advising the claimant of the situation and provide an estimate as to when the determination can be made.",
@@ -96,9 +84,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "d"
-          ]
+          "subsectionPath": ["d"]
         },
         "citation": "10 CCR § 2695.10(d)",
         "text": "No insurer shall fail to pursue diligently an investigation of a claim, or persist in seeking information not reasonably required for or material to resolution of a claim dispute.",
@@ -110,9 +96,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "e"
-          ]
+          "subsectionPath": ["e"]
         },
         "citation": "10 CCR § 2695.10(e)",
         "text": "No insurer shall deny a claim upon information obtained in a telephone conversation or personal interview with any source unless the telephone conversation or personal interview is documented in the claim file pursuant to the provisions of section 2695.3.",
@@ -124,9 +108,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "f"
-          ]
+          "subsectionPath": ["f"]
         },
         "citation": "10 CCR § 2695.10(f)",
         "text": "Where the claim is to be settled by payment, and where neither the claim nor the amount is in dispute, such payment shall be tendered (1) within 15 calendar days following affirmation of liability where the insurer does not require the claimant to execute a release, or (2) within 15 calendar days following the insurer's receipt of a release properly executed by the claimant, where such release is required by the insurer. Such release shall be provided to the claimant within ten (10) calendar days following affirmation of liability. Where multiple claimants are involved, payment shall be made pursuant to this subsection, provided such payment shall not increase the insurer's liability, or impair the rights of other claimants under the bond.",
@@ -138,9 +120,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "g"
-          ]
+          "subsectionPath": ["g"]
         },
         "citation": "10 CCR § 2695.10(g)",
         "text": "Except where a claim has been settled by payment, every insurer shall provide written notice of any statute of limitations or other time period requirement upon which the insurer may rely to deny a claim. Such notice shall be given to the claimant no less than sixty (60) days prior to the expiration date. If notice of claim is first received by the insurer within sixty (60) days of the expiration date and such date is known to the insurer, then notice of the expiration date must be given to the claimant immediately. This subsection shall not apply to a claimant represented by counsel on the claim matter or to a claim already time barred when first received by the insurer.",
@@ -152,9 +132,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.10",
-          "subsectionPath": [
-            "h"
-          ]
+          "subsectionPath": ["h"]
         },
         "citation": "10 CCR § 2695.10(h)",
         "text": "No insurer shall attempt to settle a claim by making a settlement offer that is unreasonably low. The Commissioner shall consider any admissible evidence offered regarding the following factors in determining whether or not a settlement offer is unreasonably low:",
@@ -165,10 +143,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.10",
-              "subsectionPath": [
-                "h",
-                "1"
-              ]
+              "subsectionPath": ["h", "1"]
             },
             "citation": "10 CCR § 2695.10(h)(1)",
             "text": "the extent to which the insurer considered evidence submitted by the claimant to support the value of the claim;",
@@ -180,10 +155,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.10",
-              "subsectionPath": [
-                "h",
-                "2"
-              ]
+              "subsectionPath": ["h", "2"]
             },
             "citation": "10 CCR § 2695.10(h)(2)",
             "text": "the extent to which the insurer considered legal authority or evidence made known to it or reasonably available;",
@@ -195,10 +167,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.10",
-              "subsectionPath": [
-                "h",
-                "3"
-              ]
+              "subsectionPath": ["h", "3"]
             },
             "citation": "10 CCR § 2695.10(h)(3)",
             "text": "the procedures used by the insurer in determining the dollar amount of damages;",
@@ -210,10 +179,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.10",
-              "subsectionPath": [
-                "h",
-                "4"
-              ]
+              "subsectionPath": ["h", "4"]
             },
             "citation": "10 CCR § 2695.10(h)(4)",
             "text": "any other credible evidence presented to the Commissioner that demonstrates that the final amount offered by the insurer in settlement of a claim is below the amount that a reasonable person with knowledge of the facts and circumstances would have offered in settlement of the claim.",

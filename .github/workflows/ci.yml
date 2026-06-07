@@ -1,0 +1,100 @@
+name: CI
+
+# Code auto-checks (typecheck, lint, format, markdown, tests, build) plus a
+# cost-gated AI code review. The `review` job runs ONLY after `checks` passes,
+# and only on PR open/reopen/ready (never on plain pushes) so it doesn't re-run
+# on every commit.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+
+# Least privilege by default; the `review` job widens its own perms below.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    # Cancellation scoped to checks only — never to the review (a push mid-review
+    # must not cancel it, since the synchronize event won't start a new one).
+    concurrency:
+      group: ci-checks-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+
+      # action-setup BEFORE setup-node: setup-node's pnpm cache needs the pnpm
+      # binary present to resolve the store path. Version is read from the
+      # `packageManager` field in package.json (no `version:` input).
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        id: install
+        run: pnpm install --frozen-lockfile
+
+      # Full-report mode: every check runs as long as install succeeded, even if
+      # an earlier check failed — so one run surfaces ALL failures, not just the
+      # first. Each failed step still turns the job red (the gate still holds).
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run typecheck
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run lint
+
+      - name: Format check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run check
+
+      - name: Markdown lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run lint:md
+
+      - name: Test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm test
+
+      - name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run build
+
+  # AI review — runs only after `checks` succeeds, and only on PR
+  # open/reopen/ready (skipped on synchronize pushes and on pushes to main).
+  review:
+    needs: checks
+    if: >-
+      needs.checks.result == 'success' &&
+      github.event_name == 'pull_request' &&
+      contains(fromJSON('["opened", "reopened", "ready_for_review"]'), github.event.action)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
+          plugins: 'code-review@claude-code-plugins'
+          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
+          claude_args: --max-turns 60
+        env:
+          GH_TOKEN: ${{ github.token }}

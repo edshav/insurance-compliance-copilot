@@ -2,6 +2,10 @@
   "name": "insurance-compliance-copilot",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": "24.x"
+  },
   "imports": {
     "#/shared": "./src/shared/index.ts",
     "#/ingest": "./src/ingest/index.ts",
@@ -15,6 +19,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
+    "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check .",
     "cf-types": "wrangler types",
@@ -51,12 +56,13 @@
     "@tanstack/router-cli": "1.167.17",
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.2",
-    "@types/node": "22.19.20",
+    "@types/node": "24.13.1",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
     "eslint": "9.39.4",
     "jsdom": "28.1.0",
+    "markdownlint-cli2": "0.22.1",
     "prettier": "3.8.3",
     "tsx": "4.22.4",
     "typescript": "6.0.3",

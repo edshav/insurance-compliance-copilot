@@ -21,10 +21,22 @@ function makeCorpus(): string {
   mkdirSync(join(dir, 'raw'))
   mkdirSync(join(dir, 'structured'))
   writeFileSync(join(dir, 'raw', 'sec.txt'), raw)
-  writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(parseSection(raw, meta), null, 2))
+  writeFileSync(
+    join(dir, 'structured', 'sec.json'),
+    JSON.stringify(parseSection(raw, meta), null, 2),
+  )
   writeFileSync(
     join(dir, 'structured', 'manifest.json'),
-    JSON.stringify({ corpus: 'ca', asOf: '2026-06-06', version: '1', sections: [{ file: 'sec', ...meta }] }, null, 2),
+    JSON.stringify(
+      {
+        corpus: 'ca',
+        asOf: '2026-06-06',
+        version: '1',
+        sections: [{ file: 'sec', ...meta }],
+      },
+      null,
+      2,
+    ),
   )
   return dir
 }
@@ -40,7 +52,14 @@ describe('validateCorpus', () => {
   })
 
   it('fails when a structured file drifts from its raw source', () => {
-    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(parseSection('§ 9999.1. Test Heading\n(a) TAMPERED.', meta), null, 2))
+    writeFileSync(
+      join(dir, 'structured', 'sec.json'),
+      JSON.stringify(
+        parseSection('§ 9999.1. Test Heading\n(a) TAMPERED.', meta),
+        null,
+        2,
+      ),
+    )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/round-trip|reproduce/i)
@@ -49,7 +68,19 @@ describe('validateCorpus', () => {
   it('fails when a manifest section has no structured file', () => {
     writeFileSync(
       join(dir, 'structured', 'manifest.json'),
-      JSON.stringify({ corpus: 'ca', asOf: '2026-06-06', version: '1', sections: [{ file: 'sec', ...meta }, { file: 'missing', ...meta }] }, null, 2),
+      JSON.stringify(
+        {
+          corpus: 'ca',
+          asOf: '2026-06-06',
+          version: '1',
+          sections: [
+            { file: 'sec', ...meta },
+            { file: 'missing', ...meta },
+          ],
+        },
+        null,
+        2,
+      ),
     )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
@@ -59,7 +90,10 @@ describe('validateCorpus', () => {
   it('fails when a structured file violates the schema', () => {
     const badDoc = parseSection(raw, meta)
     badDoc.root.citation = '' // violates corpusNodeSchema (citation min(1))
-    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(badDoc, null, 2))
+    writeFileSync(
+      join(dir, 'structured', 'sec.json'),
+      JSON.stringify(badDoc, null, 2),
+    )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/failed schema/i)
@@ -75,7 +109,10 @@ describe('validateCorpus', () => {
   it('fails when a citation does not match its path', () => {
     const doc = parseSection(raw, meta)
     doc.root.children[0].citation = '10 CCR § 9999.1(z)' // path is (a), citation says (z)
-    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    writeFileSync(
+      join(dir, 'structured', 'sec.json'),
+      JSON.stringify(doc, null, 2),
+    )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/does not match formatCitation/i)
@@ -86,7 +123,10 @@ describe('validateCorpus', () => {
     doc.root.children[1].citation = doc.root.children[0].citation
     doc.root.children[1].path = doc.root.children[0].path
     doc.root.children[1].label = doc.root.children[0].label
-    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    writeFileSync(
+      join(dir, 'structured', 'sec.json'),
+      JSON.stringify(doc, null, 2),
+    )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/duplicate citation/i)
@@ -98,7 +138,10 @@ describe('validateCorpus', () => {
     // explicit whitespace invariant must still catch it.
     const doc = parseSection(raw, meta)
     doc.root.children[1].text = `${doc.root.children[1].text}\n`
-    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    writeFileSync(
+      join(dir, 'structured', 'sec.json'),
+      JSON.stringify(doc, null, 2),
+    )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/trailing whitespace/i)
@@ -108,7 +151,10 @@ describe('validateCorpus', () => {
     const doc = parseSection(raw, meta)
     doc.root.path = { ...doc.root.path, section: '0000.0' }
     doc.root.citation = formatCitation(doc.root.path)
-    writeFileSync(join(dir, 'structured', 'sec.json'), JSON.stringify(doc, null, 2))
+    writeFileSync(
+      join(dir, 'structured', 'sec.json'),
+      JSON.stringify(doc, null, 2),
+    )
     const result = validateCorpus(dir)
     expect(result.ok).toBe(false)
     expect(result.errors.join('\n')).toMatch(/mismatching the manifest/i)

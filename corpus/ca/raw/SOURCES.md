@@ -4,27 +4,27 @@ Retrieval date: **2026-06-06**. All text is **enacted statute / promulgated regu
 domain under the **edicts-of-government doctrine**. Only the enacted/operative text is staged: no
 editorial annotations, history/HISTORY notes, authority/reference citations, or commercial-publisher
 HTML wrappers were carried through. The **© NAIC Model Laws compilation was NOT used** (it is
-copyrighted; a state's *enacted* version of substantially similar content is what we rely on).
+copyrighted; a state's _enacted_ version of substantially similar content is what we rely on).
 
 ## Provenance
 
-| Citation | File | Source URL | Retrieved | Licensing note |
-| --- | --- | --- | --- | --- |
+| Citation                | File                  | Source URL                                                                                           | Retrieved  | Licensing note                                                                                           |
+| ----------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
 | Cal. Ins. Code § 790.03 | `ins-code-790.03.txt` | <https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=INS&sectionNum=790.03>. | 2026-06-06 | Public domain (edicts of government); enacted text from the official CA Legislature site; NAIC not used. |
-| 10 CCR § 2695.1 | `10-ccr-2695.1.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.1> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.2 | `10-ccr-2695.2.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.2> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.3 | `10-ccr-2695.3.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.3> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.4 | `10-ccr-2695.4.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.4> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.5 | `10-ccr-2695.5.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.5> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.6 | `10-ccr-2695.6.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.6> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.7 | `10-ccr-2695.7.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.7> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.8 | `10-ccr-2695.8.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.8> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.9 | `10-ccr-2695.9.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.9> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.10 | `10-ccr-2695.10.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.10> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.11 | `10-ccr-2695.11.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.11> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.12 | `10-ccr-2695.12.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.12> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.13 | `10-ccr-2695.13.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.13> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
-| 10 CCR § 2695.14 | `10-ccr-2695.14.txt` | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.14> | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used. |
+| 10 CCR § 2695.1         | `10-ccr-2695.1.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.1>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.2         | `10-ccr-2695.2.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.2>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.3         | `10-ccr-2695.3.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.3>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.4         | `10-ccr-2695.4.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.4>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.5         | `10-ccr-2695.5.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.5>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.6         | `10-ccr-2695.6.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.6>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.7         | `10-ccr-2695.7.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.7>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.8         | `10-ccr-2695.8.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.8>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.9         | `10-ccr-2695.9.txt`   | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.9>                                   | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.10        | `10-ccr-2695.10.txt`  | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.10>                                  | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.11        | `10-ccr-2695.11.txt`  | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.11>                                  | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.12        | `10-ccr-2695.12.txt`  | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.12>                                  | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.13        | `10-ccr-2695.13.txt`  | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.13>                                  | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
+| 10 CCR § 2695.14        | `10-ccr-2695.14.txt`  | <https://www.law.cornell.edu/regulations/california/10-CCR-2695.14>                                  | 2026-06-06 | Public domain (edicts of government); promulgated regulation text; NAIC not used.                        |
 
 ## How the text was retrieved (anti-fabrication record)
 

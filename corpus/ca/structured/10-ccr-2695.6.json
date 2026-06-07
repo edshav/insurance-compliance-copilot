@@ -23,9 +23,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "a"
-          ]
+          "subsectionPath": ["a"]
         },
         "citation": "10 CCR § 2695.6(a)",
         "text": "Every insurer shall adopt and communicate to all its claims agents written standards for the prompt investigation and processing of claims, and shall do so within ninety (90) days after the effective date of these regulations or any revisions thereto.",
@@ -37,9 +35,7 @@
           "jurisdiction": "CA",
           "instrument": "10 CCR",
           "section": "2695.6",
-          "subsectionPath": [
-            "b"
-          ]
+          "subsectionPath": ["b"]
         },
         "citation": "10 CCR § 2695.6(b)",
         "text": "All licensees shall provide thorough and adequate training regarding the regulations to all their claims agents. Licensees shall certify that their claims agents have been trained regarding these regulations and any revisions thereto. However, licensees need not provide such training or certification to duly licensed attorneys. A licensee shall demonstrate compliance with this subsection by the following methods:",
@@ -50,10 +46,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.6",
-              "subsectionPath": [
-                "b",
-                "1"
-              ]
+              "subsectionPath": ["b", "1"]
             },
             "citation": "10 CCR § 2695.6(b)(1)",
             "text": "where the licensee is an individual, the licensee shall annually certify in writing under penalty of perjury that the licensee has read and understands the regulations and any and all amendments thereto;",
@@ -65,10 +58,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.6",
-              "subsectionPath": [
-                "b",
-                "2"
-              ]
+              "subsectionPath": ["b", "2"]
             },
             "citation": "10 CCR § 2695.6(b)(2)",
             "text": "where the licensee is an entity, the annual written certification shall be executed, under penalty of perjury, by a principal of the entity as follows:",
@@ -79,11 +69,7 @@
                   "jurisdiction": "CA",
                   "instrument": "10 CCR",
                   "section": "2695.6",
-                  "subsectionPath": [
-                    "b",
-                    "2",
-                    "A"
-                  ]
+                  "subsectionPath": ["b", "2", "A"]
                 },
                 "citation": "10 CCR § 2695.6(b)(2)(A)",
                 "text": "that the licensee's claims adjusting manual contains a copy of these regulations and all amendments thereto; and,",
@@ -95,11 +81,7 @@
                   "jurisdiction": "CA",
                   "instrument": "10 CCR",
                   "section": "2695.6",
-                  "subsectionPath": [
-                    "b",
-                    "2",
-                    "B"
-                  ]
+                  "subsectionPath": ["b", "2", "B"]
                 },
                 "citation": "10 CCR § 2695.6(b)(2)(B)",
                 "text": "that clear written instructions regarding the procedures to be followed to effect proper compliance with this subchapter were provided to all its claims agents;",
@@ -113,10 +95,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.6",
-              "subsectionPath": [
-                "b",
-                "3"
-              ]
+              "subsectionPath": ["b", "3"]
             },
             "citation": "10 CCR § 2695.6(b)(3)",
             "text": "where the licensee retains insurance adjusters as defined in California Insurance Code Section 14021, the licensee must provide training to the insurance adjusters regarding these regulations and annually certify, in a declaration executed under penalty of perjury, that such training is provided. Alternately, the insurance adjuster may annually certify in writing, under penalty of perjury, that the insurance adjuster has read and understands these regulations and all amendments thereto or has successfully completed a training seminar which explains these regulations;",
@@ -128,10 +107,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.6",
-              "subsectionPath": [
-                "b",
-                "4"
-              ]
+              "subsectionPath": ["b", "4"]
             },
             "citation": "10 CCR § 2695.6(b)(4)",
             "text": "a copy of the certification required by subsections 2695.6(b)(1), (2) or (3) shall be maintained at all times at the principal place of business of the licensee, to be provided to the Commissioner only upon request.",
@@ -143,10 +119,7 @@
               "jurisdiction": "CA",
               "instrument": "10 CCR",
               "section": "2695.6",
-              "subsectionPath": [
-                "b",
-                "5"
-              ]
+              "subsectionPath": ["b", "5"]
             },
             "citation": "10 CCR § 2695.6(b)(5)",
             "text": "the annual certification required by this subsection shall be completed on or before September 1 of each calendar year.",

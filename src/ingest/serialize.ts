@@ -6,7 +6,8 @@ function emit(node: CorpusNode, isRoot: boolean, out: Array<string>): void {
     if (node.text) out.push(node.text)
   } else {
     const textLines = node.text === '' ? [] : node.text.split('\n')
-    const first = textLines.length > 0 ? `${node.label} ${textLines[0]}` : node.label
+    const first =
+      textLines.length > 0 ? `${node.label} ${textLines[0]}` : node.label
     out.push(first)
     for (const line of textLines.slice(1)) out.push(line)
   }
