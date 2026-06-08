@@ -43,6 +43,9 @@ coverage/
 /data/*.dump
 *.sqlite
 
+# Claude Code worktrees (never commit; backed by the shared .git store)
+.claude/worktrees/
+
 # Editor / OS
 .DS_Store
 .idea/
