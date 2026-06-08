@@ -128,9 +128,9 @@ pnpm dev            # local dev server on :3000 (Vite + Cloudflare plugin → wo
 pnpm run build      # client + SSR worker bundle → dist/
 pnpm run deploy     # build + wrangler deploy to Cloudflare Workers
 
-pnpm check          # canonical gate: typecheck + lint + format:check + lint:md + test
+pnpm check          # canonical gate: typecheck + lint + format:check + test
 pnpm test           # Vitest — ingest + shared unit/validation tests
-pnpm run format     # Prettier, then eslint --fix
+pnpm run format     # oxlint --fix, then oxfmt
 ```
 
 `pnpm check` is the single validation command — the Lefthook pre-push hook and CI both run it verbatim (see below), so a clean local push is a clean CI run.

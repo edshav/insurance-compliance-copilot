@@ -278,6 +278,42 @@ The pending re-scaffold flagged in D16 is done — the app on disk is now **TanS
 
 ---
 
+## D19 — Linter: Oxlint replaces ESLint (Prettier + markdownlint-cli2 retained — formatter half reversed by D20) · DECIDED · 2026-06-07
+
+The `lint` step of the canonical `pnpm check` gate is now **Oxlint** (`oxc` 1.68.0), replacing **ESLint 9 + `@tanstack/eslint-config`**. Prettier (formatting) and `markdownlint-cli2` (Markdown lint) are **retained** — this is a linter swap, not a formatter swap.
+
+**Why.** Speed and dependency surface. Removing `eslint` + `@tanstack/eslint-config` dropped **115 transitive packages**; Oxlint is a single Rust binary that lints the tree in milliseconds. The gate's _shape_ is unchanged (`typecheck + lint + format:check + lint:md + test`), so the "clean local `pnpm check` ⇒ clean CI" property (Lefthook pre-push + CI both run it verbatim) holds.
+
+**Make-or-break, verified first.** The D8 import-boundary guard is a custom `no-restricted-imports` rule using the **`regex`** matcher (not `group` — gitignore-style `group` silently drops `#/*` patterns). Oxlint's docs only show `group`, so support was **empirically spiked** before committing: Oxlint flags a deep `#/shared/citation` import and allows the public `#/shared` surface. It ports cleanly.
+
+**Parity.** `@tanstack/eslint-config` is ~90% ESLint-core + typescript-eslint **correctness** rules, all natively reimplemented by Oxlint. Only three were genuinely **type-aware** (`no-unnecessary-condition`, `no-for-in-array`, `no-unnecessary-type-assertion`); that class is already covered by the `tsc --noEmit` gate, and the config notably never enabled `no-floating-promises` (no async-safety regression). Oxlint runs the full existing `src/` (39 files) clean with zero churn. Type-aware Oxlint (`--type-aware` via `tsgolint`) is available as a future upgrade if error-analysis later wants those three rules back.
+
+**Config.** [.oxlintrc.json](.oxlintrc.json) — plugins `typescript`/`unicorn`/`import`/`react`, `correctness` category as `error`, generated `src/routeTree.gen.ts` ignored, and the D8 boundary rule scoped to a `src/**` override. `lint` → `oxlint`; `format` → `oxlint --fix` then Prettier (formatter has the final say on style); Lefthook pre-commit mirrors that order. **Verified green:** `pnpm check` passes (typecheck, oxlint, `prettier --check`, markdownlint 20 files / 0 errors, 68 tests).
+
+**Supersedes / defers.** Supersedes the ESLint half of D18's "toolchain = ESLint + Prettier" knob. **Oxfmt is _not_ adopted** — it is pre-1.0 and formats no Markdown/CSS/YAML, which Prettier here must (CSS tokens in `styles.css`, the docs-as-deliverable Markdown, YAML config); Prettier stays. Revisit Oxfmt post-1.0 as an additive, separately-scored decision.
+
+> **Reversed by D20 (same day).** The bolded claim above — "Oxfmt formats no Markdown/CSS/YAML" — was wrong, based on stale information. Oxfmt has **full** Markdown / CSS / SCSS / LESS / YAML / TOML / JSON support per the [compatibility matrix](https://oxc.rs/compatibility.html). D20 adopts Oxfmt and removes Prettier **and** markdownlint-cli2, reaching the original 2-tool target.
+
+---
+
+## D20 — Formatter: Oxfmt replaces Prettier; Markdown linting dropped from the gate · DECIDED · 2026-06-07
+
+The `format` / `format:check` steps now run **Oxfmt** (`oxc` 0.53.0), replacing **Prettier**. **markdownlint-cli2 is removed** from the project and the `lint:md` gate step is gone. The lint+format toolchain is now exactly two Rust binaries — **Oxlint + Oxfmt** — the target from the original proposal.
+
+**Reverses D19's formatter call.** D19 kept Prettier on the premise that Oxfmt "formats no Markdown/CSS/YAML." That was stale; the compatibility matrix confirms full support for JS/TS/CSS/SCSS/LESS/JSON/JSONC/YAML/TOML/Markdown/GraphQL. Lesson logged: verify tool capabilities against current docs before deciding (the project's own `find-docs` rule).
+
+**Near-zero churn.** `oxfmt --check` agreed with the existing Prettier output on **105 of 106** files — only the freshly-generated `.oxfmtrc.json` needed normalizing; not one tracked source/doc file was reformatted. Config migrated with `oxfmt --migrate prettier` (carried `semi:false` / `singleQuote` / `trailingComma:all`, and pinned `printWidth:80` to match Prettier's effective default rather than Oxfmt's 100).
+
+**Markdown trade-off (deliberate).** Oxfmt _formats_ Markdown but nothing _lints_ it now (Oxlint has no Markdown rules). Dropping markdownlint's rule coverage (fenced-code languages, heading semantics) was an explicit choice for the 2-tool target. markdownlint is now **fully retired** — the project dep, the `lint:md` gate step, the `.markdownlint-cli2.jsonc` config, **and** the editor-time global `PostToolUse` hook in `~/.claude/settings.json` are all removed (the hook and config were initially kept, then dropped once we confirmed Oxfmt covers Markdown formatting and the linting was unwanted). Markdown is formatted by Oxfmt and linted nowhere.
+
+**Generator coupling (the non-obvious part).** The corpus generators depend on the formatter _as a library_ to keep committed JSON artifacts a fixed point under the format gate; removing Prettier broke `tsc` immediately. [src/ingest/write-json.ts](src/ingest/write-json.ts) was rewired from Prettier's `format`/`resolveConfig` to Oxfmt's `format()` Node API. Two gotchas: (1) the Node API does **not** auto-resolve `.oxfmtrc.json` (its default `printWidth` is 100; the gate uses 80), so `write-json` reads the rc explicitly — single source of truth; (2) Oxfmt's `objectWrap: "preserve"` re-wraps purely by width only when fed **compact** `JSON.stringify(value)`, so that (not the 2-space form) is the input. **Verified:** regenerate corpus + chunks → zero git diff, `oxfmt --check` a no-op on all 33 artifacts.
+
+**Stability.** Oxfmt is pre-1.0 (0.53.0; XML/SVG "planned for 1.0"). Accepted because every file type this repo uses is full-support, and the dep is **exact-pinned** (`0.53.0`) so upgrades are deliberate, reviewed bumps.
+
+**Verified green.** `pnpm check` passes: typecheck, `oxlint`, `oxfmt --check` (105 files), 68 tests. Net dependency effect across D19+D20: removed `eslint` + `@tanstack/eslint-config` (115 transitive pkgs) + `prettier` + `markdownlint-cli2`; added `oxlint` + `oxfmt`.
+
+---
+
 ## First-build-task resolutions (current-docs pass)
 
 The T-items below were the open decisions for the first build task. **All are now resolved or strategy-resolved** (D9–D14); the table is kept as the resolution ledger. The only residuals are **tuning** values (embedding dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that D5's error-analysis-first discipline _requires_ be set from real traces, not guessed up front — those are flagged inline, not left open.

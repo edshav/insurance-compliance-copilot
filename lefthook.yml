@@ -8,28 +8,29 @@
 # Fast feedback on commit — staged files only, target <5s.
 #
 # Auto-fixes are re-staged (`stage_fixed`) so the commit lands clean. Jobs run
-# sequentially, NOT in parallel: Prettier and ESLint --fix both rewrite the same
+# sequentially, NOT in parallel: oxlint --fix and oxfmt both rewrite the same
 # *.ts/*.tsx files, so running them concurrently would race on those writes. The
-# order mirrors `pnpm format` (Prettier, then ESLint).
+# order mirrors `pnpm format` (oxlint --fix, then oxfmt — formatter has the
+# final say on style).
 pre-commit:
   skip:
     - merge
     - rebase
   jobs:
-    - name: prettier
-      glob:
-        - '*.{js,jsx,ts,tsx,cjs,mjs,json,jsonc,css,md,yml,yaml}'
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
-      stage_fixed: true
-
-    - name: eslint
+    - name: oxlint
       glob:
         - '*.{js,jsx,ts,tsx}'
-      run: pnpm exec eslint --fix --cache --cache-location node_modules/.cache/eslint/ --no-warn-ignored {staged_files}
+      run: pnpm exec oxlint --fix {staged_files}
+      stage_fixed: true
+
+    - name: oxfmt
+      glob:
+        - '*.{js,jsx,ts,tsx,cjs,mjs,json,jsonc,css,md,yml,yaml}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
 
 # Full validation before push — the exact same canonical command CI runs:
-# `pnpm check` (typecheck + lint + format check + markdown lint + unit tests).
+# `pnpm check` (typecheck + lint + format check + unit tests).
 # Single source of truth; no logic duplicated here. (CI additionally builds and
 # runs the AI review — those are CI-only deploy/review steps, deliberately not
 # part of the shared validation command.)
