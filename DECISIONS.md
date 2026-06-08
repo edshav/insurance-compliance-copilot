@@ -314,6 +314,34 @@ The `format` / `format:check` steps now run **Oxfmt** (`oxc` 0.53.0), replacing 
 
 **Verified green.** `pnpm check` passes: typecheck, `oxlint`, `oxfmt --check` (105 files), 68 tests. Net dependency effect across D19+D20: removed `eslint` + `@tanstack/eslint-config` (115 transitive pkgs) + `prettier` + `markdownlint-cli2`; added `oxlint` + `oxfmt`.
 
+## D21 — Test container runtime portability: Ryuk disabled locally via CI-gated vitest config · DECIDED · 2026-06-08
+
+> **Superseded by D22 (same day).** The local runtime moved from rootless Podman to **Colima** (real `dockerd`), so the CI-gated Ryuk-disable line below was removed and local now runs Ryuk enabled exactly like CI. Kept verbatim as historical context — the Podman-era reasoning and the `credsStore` root cause that surfaced it.
+
+The `src/retrieval` integration suites use Testcontainers (`@testcontainers/postgresql`) to spin up an ephemeral `pgvector/pgvector:pg17`. The local container runtime is **rootless Podman** (no Docker Desktop); CI runs on **Docker** (`ubuntu-latest`). Testcontainers' **Ryuk** — a privileged sidecar that reaps leftover containers if the test process is killed mid-run — **can't start under rootless Podman** (observed: `Log stream ended and message "/.*Started.*/" was not received`), so it must be disabled for local runs.
+
+**Decision.** Disable Ryuk in [vitest.config.ts](vitest.config.ts), **CI-gated** — `env: { TESTCONTAINERS_RYUK_DISABLED: process.env.CI ? '' : 'true' }`. Local runs (Podman) skip the reaper; CI (Docker, where GitHub Actions sets `CI=true`) keeps it **enabled** as the authoritative container-cleanup gate.
+
+**Reverses an informal convention.** The var was previously kept _off_ the repo ("committed code stays runtime-agnostic") and supplied per run on the command line — so every local `pnpm check` and `git push` (the Lefthook pre-push hook runs `pnpm check`) needed a `TESTCONTAINERS_RYUK_DISABLED=true` prefix or hung 120s. That convention lived only in a session memory note, never here. Codifying it CI-gated removes the friction without weakening CI: Ryuk-disabled is a no-op risk on ephemeral runners (torn down post-job) and the suites already `await container.stop()` in `afterAll`.
+
+**Separately surfaced (orthogonal cleanup):** the _blocker_ that exposed this was a stale `"credsStore": "desktop"` in `~/.docker/config.json` — a Docker Desktop uninstall leftover. Testcontainers tried to spawn the now-missing `docker-credential-desktop` helper and every suite crashed in `beforeAll` with `spawn docker-credential-desktop ENOENT`. Fixed by removing that one line; independent of the Ryuk ergonomics above.
+
+**Verified green.** Plain `pnpm test` (no prefix) → 20 files / 90 tests pass locally on Podman.
+
+## D22 — Local container runtime → Colima (real `dockerd`); test setup standardized on Docker semantics (supersedes D21) · DECIDED · 2026-06-08
+
+Replaces rootless Podman with **Colima** (a Lima VM running upstream `dockerd`) as the local container runtime for the `src/retrieval` Testcontainers suites, and removes D21's Ryuk gating line — Colima runs Ryuk natively, so **local now matches CI exactly** (Ryuk enabled, no env vars, no prefixes). `vitest.config.ts` reverts to a plain `test` block.
+
+**Why.** D21 worked but left two standing frictions: local ≠ CI (Ryuk disabled locally), and a rootless-Podman assumption baked into the committed config. A real Docker engine erases both — the gate runs identically everywhere and the config carries no runtime-specific branch.
+
+**The load-bearing detail — Testcontainers ignores docker contexts.** Testcontainers-node v12 has **no** docker-context support (verified by reading its `container-runtime` strategies; discovery order is `tc.host` → `DOCKER_HOST`/`~/.testcontainers.properties` → `/var/run/docker.sock` → rootless paths). The `docker` CLI follows Colima's `colima` context, but Testcontainers probes `/var/run/docker.sock` directly — so "standardize on Docker semantics" here means literally pinning the standard socket: `/var/run/docker.sock` → `~/.colima/default/docker.sock`. That also keeps Ryuk's socket bind-mount valid with **zero** `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` (Testcontainers mounts `/var/run/docker.sock`, which is dockerd's real socket inside the VM); every alternative — `DOCKER_HOST` or a `~/.testcontainers.properties` `docker.host` — would require that override, and it can only be an env var, not a config-file entry. The clean path is the symlink.
+
+**Cutover (one-time).** `brew install colima docker`; remove the standalone (`com.redhat.podman`) + brew Podman installs and `podman-mac-helper`'s privileged launchd daemon (it owned `/var/run/docker.sock` and would recreate the Podman link); `colima start`; `sudo ln -sf ~/.colima/default/docker.sock /var/run/docker.sock`. Do **not** remove the `lima` formula / `podman.lima` — Colima depends on Lima.
+
+**Verified green.** Plain `pnpm check` (no env prefix, Ryuk enabled) → 20 files / 90 tests; the `testcontainers/ryuk` reaper observed starting and self-reaping on Colima.
+
+**D21 kept** as historical context (the Podman-era reasoning + the `credsStore: desktop` `ENOENT` root cause), per the decision-log principle of preserving why a workaround existed and why it became obsolete.
+
 ---
 
 ## First-build-task resolutions (current-docs pass)
