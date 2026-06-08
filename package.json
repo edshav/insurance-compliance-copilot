@@ -27,7 +27,9 @@
     "parse:corpus": "tsx src/ingest/parse-corpus.ts",
     "validate:corpus": "vitest run src/ingest/corpus.validate.test.ts",
     "chunk:corpus": "tsx src/ingest/chunk-corpus.ts",
-    "validate:chunks": "vitest run src/ingest/chunks.validate.test.ts"
+    "validate:chunks": "vitest run src/ingest/chunks.validate.test.ts",
+    "db:migrate": "tsx src/retrieval/store/migrate.ts",
+    "index:corpus": "tsx src/retrieval/index-corpus.ts"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "1.40.0",
@@ -43,6 +45,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "0.577.0",
+    "pg": "8.21.0",
     "radix-ui": "1.5.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
@@ -55,9 +58,11 @@
     "@tailwindcss/typography": "0.5.19",
     "@tanstack/devtools-vite": "0.7.0",
     "@tanstack/router-cli": "1.167.17",
+    "@testcontainers/postgresql": "12.0.1",
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.2",
     "@types/node": "24.13.1",
+    "@types/pg": "8.20.0",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
