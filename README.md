@@ -149,9 +149,8 @@ pnpm run validate:chunks  # validate the chunk artifact
 
 ### Continuous integration
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`, in two jobs:
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`, in a single `checks` job:
 
 - **`checks`** — runs `pnpm check` (the _same_ command the Lefthook pre-push hook runs locally) plus a production `build` to confirm the Worker bundle compiles. The validation pipeline lives in [package.json](package.json), never duplicated in YAML — change it there, not here.
-- **`review`** — a cost-gated AI code review ([Claude Code Action](https://github.com/anthropics/claude-code-action)) that runs only after `checks` passes, and only when a PR is opened, reopened, or marked ready — never on every commit push — so review cost stays bounded.
 
 The Promptfoo eval gate (golden-set faithfulness + citation-span checks, M3) layers onto this workflow later — see the [Roadmap](#roadmap).

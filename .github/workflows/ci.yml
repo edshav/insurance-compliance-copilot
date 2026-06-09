@@ -1,9 +1,7 @@
 name: CI
 
-# Code auto-checks (typecheck, lint, format, markdown, tests, build) plus a
-# cost-gated AI code review. The `review` job runs ONLY after `checks` passes,
-# and only on PR open/reopen/ready (never on plain pushes) so it doesn't re-run
-# on every commit.
+# Code auto-checks: the canonical `pnpm check` gate (typecheck, lint, format,
+# tests) plus a deploy-readiness build.
 
 on:
   pull_request:
@@ -11,15 +9,15 @@ on:
   push:
     branches: [main]
 
-# Least privilege by default; the `review` job widens its own perms below.
+# Least privilege: the only job needs read-only access to the repo.
 permissions:
   contents: read
 
 jobs:
   checks:
     runs-on: ubuntu-latest
-    # Cancellation scoped to checks only — never to the review (a push mid-review
-    # must not cancel it, since the synchronize event won't start a new one).
+    # Superseded runs on the same ref are cancelled so only the latest push's
+    # checks keep running.
     concurrency:
       group: ci-checks-${{ github.ref }}
       cancel-in-progress: true
@@ -55,33 +53,3 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run build
-
-  # AI review — runs only after `checks` succeeds, and only on PR
-  # open/reopen/ready (skipped on synchronize pushes and on pushes to main).
-  review:
-    needs: checks
-    if: >-
-      needs.checks.result == 'success' &&
-      github.event_name == 'pull_request' &&
-      contains(fromJSON('["opened", "reopened", "ready_for_review"]'), github.event.action)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-      issues: write
-      id-token: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
-
-      - uses: anthropics/claude-code-action@v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          claude_args: --max-turns 60
-        env:
-          GH_TOKEN: ${{ github.token }}
