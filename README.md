@@ -95,7 +95,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Corpus acquisition + parse → structured citation tree (#1)
   - [x] Contextual chunking + chunk artifacts + validation (#6)
   - [ ] Embed + BM25 index (Postgres + pgvector, reached via Hyperdrive)
-  - [ ] Hybrid retrieve (dense + sparse, RRF fusion) + rerank
+  - [x] Hybrid retrieve (dense + sparse, RRF fusion) + rerank
   - [ ] Generate with section-level citations + refuse-if-unsupported guard
   - [ ] Agentic retrieval loop + query-complexity gate
 - **M2 — Review workbench:** generative-UI answer cards + HITL diff/accept-reject surface, with an audit record of each decision (the change, the citations, accept/reject).
