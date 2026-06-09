@@ -5,8 +5,25 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true },
-  // Bindings added as features land (keeps the scaffold a clean hello-world):
-  //   "ai": { "binding": "AI" }              → M1, when the Workers AI cheap path / embeddings are wired (D11)
-  //   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "..." }] → M1, Supabase Postgres + pgvector via Hyperdrive (D10)
-  // After adding a binding, run `pnpm exec wrangler types` to regenerate the typed env.
+
+  // Supabase Postgres + pgvector, reached from the Worker via Hyperdrive (D10; M1 Phase B).
+  // `id` is the Cloudflare Hyperdrive config id — not a secret: the DB credentials live in that
+  // config on Cloudflare's side, pointed at the Supabase pooled connection string.
+  // `localConnectionString` is local-dev only — Wrangler emulates Hyperdrive against this
+  // Postgres instead of dialing the real config, and won't start `pnpm dev` without it. It's
+  // a localhost dev DB, not a secret. Connects lazily (only when a route uses the binding), so
+  // `pnpm dev` boots even with nothing listening; `/api/retrieve` needs a local pgvector up
+  // (see README). Override per-machine with CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "5034d706766e422d8cef7077cf136bfa",
+      "localConnectionString": "postgres://postgres:postgres@localhost:5432/postgres",
+    },
+  ],
+
+  // In-Worker Workers AI: query embedding (bge-m3) + cheap-path inference / rerank (D11).
+  "ai": { "binding": "AI" },
+
+  // After editing bindings, run `pnpm run cf-types` to regenerate the typed env.
 }

@@ -17,7 +17,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm wrangler types && tsc --noEmit",
     "lint": "oxlint",
     "format": "oxlint --fix && oxfmt",
     "format:check": "oxfmt --check",
@@ -29,7 +29,8 @@
     "chunk:corpus": "tsx src/ingest/chunk-corpus.ts",
     "validate:chunks": "vitest run src/ingest/chunks.validate.test.ts",
     "db:migrate": "tsx src/retrieval/store/migrate.ts",
-    "index:corpus": "tsx src/retrieval/index-corpus.ts"
+    "index:corpus": "tsx src/retrieval/index-corpus.ts",
+    "retrieve:query": "tsx src/retrieval/retrieve-query.ts"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "1.40.0",

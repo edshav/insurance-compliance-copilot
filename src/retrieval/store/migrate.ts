@@ -4,13 +4,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Pool } from 'pg'
 import { createPool } from './client'
 
-const migrationsDir = join(
-  dirname(fileURLToPath(import.meta.url)),
-  'migrations',
-)
-
 /** Apply unapplied `.sql` files in filename order; returns the names applied. */
 export async function migrate(pool: Pool): Promise<string[]> {
+  // Computed lazily, not at module eval: this is Node-only (filesystem +
+  // import.meta.url) and the barrel that re-exports migrate() is also imported
+  // by the Worker, where import.meta.url is undefined and would crash on import.
+  const migrationsDir = join(
+    dirname(fileURLToPath(import.meta.url)),
+    'migrations',
+  )
   await pool.query(
     `CREATE TABLE IF NOT EXISTS schema_migrations (
        name text PRIMARY KEY,

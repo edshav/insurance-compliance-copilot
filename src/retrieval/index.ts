@@ -9,3 +9,19 @@ export { migrate } from './store/migrate'
 export { upsertChunks, denseSearch, sparseSearch } from './store/chunk-store'
 
 export { loadChunks, indexCorpus } from './index-corpus'
+
+export type { Reranker, RerankResult } from './reranker/types'
+export { FakeReranker } from './reranker/fake'
+export { WorkersAiReranker, parseRerank } from './reranker/workers-ai'
+
+export type {
+  ArmName,
+  RankedArm,
+  FusedCandidate,
+  FusedHit,
+} from './retrieve/rrf'
+export { reciprocalRankFusion } from './retrieve/rrf'
+export type { RetrieveParams } from './retrieve/params'
+export { DEFAULT_PARAMS } from './retrieve/params'
+export type { RetrieveDeps } from './retrieve/retrieve'
+export { retrieve } from './retrieve/retrieve'
