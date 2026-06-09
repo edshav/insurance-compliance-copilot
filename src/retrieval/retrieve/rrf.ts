@@ -15,7 +15,7 @@ export type FusedCandidate = {
 
 /** retrieve() output — post-rerank. */
 export type FusedHit = Omit<FusedCandidate, 'rank'> & {
-  rank: number
+  rank: number // 1-based position after rerank — replaces the RRF rank
   rerankScore: number
 }
 
