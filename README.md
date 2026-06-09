@@ -95,7 +95,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Corpus acquisition + parse → structured citation tree (#1)
   - [x] Contextual chunking + chunk artifacts + validation (#6)
   - [x] Embed + BM25 index (Phase A: store + index)
-  - [ ] Reach store from Workers via Hyperdrive (Phase B)
+  - [x] Reach store from Workers via Hyperdrive (Phase B)
   - [x] Hybrid retrieve (dense + sparse, RRF fusion) + rerank
   - [ ] Generate with section-level citations + refuse-if-unsupported guard
   - [ ] Agentic retrieval loop + query-complexity gate
