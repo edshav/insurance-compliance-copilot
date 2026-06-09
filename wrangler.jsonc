@@ -13,7 +13,8 @@
     { "binding": "HYPERDRIVE", "id": "5034d706766e422d8cef7077cf136bfa" },
   ],
 
-  // Still pending — the in-Worker Workers AI binding for query embedding / cheap path (D11),
-  // needed by the Phase B verification route:  "ai": { "binding": "AI" }
+  // In-Worker Workers AI: query embedding (bge-m3) + cheap-path inference / rerank (D11).
+  "ai": { "binding": "AI" },
+
   // After editing bindings, run `pnpm run cf-types` to regenerate the typed env.
 }
