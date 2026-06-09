@@ -94,7 +94,8 @@ This checklist is the **single source of truth for build progress** — slices a
 - **M1 — Retrieval backend:** ingest + contextual chunking + hybrid retrieval + rerank + citations + refuse guard, behind the agentic loop.
   - [x] Corpus acquisition + parse → structured citation tree (#1)
   - [x] Contextual chunking + chunk artifacts + validation (#6)
-  - [ ] Embed + BM25 index (Postgres + pgvector, reached via Hyperdrive)
+  - [x] Embed + BM25 index (Phase A: store + index)
+  - [ ] Reach store from Workers via Hyperdrive (Phase B)
   - [x] Hybrid retrieve (dense + sparse, RRF fusion) + rerank
   - [ ] Generate with section-level citations + refuse-if-unsupported guard
   - [ ] Agentic retrieval loop + query-complexity gate
