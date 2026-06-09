@@ -1,0 +1,65 @@
+// src/retrieval/generate/generate.ts
+import type { FusedHit } from '../retrieve/rrf'
+import { verifyClaims } from './verify'
+import { DEFAULT_GENERATE_PARAMS } from './types'
+import type {
+  CitedPassage,
+  GenerateParams,
+  Generator,
+  GroundedAnswer,
+} from './types'
+
+export type GenerateDeps = { generator: Generator }
+
+function toPassages(hits: FusedHit[], topN: number): CitedPassage[] {
+  return hits.slice(0, topN).map((h) => ({
+    chunkId: h.chunk.chunkId,
+    citation: h.chunk.citation,
+    heading: h.chunk.heading,
+    text: h.chunk.body,
+    rerankScore: h.rerankScore,
+  }))
+}
+
+/**
+ * Cheap-path generation (D3/D11): given the query + ranked hits, produce a
+ * grounded, per-claim-cited answer or a refusal. Three-layer refuse guard:
+ *   (1) pre-gate: no retrieval / below relevance floor (no LLM spend),
+ *   (2) model-instructed refusal,
+ *   (3) deterministic per-claim verification with drop-and-keep.
+ * Operational failures (network/parse) throw from the Generator — they are NOT
+ * refusals, keeping the refusal eval set uncontaminated.
+ */
+export async function generateAnswer(
+  query: string,
+  hits: FusedHit[],
+  deps: GenerateDeps,
+  params?: Partial<GenerateParams>,
+): Promise<GroundedAnswer> {
+  const p = { ...DEFAULT_GENERATE_PARAMS, ...params }
+
+  // Layer 1 — pre-generation gate (no LLM spend).
+  if (hits.length === 0) return { kind: 'refused', reason: 'no_retrieval' }
+  const topScore = Math.max(...hits.map((h) => h.rerankScore))
+  if (topScore < p.relevanceFloor) {
+    return { kind: 'refused', reason: 'below_relevance_floor' }
+  }
+
+  const passages = toPassages(hits, p.contextTopN)
+  const raw = await deps.generator.generate({ query, passages })
+
+  // Layer 2 — model-instructed refusal.
+  if (raw.refused)
+    return { kind: 'refused', reason: 'model_refused', detail: raw.reason }
+
+  // Layer 3 — deterministic verification + drop-and-keep.
+  const claims = verifyClaims(raw.claims, passages, p.minQuoteChars)
+  if (claims.length === 0)
+    return { kind: 'refused', reason: 'no_verified_claims' }
+
+  return {
+    kind: 'answered',
+    answer: claims.map((c) => c.text).join(' '),
+    claims,
+  }
+}
