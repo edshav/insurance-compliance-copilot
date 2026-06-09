@@ -6,8 +6,7 @@ import { chunkDocumentSchema, chunkManifestSchema } from '#/shared'
 import type { Chunk } from '#/shared'
 import { createPool } from './store/client'
 import { upsertChunks } from './store/chunk-store'
-import { FakeEmbedder } from './embedder/fake'
-import { WorkersAiEmbedder } from './embedder/workers-ai'
+import { selectEmbedder } from './providers'
 import type { Embedder } from './embedder/types'
 
 /** Read every committed chunk artifact named in the chunk manifest. */
@@ -45,18 +44,6 @@ export async function indexCorpus(
     vectors,
   })
   return chunks.length
-}
-
-function selectEmbedder(): Embedder {
-  if (process.env.EMBEDDER === 'fake') return new FakeEmbedder()
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN
-  if (!accountId || !apiToken) {
-    throw new Error(
-      'Set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN for real embeddings, or EMBEDDER=fake.',
-    )
-  }
-  return new WorkersAiEmbedder({ accountId, apiToken })
 }
 
 // CLI entry: `pnpm run index:corpus`
