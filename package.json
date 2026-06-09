@@ -30,7 +30,8 @@
     "validate:chunks": "vitest run src/ingest/chunks.validate.test.ts",
     "db:migrate": "tsx src/retrieval/store/migrate.ts",
     "index:corpus": "tsx src/retrieval/index-corpus.ts",
-    "retrieve:query": "tsx src/retrieval/retrieve-query.ts"
+    "retrieve:query": "tsx src/retrieval/retrieve-query.ts",
+    "answer:query": "tsx src/retrieval/answer-query.ts"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "1.40.0",

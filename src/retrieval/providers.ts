@@ -4,6 +4,9 @@ import type { Embedder } from './embedder/types'
 import { FakeReranker } from './reranker/fake'
 import { WorkersAiReranker } from './reranker/workers-ai'
 import type { Reranker } from './reranker/types'
+import { FakeGenerator } from './generate/fake'
+import { WorkersAiGenerator } from './generate/workers-ai'
+import type { Generator } from './generate/types'
 
 /** Fake when EMBEDDER=fake; otherwise Workers AI from CLOUDFLARE_* env. */
 export function selectEmbedder(): Embedder {
@@ -29,4 +32,17 @@ export function selectReranker(): Reranker {
     )
   }
   return new WorkersAiReranker({ accountId, apiToken })
+}
+
+/** Fake when GENERATOR=fake; otherwise Workers AI from CLOUDFLARE_* env. */
+export function selectGenerator(): Generator {
+  if (process.env.GENERATOR === 'fake') return new FakeGenerator()
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN
+  if (!accountId || !apiToken) {
+    throw new Error(
+      'Set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN for real generation, or GENERATOR=fake.',
+    )
+  }
+  return new WorkersAiGenerator({ accountId, apiToken })
 }
