@@ -4,29 +4,41 @@ import type { Embedder } from './embedder/types'
 import { FakeReranker } from './reranker/fake'
 import { WorkersAiReranker } from './reranker/workers-ai'
 import type { Reranker } from './reranker/types'
+import { FakeGenerator } from './generate/fake'
+import { WorkersAiGenerator } from './generate/workers-ai'
+import type { Generator } from './generate/types'
 
-/** Fake when EMBEDDER=fake; otherwise Workers AI from CLOUDFLARE_* env. */
-export function selectEmbedder(): Embedder {
-  if (process.env.EMBEDDER === 'fake') return new FakeEmbedder()
+/** Read the shared Cloudflare creds or throw a `<purpose>`/`<fakeEnv>=fake`
+ *  message. Single-sourced so the three selectors below don't each re-implement
+ *  the read-and-throw. */
+function cloudflareCreds(
+  purpose: string,
+  fakeEnv: string,
+): { accountId: string; apiToken: string } {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
   const apiToken = process.env.CLOUDFLARE_API_TOKEN
   if (!accountId || !apiToken) {
     throw new Error(
-      'Set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN for real embeddings, or EMBEDDER=fake.',
+      `Set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN for real ${purpose}, or ${fakeEnv}=fake.`,
     )
   }
-  return new WorkersAiEmbedder({ accountId, apiToken })
+  return { accountId, apiToken }
+}
+
+/** Fake when EMBEDDER=fake; otherwise Workers AI from CLOUDFLARE_* env. */
+export function selectEmbedder(): Embedder {
+  if (process.env.EMBEDDER === 'fake') return new FakeEmbedder()
+  return new WorkersAiEmbedder(cloudflareCreds('embeddings', 'EMBEDDER'))
 }
 
 /** Fake when RERANKER=fake; otherwise Workers AI from CLOUDFLARE_* env. */
 export function selectReranker(): Reranker {
   if (process.env.RERANKER === 'fake') return new FakeReranker()
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN
-  if (!accountId || !apiToken) {
-    throw new Error(
-      'Set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN for real reranking, or RERANKER=fake.',
-    )
-  }
-  return new WorkersAiReranker({ accountId, apiToken })
+  return new WorkersAiReranker(cloudflareCreds('reranking', 'RERANKER'))
+}
+
+/** Fake when GENERATOR=fake; otherwise Workers AI from CLOUDFLARE_* env. */
+export function selectGenerator(): Generator {
+  if (process.env.GENERATOR === 'fake') return new FakeGenerator()
+  return new WorkersAiGenerator(cloudflareCreds('generation', 'GENERATOR'))
 }

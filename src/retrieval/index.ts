@@ -25,3 +25,25 @@ export type { RetrieveParams } from './retrieve/params'
 export { DEFAULT_PARAMS } from './retrieve/params'
 export type { RetrieveDeps } from './retrieve/retrieve'
 export { retrieve } from './retrieve/retrieve'
+
+export type {
+  CitedPassage,
+  GenerationContext,
+  RawClaim,
+  RawGeneration,
+  Generator,
+  GroundedClaim,
+  GroundedAnswer,
+  RefusalReason,
+  GenerateParams,
+} from './generate/types'
+export { DEFAULT_GENERATE_PARAMS } from './generate/types'
+export { FakeGenerator } from './generate/fake'
+export {
+  WorkersAiGenerator,
+  parseGeneration,
+  buildMessages,
+} from './generate/workers-ai'
+export { verifyClaims } from './generate/verify'
+export { generateAnswer } from './generate/generate'
+export type { GenerateDeps } from './generate/generate'
