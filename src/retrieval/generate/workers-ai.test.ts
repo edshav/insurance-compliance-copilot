@@ -66,6 +66,16 @@ describe('parseGeneration', () => {
       /no content/i,
     )
   })
+  it('normalizes an empty-string refusal reason to "unspecified"', () => {
+    expect(
+      parseGeneration({ result: { response: { refused: true, reason: '' } } }),
+    ).toEqual({ refused: true, reason: 'unspecified' })
+  })
+  it('wraps a malformed JSON string in a domain error (not a raw SyntaxError)', () => {
+    expect(() =>
+      parseGeneration({ result: { response: 'not json {{' } }),
+    ).toThrow(/workers ai generation response was not valid json/i)
+  })
 })
 
 describe('WorkersAiGenerator', () => {

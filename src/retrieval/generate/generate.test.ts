@@ -81,6 +81,25 @@ describe('generateAnswer', () => {
     expect(out).toEqual({ kind: 'refused', reason: 'below_relevance_floor' })
   })
 
+  it('does NOT refuse on a negative top rerankScore with default params (floor is off)', async () => {
+    // The real reranker emits raw logits that go negative; the default (no
+    // floor) must not treat that as below-relevance, or it refuses valid hits.
+    const out = await generateAnswer(QUERY, [hit({ rerankScore: -0.3 })], {
+      generator: new FakeGenerator(),
+    })
+    expect(out.kind).toBe('answered')
+  })
+
+  it('refuses below_relevance_floor when an explicit floor is set and the top score is NaN', async () => {
+    const out = await generateAnswer(
+      QUERY,
+      [hit({ rerankScore: Number.NaN })],
+      { generator: new FakeGenerator() },
+      { relevanceFloor: 0.5 },
+    )
+    expect(out).toEqual({ kind: 'refused', reason: 'below_relevance_floor' })
+  })
+
   it('passes through a model refusal as model_refused', async () => {
     const out = await generateAnswer(QUERY, [hit()], {
       generator: new FakeGenerator({ mode: 'refuse' }),

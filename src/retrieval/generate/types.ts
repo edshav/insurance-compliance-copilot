@@ -52,9 +52,12 @@ export type GroundedAnswer =
 
 export type GenerateParams = {
   /** Min top rerankScore to attempt generation. PLACEHOLDER — D5-tunable.
-   *  0 keeps the score branch dormant until calibrated, so the cheap path
-   *  never refuses on an uncalibrated threshold; only empty retrieval refuses. */
-  relevanceFloor: number
+   *  When undefined (the default) the score gate is OFF; only empty retrieval
+   *  refuses pre-LLM. Deliberately uncalibrated: the real reranker
+   *  (@cf/baai/bge-reranker-base) emits raw cross-encoder logits that are
+   *  routinely negative, so a literal 0 would refuse valid top hits. Calibrate
+   *  to a measured value in D5 error-analysis. */
+  relevanceFloor?: number
   /** How many ranked hits to pass as passages. */
   contextTopN: number
   /** Min normalized quote length (chars) to count as support. */
@@ -62,7 +65,6 @@ export type GenerateParams = {
 }
 
 export const DEFAULT_GENERATE_PARAMS: GenerateParams = {
-  relevanceFloor: 0,
   contextTopN: 8,
   minQuoteChars: 12,
 }

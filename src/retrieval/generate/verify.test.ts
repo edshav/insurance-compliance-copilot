@@ -74,7 +74,7 @@ describe('verifyClaims', () => {
     expect(out).toEqual([])
   })
 
-  it('tie-breaks duplicate quotes toward the model-asserted citation, else higher rerankScore', () => {
+  it('uses the model-asserted citation when it corroborates a matching passage', () => {
     const shared = 'the insurer shall act promptly'
     const passages = [
       passage({
@@ -90,19 +90,102 @@ describe('verifyClaims', () => {
         rerankScore: 0.9,
       }),
     ]
-    // no citation match → higher rerankScore wins
-    const a = verifyClaims(
-      [claim({ quote: shared, citation: 'no-match' })],
-      passages,
-      12,
-    )
-    expect(a[0].chunkId).toBe('hi')
-    // citation match beats rerankScore
-    const b = verifyClaims(
+    // model citation corroborates the lower-reranked passage → it wins anyway
+    const out = verifyClaims(
       [claim({ quote: shared, citation: '10 CCR § 2695.1' })],
       passages,
       12,
     )
-    expect(b[0].chunkId).toBe('lo')
+    expect(out[0].chunkId).toBe('lo')
+    expect(out[0].citation).toBe('10 CCR § 2695.1')
+  })
+
+  it('drops an ambiguous claim whose quote spans passages with DIFFERENT citations the model did not assert', () => {
+    const shared = 'the insurer shall act promptly'
+    const passages = [
+      passage({
+        chunkId: 'lo',
+        citation: '10 CCR § 2695.1',
+        text: `Note: ${shared}.`,
+        rerankScore: 0.1,
+      }),
+      passage({
+        chunkId: 'hi',
+        citation: '10 CCR § 2695.2',
+        text: `Rule: ${shared}.`,
+        rerankScore: 0.9,
+      }),
+    ]
+    // citation matches neither → provenance ambiguous → refuse to guess (drop)
+    const out = verifyClaims(
+      [claim({ quote: shared, citation: 'no-match' })],
+      passages,
+      12,
+    )
+    expect(out).toEqual([])
+  })
+
+  it('breaks ties by rerankScore when every match shares one citation', () => {
+    const shared = 'the insurer shall act promptly'
+    const passages = [
+      passage({
+        chunkId: 'lo',
+        citation: '10 CCR § 2695.1',
+        text: `Note: ${shared}.`,
+        rerankScore: 0.1,
+      }),
+      passage({
+        chunkId: 'hi',
+        citation: '10 CCR § 2695.1',
+        text: `Rule: ${shared}.`,
+        rerankScore: 0.9,
+      }),
+    ]
+    // same citation everywhere → unambiguous; higher-reranked chunk wins
+    const out = verifyClaims(
+      [claim({ quote: shared, citation: 'no-match' })],
+      passages,
+      12,
+    )
+    expect(out[0].chunkId).toBe('hi')
+  })
+
+  it('matches a quote containing ASCII double-quotes against an ASCII-double-quoted passage', () => {
+    const out = verifyClaims(
+      [
+        claim({
+          quote: '"Beneficiary" means the named insured',
+          citation: 'Cal. Ins. Code § 790.03(a)',
+        }),
+      ],
+      [
+        passage({
+          text: 'As used here, "Beneficiary" means the named insured of the policy.',
+        }),
+      ],
+      12,
+    )
+    expect(out).toHaveLength(1)
+    expect(out[0].quote).toBe('"Beneficiary" means the named insured')
+  })
+
+  it('matches a quote containing smart quotes against a smart-quoted passage', () => {
+    const out = verifyClaims(
+      [
+        claim({
+          quote: '“good faith” settlement',
+          citation: 'Cal. Ins. Code § 790.03(a)',
+        }),
+      ],
+      [passage({ text: 'The “good faith” settlement duty applies.' })],
+      12,
+    )
+    expect(out).toHaveLength(1)
+    expect(out[0].quote).toBe('“good faith” settlement')
+  })
+
+  it('drops a whitespace-only quote even when minQuoteChars is 0', () => {
+    const out = verifyClaims([claim({ quote: '   \n  ' })], [passage()], 0)
+    expect(out).toEqual([])
   })
 })

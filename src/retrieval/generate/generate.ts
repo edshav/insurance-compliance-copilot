@@ -29,6 +29,12 @@ function toPassages(hits: FusedHit[], topN: number): CitedPassage[] {
  *   (3) deterministic per-claim verification with drop-and-keep.
  * Operational failures (network/parse) throw from the Generator — they are NOT
  * refusals, keeping the refusal eval set uncontaminated.
+ *
+ * Scope of the guard: verification proves each `quote` is verbatim-present in
+ * its cited passage. It does NOT prove the claim's `text` (the model-authored
+ * sentence surfaced in `answer`) is entailed BY that quote — `text` is shown
+ * with a real citation a reader can spot-check, but text↔quote entailment is
+ * scored at the M3 citation-span / faithfulness eval layer, not here.
  */
 export async function generateAnswer(
   query: string,
@@ -40,9 +46,14 @@ export async function generateAnswer(
 
   // Layer 1 — pre-generation gate (no LLM spend).
   if (hits.length === 0) return { kind: 'refused', reason: 'no_retrieval' }
-  const topScore = Math.max(...hits.map((h) => h.rerankScore))
-  if (topScore < p.relevanceFloor) {
-    return { kind: 'refused', reason: 'below_relevance_floor' }
+  if (p.relevanceFloor !== undefined) {
+    const topScore = Math.max(...hits.map((h) => h.rerankScore))
+    // `!(topScore >= floor)` rather than `topScore < floor`: both NaN<x and
+    // NaN>=x are false, so this form treats a NaN score as failing the floor
+    // (refuse) instead of silently slipping through the gate.
+    if (!(topScore >= p.relevanceFloor)) {
+      return { kind: 'refused', reason: 'below_relevance_floor' }
+    }
   }
 
   const passages = toPassages(hits, p.contextTopN)

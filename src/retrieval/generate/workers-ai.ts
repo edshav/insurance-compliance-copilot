@@ -24,7 +24,15 @@ const RawSchema = z.object({
   claims: z.array(ClaimSchema).default([]),
 })
 
-/** Sent as response_format to constrain the model's output. Keep in sync with ClaimSchema/RawSchema above (the two are independent representations of the same claim contract). */
+/** The claim's field list, single-sourced from ClaimSchema (the parse-side
+ *  contract) so the response_format schema below cannot drift on which fields a
+ *  claim has. All fields are strings, so the JSON-schema types are uniform. */
+const CLAIM_FIELDS = Object.keys(ClaimSchema.shape)
+
+/** Sent as response_format to constrain the model's output. The wrapper shape is
+ *  pinned by hand to the known-good Workers AI json_schema wire format; only the
+ *  per-claim field set is derived (see CLAIM_FIELDS) to keep it in lockstep with
+ *  ClaimSchema. */
 const RESPONSE_JSON_SCHEMA = {
   type: 'object',
   properties: {
@@ -34,17 +42,15 @@ const RESPONSE_JSON_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
-        properties: {
-          text: { type: 'string' },
-          citation: { type: 'string' },
-          quote: { type: 'string' },
-        },
-        required: ['text', 'citation', 'quote'],
+        properties: Object.fromEntries(
+          CLAIM_FIELDS.map((f) => [f, { type: 'string' }]),
+        ),
+        required: CLAIM_FIELDS,
       },
     },
   },
   required: ['refused'],
-} as const
+}
 
 const SYSTEM = [
   'You answer questions about California insurance claims-handling law using ONLY the numbered passages provided.',
@@ -80,10 +86,21 @@ export function parseGeneration(json: WorkersAiGenResponse): RawGeneration {
   if (raw === undefined || raw === null) {
     throw new Error('Workers AI generation response had no content')
   }
-  const obj = typeof raw === 'string' ? JSON.parse(raw) : raw
+  let obj: unknown = raw
+  if (typeof raw === 'string') {
+    try {
+      obj = JSON.parse(raw)
+    } catch (err) {
+      throw new Error(
+        `Workers AI generation response was not valid JSON: ${String(err)}`,
+      )
+    }
+  }
   const parsed = RawSchema.parse(obj)
+  // `||` not `??`: an empty-string reason is as useless as a missing one, so
+  // fall back to a placeholder rather than surfacing a reasonless refusal.
   if (parsed.refused)
-    return { refused: true, reason: parsed.reason ?? 'unspecified' }
+    return { refused: true, reason: parsed.reason || 'unspecified' }
   return { refused: false, claims: parsed.claims }
 }
 
@@ -139,7 +156,11 @@ export class WorkersAiGenerator implements Generator {
           type: 'json_schema',
           json_schema: RESPONSE_JSON_SCHEMA,
         },
-        max_tokens: 1024,
+        // Headroom for multi-claim answers that quote long passages: if the
+        // JSON is truncated mid-object the parse fails, the single repair retry
+        // truncates again, and generateAnswer throws instead of answering. D5
+        // can tune this against measured answer lengths.
+        max_tokens: 2048,
         temperature: 0.1,
       }),
     })
