@@ -136,6 +136,8 @@ pnpm run format     # oxlint --fix, then oxfmt
 
 `pnpm check` is the single validation command — the Lefthook pre-push hook and CI both run it verbatim (see below), so a clean local push is a clean CI run.
 
+Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates Hyperdrive against a local Postgres and **won't start without one configured**. [wrangler.jsonc](wrangler.jsonc) ships a `localConnectionString` default of `postgres://postgres:postgres@localhost:5432/postgres`; that's all the dev server needs to boot (Hyperdrive connects lazily, only when a route uses the binding). The [`/api/retrieve`](src/routes/api/retrieve.ts) verification route additionally needs a real pgvector listening there — bring one up, then `DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm run db:migrate` and `pnpm run index:corpus` (use `EMBEDDER=fake` for an offline index). Point dev at a different local DB with `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`.
+
 The M1 ingest slice has its own corpus → chunks pipeline:
 
 ```sh
