@@ -47,3 +47,22 @@ export {
 export { verifyClaims } from './generate/verify'
 export { generateAnswer } from './generate/generate'
 export type { GenerateDeps } from './generate/generate'
+
+export type { Complexity, RouteDecision } from './loop/router'
+export { classifyComplexity } from './loop/router'
+export type { LoopParams } from './loop/params'
+export { DEFAULT_LOOP_PARAMS } from './loop/params'
+export type {
+  LoopPlan,
+  SufficiencyVerdict,
+  LoopReasoner,
+} from './loop/reasoner/types'
+export { FakeLoopReasoner } from './loop/reasoner/fake'
+export type { FakeReasonerMode } from './loop/reasoner/fake'
+export {
+  WorkersAiLoopReasoner,
+  parsePlan,
+  parseAssess,
+} from './loop/reasoner/workers-ai'
+export type { AgenticDeps, AgenticResult } from './loop/orchestrate'
+export { answerQuestion } from './loop/orchestrate'
