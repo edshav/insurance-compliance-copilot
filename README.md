@@ -100,7 +100,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Generate with section-level citations + refuse-if-unsupported guard
   - [x] Agentic retrieval loop + query-complexity gate
 - **M2 — Review workbench:** generative-UI answer cards + HITL diff/accept-reject surface, with an audit record of each decision (the change, the citations, accept/reject).
-  - [ ] Structured compliance-artifact schema (register row / SOP clause)
+  - [x] Structured compliance-artifact schema (register row / SOP clause)
   - [ ] Generative-UI answer cards (cited passage + source links + impact view)
   - [ ] HITL diff propose + accept/reject surface
   - [ ] Audit record (change + citations + decision)
