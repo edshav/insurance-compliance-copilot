@@ -1,0 +1,24 @@
+# Dependabot keeps the SHA-pinned GitHub Actions in .github/workflows current.
+# It bumps the commit SHA *and* the trailing `# vX.Y.Z` comment together, so a
+# pinned SHA still receives upstream security patches instead of silently
+# rotting. (SHA pinning buys immutability; without an updater it trades that for
+# staleness — this config gives us both.)
+#
+# NOT covered here: the Testcontainers image digest in
+# src/retrieval/store/testdb.ts. Dependabot's `docker` ecosystem only scans
+# Dockerfiles and compose/k8s manifests, not image strings embedded in source,
+# so that digest is bumped by hand (resolve command is in the comment there).
+# Switch to Renovate if you want its custom managers to automate that too.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    # One grouped PR per week instead of one per action, to cut review noise.
+    groups:
+      actions:
+        patterns:
+          - '*'
