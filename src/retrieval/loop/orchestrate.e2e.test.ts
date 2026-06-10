@@ -81,12 +81,15 @@ describe('answerQuestion (e2e: index -> route(complex) -> loop -> generate)', ()
         retrieve: (q) => retrieve(db.pool, { embedder, reranker }, q),
         generate: (q, hits) =>
           generateAnswer(q, hits, { generator: new FakeGenerator() }),
-        reasoner: new FakeLoopReasoner(),
+        // needsFollowup so the self-check loop genuinely runs an extra round
+        // (assess insufficient once -> re-retrieve) against the real store,
+        // rather than the default reasoner short-circuiting at round 1.
+        reasoner: new FakeLoopReasoner({ mode: 'needsFollowup' }),
       },
     )
     expect(out.route.complexity).toBe('complex')
     expect(out.route.signals).toContain('comparison')
-    expect(out.iterations).toBeGreaterThanOrEqual(1)
+    expect(out.iterations).toBe(2)
     expect(out.answer.kind).toBe('answered')
   })
 })

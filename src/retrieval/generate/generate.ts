@@ -11,8 +11,10 @@ import type {
 
 export type GenerateDeps = { generator: Generator }
 
-function toPassages(hits: FusedHit[], topN: number): CitedPassage[] {
-  return hits.slice(0, topN).map((h) => ({
+/** Project ranked hits to the flat passage contract the generator and the loop
+ *  reasoner both consume. Caller slices to its own passage budget first. */
+export function toCitedPassages(hits: FusedHit[]): CitedPassage[] {
+  return hits.map((h) => ({
     chunkId: h.chunk.chunkId,
     citation: h.chunk.citation,
     heading: h.chunk.heading,
@@ -56,7 +58,7 @@ export async function generateAnswer(
     }
   }
 
-  const passages = toPassages(hits, p.contextTopN)
+  const passages = toCitedPassages(hits.slice(0, p.contextTopN))
   const raw = await deps.generator.generate({ query, passages })
 
   // Layer 2 — model-instructed refusal.

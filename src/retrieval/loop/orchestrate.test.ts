@@ -130,10 +130,9 @@ describe('answerQuestion', () => {
     })
     expect(out.iterations).toBe(2)
     expect(r.calls).toEqual([q, 'followup'])
-    expect(g.captured.hits!.map((h) => h.chunk.chunkId).sort()).toEqual([
-      'A',
-      'B',
-    ])
+    // No .sort(): topHits must return them in rerank order (chunkId tiebreaker
+    // at equal scores), so this also locks the deterministic ordering contract.
+    expect(g.captured.hits!.map((h) => h.chunk.chunkId)).toEqual(['A', 'B'])
   })
 
   it('complex path: stops at maxIterations even if never sufficient', async () => {

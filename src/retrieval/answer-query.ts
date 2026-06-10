@@ -43,11 +43,13 @@ if (
     process.exit(1)
   }
   const pool = createPool()
-  const embedder = selectEmbedder()
-  const reranker = selectReranker()
-  const generator = selectGenerator()
-  const reasoner = selectLoopReasoner()
   try {
+    // Inside the try so a creds-missing throw from any selector still runs the
+    // finally and ends the pool, instead of leaking the connection.
+    const embedder = selectEmbedder()
+    const reranker = selectReranker()
+    const generator = selectGenerator()
+    const reasoner = selectLoopReasoner()
     const result = await answerQuestion(query, {
       retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
       generate: (q, hits) => generateAnswer(q, hits, { generator }),

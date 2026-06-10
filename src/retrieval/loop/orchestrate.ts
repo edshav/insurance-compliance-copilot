@@ -1,6 +1,7 @@
 // src/retrieval/loop/orchestrate.ts
 import type { FusedHit } from '../retrieve/rrf'
-import type { CitedPassage, GroundedAnswer } from '../generate/types'
+import type { GroundedAnswer } from '../generate/types'
+import { toCitedPassages } from '../generate/generate'
 import { classifyComplexity } from './router'
 import type { RouteDecision } from './router'
 import { DEFAULT_LOOP_PARAMS } from './params'
@@ -21,21 +22,16 @@ export type AgenticResult = {
   iterations: number // retrieve rounds run (cheap path = 1)
 }
 
-/** Project accumulated hits to the flat passage contract the reasoner consumes
- *  (the same shape generate.ts builds internally). */
-function toPassages(hits: FusedHit[]): CitedPassage[] {
-  return hits.map((h) => ({
-    chunkId: h.chunk.chunkId,
-    citation: h.chunk.citation,
-    heading: h.chunk.heading,
-    text: h.chunk.body,
-    rerankScore: h.rerankScore,
-  }))
-}
-
 function topHits(acc: Map<string, FusedHit>, cap: number): FusedHit[] {
   return [...acc.values()]
-    .sort((a, b) => b.rerankScore - a.rerankScore)
+    .sort(
+      // chunkId tiebreaker (mirrors rrf.ts) so equal rerank scores — and the
+      // NaN comparisons the raw cross-encoder logits can produce — yield a
+      // stable order instead of a run-to-run-unstable contextCap slice.
+      (a, b) =>
+        b.rerankScore - a.rerankScore ||
+        a.chunk.chunkId.localeCompare(b.chunk.chunkId),
+    )
     .slice(0, cap)
 }
 
@@ -80,18 +76,25 @@ export async function answerQuestion(
   // operational failure, and the original query is always a safe input.
   const plan = await deps.reasoner.plan(query)
   const planned = plan.queries.length > 0 ? plan.queries : [query]
-  for (const q of planned) absorb(await deps.retrieve(q))
+  // Independent retrievals — fire concurrently (like the cheap path's dense +
+  // sparse fan-out), then absorb in plan order so dedup tie-breaks stay
+  // deterministic regardless of which request resolves first.
+  for (const hits of await Promise.all(planned.map((q) => deps.retrieve(q))))
+    absorb(hits)
   let iterations = 1
 
   // Self-check / re-retrieve rounds, bounded three ways.
   while (iterations < p.maxIterations) {
     const verdict = await deps.reasoner.assess(
       query,
-      toPassages(topHits(accumulated, p.contextCap)),
+      toCitedPassages(topHits(accumulated, p.contextCap)),
     )
     if (verdict.sufficient || verdict.followups.length === 0) break
     let added = 0
-    for (const q of verdict.followups) added += absorb(await deps.retrieve(q))
+    for (const hits of await Promise.all(
+      verdict.followups.map((q) => deps.retrieve(q)),
+    ))
+      added += absorb(hits)
     iterations += 1
     if (added === 0) break // no-progress guard
   }
