@@ -7,8 +7,13 @@ export type TestDb = { pool: Pool; stop: () => Promise<void> }
 
 /** Start a throwaway pgvector Postgres, run migrations, return a pool. */
 export async function startTestDb(): Promise<TestDb> {
+  // Digest-pinned for reproducibility/supply-chain safety: `pg17` is a mutable
+  // tag the upstream rebuilds. The digest is the multi-arch OCI image index, so
+  // it stays portable across CI (amd64) and local Colima on Apple Silicon
+  // (arm64). Bump tag + digest together; resolve a new one with:
+  //   docker buildx imagetools inspect pgvector/pgvector:pg17
   const container: StartedPostgreSqlContainer = await new PostgreSqlContainer(
-    'pgvector/pgvector:pg17',
+    'pgvector/pgvector:pg17@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966',
   ).start()
   const pool = new Pool({ connectionString: container.getConnectionUri() })
   await migrate(pool)
