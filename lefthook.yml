@@ -1,9 +1,10 @@
 # Git hooks, managed by Lefthook.
 #
-# These hooks install automatically: `lefthook` is allowlisted in
-# package.json -> pnpm.onlyBuiltDependencies, so pnpm runs its postinstall
-# script (which calls `lefthook install`) after `pnpm install`. To (re)install
-# by hand: `pnpm exec lefthook install`.
+# These hooks install automatically: `lefthook` is allowed to run build scripts
+# via pnpm-workspace.yaml -> allowBuilds (since pnpm v11; was package.json ->
+# pnpm.onlyBuiltDependencies under v10), so pnpm runs its postinstall script
+# (which calls `lefthook install`) after `pnpm install`. To (re)install by hand:
+# `pnpm exec lefthook install`.
 
 # Fast feedback on commit — staged files only, target <5s.
 #
