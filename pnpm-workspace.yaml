@@ -1,0 +1,23 @@
+# pnpm settings (single-package repo — there is no `packages:` glob here).
+#
+# Since pnpm v11, pnpm no longer reads the `pnpm` field in package.json; all
+# non-auth settings live here (auth/registry settings stay in `.npmrc`). See
+# https://pnpm.io/settings and the v11 migration notes.
+#
+# `allowBuilds` replaces v10's `onlyBuiltDependencies`: install/build scripts
+# run ONLY for packages explicitly allowed below; everything else is blocked by
+# default (supply-chain hardening). `lefthook` is load-bearing — its postinstall
+# runs `lefthook install`, which wires the git hooks (see lefthook.yml).
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  workerd: true
+  unrs-resolver: true
+  lefthook: true
+  # Transitive native build scripts, blocked under v10's onlyBuiltDependencies
+  # too (they were never in the allow-list). Kept blocked to preserve behavior;
+  # flip to `true` only if one is genuinely needed at build/runtime.
+  cpu-features: false
+  protobufjs: false
+  sharp: false
+  ssh2: false
