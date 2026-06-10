@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D18), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is underway** — see the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D18), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is next** — see the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
@@ -98,7 +98,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Reach store from Workers via Hyperdrive (Phase B)
   - [x] Hybrid retrieve (dense + sparse, RRF fusion) + rerank
   - [x] Generate with section-level citations + refuse-if-unsupported guard
-  - [ ] Agentic retrieval loop + query-complexity gate
+  - [x] Agentic retrieval loop + query-complexity gate
 - **M2 — Review workbench:** generative-UI answer cards + HITL diff/accept-reject surface, with an audit record of each decision (the change, the citations, accept/reject).
   - [ ] Structured compliance-artifact schema (register row / SOP clause)
   - [ ] Generative-UI answer cards (cited passage + source links + impact view)
@@ -120,7 +120,7 @@ This checklist is the **single source of truth for build progress** — slices a
 
 ## Local development
 
-The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is underway** — the ingest + contextual-chunking slice has landed ([src/ingest/](src/ingest/), [src/shared/](src/shared/), generated chunks under [corpus/ca/](corpus/ca/)); the retrieval core is next. See the [Roadmap](#roadmap) for live status.
+The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is underway** — the ingest + contextual-chunking slice has landed ([src/ingest/](src/ingest/), [src/shared/](src/shared/), generated chunks under [corpus/ca/](corpus/ca/)); the retrieval backend (ingest → hybrid retrieve → rerank → cited generation → refuse guard, behind the agentic loop + complexity gate) is complete; M2 (the review workbench) is next. See the [Roadmap](#roadmap) for live status.
 
 ```sh
 pnpm install        # also installs the Lefthook git hooks (pre-commit + pre-push)
@@ -140,7 +140,7 @@ Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates 
 
 `pnpm run retrieve:query "<question>"` runs the cheap-path hybrid retrieve (embed query → dense+sparse → RRF fuse → rerank) over the already-indexed store and prints ranked hits with their source citation. `EMBEDDER=fake RERANKER=fake` runs fully offline (deterministic, no creds), or set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for the real Workers AI embedder + `@cf/baai/bge-reranker-base` reranker.
 
-`pnpm run answer:query "<question>"` runs the cheap-path retrieve → generate: it retrieves, generates a grounded answer with section-level citations, and applies the refuse-if-unsupported guard — printing the cited answer or `REFUSED [reason]`. `EMBEDDER=fake RERANKER=fake GENERATOR=fake` runs fully offline (deterministic, no creds); set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for the real Workers AI generator.
+`pnpm run answer:query "<question>"` runs the full gate-aware pipeline: the query-complexity gate routes single-clause lookups to the cheap path (one hybrid retrieve → generate) and multi-section / cross-reference / comparison queries to the agentic loop (decompose → retrieve → self-check sufficiency → re-retrieve), then generates a grounded answer with section-level citations under the refuse-if-unsupported guard. It prints a route line (`path=cheap|complex`, matched signals, iteration count) then the cited answer or `REFUSED [reason]`. `EMBEDDER=fake RERANKER=fake GENERATOR=fake LOOP_REASONER=fake` runs fully offline (deterministic, no creds); set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for the real Workers AI embedder + reranker + generator + loop reasoner.
 
 The M1 ingest slice has its own corpus → chunks pipeline:
 

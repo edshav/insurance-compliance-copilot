@@ -1,0 +1,107 @@
+// src/retrieval/loop/orchestrate.ts
+import type { FusedHit } from '../retrieve/rrf'
+import type { GroundedAnswer } from '../generate/types'
+import { toCitedPassages } from '../generate/generate'
+import { classifyComplexity } from './router'
+import type { RouteDecision } from './router'
+import { DEFAULT_LOOP_PARAMS } from './params'
+import type { LoopParams } from './params'
+import type { LoopReasoner } from './reasoner/types'
+
+/** Injected callables — the orchestrator never touches a DB pool itself, so its
+ *  control flow is unit-testable offline — plus the LLM loop reasoner. */
+export type AgenticDeps = {
+  retrieve: (query: string) => Promise<FusedHit[]>
+  generate: (query: string, hits: FusedHit[]) => Promise<GroundedAnswer>
+  reasoner: LoopReasoner
+}
+
+export type AgenticResult = {
+  answer: GroundedAnswer
+  route: RouteDecision
+  iterations: number // retrieve rounds run (cheap path = 1)
+}
+
+function topHits(acc: Map<string, FusedHit>, cap: number): FusedHit[] {
+  return [...acc.values()]
+    .sort(
+      // chunkId tiebreaker (mirrors rrf.ts) so equal rerank scores — and the
+      // NaN comparisons the raw cross-encoder logits can produce — yield a
+      // stable order instead of a run-to-run-unstable contextCap slice.
+      (a, b) =>
+        b.rerankScore - a.rerankScore ||
+        a.chunk.chunkId.localeCompare(b.chunk.chunkId),
+    )
+    .slice(0, cap)
+}
+
+/**
+ * Gate + agentic retrieval loop (D3). Single-clause queries take the cheap path
+ * (one retrieve + generate, no loop). Complex queries (multi-section /
+ * cross-reference / comparison) decompose via the reasoner, retrieve each, then
+ * self-check sufficiency — re-retrieving follow-ups until sufficient or bounded
+ * out (maxIterations, or a round that adds no new chunks). The existing refuse
+ * guard inside `generate` fires unchanged over the accumulated passages.
+ */
+export async function answerQuestion(
+  query: string,
+  deps: AgenticDeps,
+  params?: Partial<LoopParams>,
+): Promise<AgenticResult> {
+  const p = { ...DEFAULT_LOOP_PARAMS, ...params }
+  const route = classifyComplexity(query)
+
+  if (route.complexity === 'cheap') {
+    const hits = await deps.retrieve(query)
+    return { answer: await deps.generate(query, hits), route, iterations: 1 }
+  }
+
+  const accumulated = new Map<string, FusedHit>()
+  const absorb = (hits: FusedHit[]): number => {
+    let added = 0
+    for (const h of hits) {
+      const cur = accumulated.get(h.chunk.chunkId)
+      if (!cur) {
+        accumulated.set(h.chunk.chunkId, h)
+        added += 1
+      } else if (h.rerankScore > cur.rerankScore) {
+        accumulated.set(h.chunk.chunkId, h) // keep the best-scored instance
+      }
+    }
+    return added
+  }
+
+  // Round 1 — the planned queries (decompose / rewrite). An empty plan falls
+  // back to the original query: a degenerate plan is a quality issue, not an
+  // operational failure, and the original query is always a safe input.
+  const plan = await deps.reasoner.plan(query)
+  const planned = plan.queries.length > 0 ? plan.queries : [query]
+  // Independent retrievals — fire concurrently (like the cheap path's dense +
+  // sparse fan-out), then absorb in plan order so dedup tie-breaks stay
+  // deterministic regardless of which request resolves first.
+  for (const hits of await Promise.all(planned.map((q) => deps.retrieve(q))))
+    absorb(hits)
+  let iterations = 1
+
+  // Self-check / re-retrieve rounds, bounded three ways.
+  while (iterations < p.maxIterations) {
+    const verdict = await deps.reasoner.assess(
+      query,
+      toCitedPassages(topHits(accumulated, p.contextCap)),
+    )
+    if (verdict.sufficient || verdict.followups.length === 0) break
+    let added = 0
+    for (const hits of await Promise.all(
+      verdict.followups.map((q) => deps.retrieve(q)),
+    ))
+      added += absorb(hits)
+    iterations += 1
+    if (added === 0) break // no-progress guard
+  }
+
+  return {
+    answer: await deps.generate(query, topHits(accumulated, p.contextCap)),
+    route,
+    iterations,
+  }
+}

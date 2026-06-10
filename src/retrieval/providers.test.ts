@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { selectEmbedder, selectGenerator, selectReranker } from './providers'
+import {
+  selectEmbedder,
+  selectGenerator,
+  selectLoopReasoner,
+  selectReranker,
+} from './providers'
 
 describe('selectEmbedder / selectReranker / selectGenerator', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -45,5 +50,24 @@ describe('selectEmbedder / selectReranker / selectGenerator', () => {
     vi.stubEnv('CLOUDFLARE_ACCOUNT_ID', '')
     vi.stubEnv('CLOUDFLARE_API_TOKEN', '')
     expect(() => selectGenerator()).toThrow(/GENERATOR=fake/)
+  })
+
+  it('returns the fake loop reasoner when LOOP_REASONER=fake', () => {
+    vi.stubEnv('LOOP_REASONER', 'fake')
+    expect(selectLoopReasoner().id).toBe('fake-reasoner')
+  })
+
+  it('builds the Workers AI loop reasoner from CLOUDFLARE_* env', () => {
+    vi.stubEnv('LOOP_REASONER', '')
+    vi.stubEnv('CLOUDFLARE_ACCOUNT_ID', 'acct')
+    vi.stubEnv('CLOUDFLARE_API_TOKEN', 'tok')
+    expect(selectLoopReasoner().id).toBe('@cf/meta/llama-3.1-8b-instruct')
+  })
+
+  it('throws when loop-reasoner creds are missing and not fake', () => {
+    vi.stubEnv('LOOP_REASONER', '')
+    vi.stubEnv('CLOUDFLARE_ACCOUNT_ID', '')
+    vi.stubEnv('CLOUDFLARE_API_TOKEN', '')
+    expect(() => selectLoopReasoner()).toThrow(/LOOP_REASONER=fake/)
   })
 })
