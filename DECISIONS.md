@@ -28,6 +28,8 @@ This shape is locked up front because retrofitting it onto a shipped naive core 
 
 **GraphRAG was considered and rejected** for this corpus — the evidence for graph-structured retrieval on regulatory text did not hold up; hybrid dense+sparse already captures the exact-term matching that statute/section tokens need.
 
+**Landed (this slice).** The gate + loop are built in `src/retrieval/loop/`. The router is a **pure heuristic** (`classifyComplexity`: ≥2 distinct section tokens / cross-reference phrases / comparison framing → complex; everything else cheap) — **not** the named TF-IDF/SVM, deliberately: a trained classifier needs labeled query traces that don't exist until M3 error-analysis, so training one now would invent labels up front against the error-analysis-first discipline; the interface is identical, so a classifier drops in later. The loop is **orchestrated** (deterministic control flow; `plan`/`assess` are LLM sub-steps behind a swappable `LoopReasoner`), not yet a Gemini tool-calling agent — that substrate is the M3 swap (D18), and it's a substrate change, not a logic rewrite. Routing is pre-retrieval only for v1; cheap→complex escalation-on-low-confidence is left as a marked extension point (it needs the D5-tuned relevance floor).
+
 ## D4 — Agent altitude: single tool-calling agent · DECIDED
 
 A single tool-calling agent, not a multi-agent system. The orchestration that matters here is the agentic _retrieval_ loop (D3), not agent-to-agent delegation. Multi-protocol, not multi-agent.
