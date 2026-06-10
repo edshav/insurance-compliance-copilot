@@ -7,6 +7,9 @@ import type { Reranker } from './reranker/types'
 import { FakeGenerator } from './generate/fake'
 import { WorkersAiGenerator } from './generate/workers-ai'
 import type { Generator } from './generate/types'
+import { FakeLoopReasoner } from './loop/reasoner/fake'
+import { WorkersAiLoopReasoner } from './loop/reasoner/workers-ai'
+import type { LoopReasoner } from './loop/reasoner/types'
 
 /** Read the shared Cloudflare creds or throw a `<purpose>`/`<fakeEnv>=fake`
  *  message. Single-sourced so the three selectors below don't each re-implement
@@ -41,4 +44,12 @@ export function selectReranker(): Reranker {
 export function selectGenerator(): Generator {
   if (process.env.GENERATOR === 'fake') return new FakeGenerator()
   return new WorkersAiGenerator(cloudflareCreds('generation', 'GENERATOR'))
+}
+
+/** Fake when LOOP_REASONER=fake; otherwise Workers AI from CLOUDFLARE_* env. */
+export function selectLoopReasoner(): LoopReasoner {
+  if (process.env.LOOP_REASONER === 'fake') return new FakeLoopReasoner()
+  return new WorkersAiLoopReasoner(
+    cloudflareCreds('loop reasoning', 'LOOP_REASONER'),
+  )
 }
