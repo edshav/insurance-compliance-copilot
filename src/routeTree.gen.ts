@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiRetrieveRouteImport } from './routes/api/retrieve'
+import { Route as ApiAnswerRouteImport } from './routes/api/answer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,30 +23,39 @@ const ApiRetrieveRoute = ApiRetrieveRouteImport.update({
   path: '/api/retrieve',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAnswerRoute = ApiAnswerRouteImport.update({
+  id: '/api/answer',
+  path: '/api/answer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/answer': typeof ApiAnswerRoute
   '/api/retrieve': typeof ApiRetrieveRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/answer': typeof ApiAnswerRoute
   '/api/retrieve': typeof ApiRetrieveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/answer': typeof ApiAnswerRoute
   '/api/retrieve': typeof ApiRetrieveRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/retrieve'
+  fullPaths: '/' | '/api/answer' | '/api/retrieve'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/retrieve'
-  id: '__root__' | '/' | '/api/retrieve'
+  to: '/' | '/api/answer' | '/api/retrieve'
+  id: '__root__' | '/' | '/api/answer' | '/api/retrieve'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiAnswerRoute: typeof ApiAnswerRoute
   ApiRetrieveRoute: typeof ApiRetrieveRoute
 }
 
@@ -65,11 +75,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRetrieveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/answer': {
+      id: '/api/answer'
+      path: '/api/answer'
+      fullPath: '/api/answer'
+      preLoaderRoute: typeof ApiAnswerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiAnswerRoute: ApiAnswerRoute,
   ApiRetrieveRoute: ApiRetrieveRoute,
 }
 export const routeTree = rootRouteImport
