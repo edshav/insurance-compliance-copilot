@@ -25,7 +25,7 @@
           {
             "patterns": [
               {
-                "regex": "^#/(shared|ingest|retrieval|artifact|agent|evals|observability)/.+",
+                "regex": "^#/(shared|ingest|retrieval|artifact|workbench|agent|evals|observability)/.+",
                 "message": "Import a domain through its public surface (e.g. \"#/shared\"), not its internals. See DECISIONS D8."
               }
             ]

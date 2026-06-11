@@ -10,6 +10,7 @@
     "#/shared": "./src/shared/index.ts",
     "#/ingest": "./src/ingest/index.ts",
     "#/artifact": "./src/artifact/index.ts",
+    "#/workbench": "./src/workbench/index.ts",
     "#/*": "./src/*"
   },
   "scripts": {
