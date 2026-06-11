@@ -1,6 +1,6 @@
 // src/retrieval/loop/orchestrate.ts
 import type { FusedHit } from '../retrieve/rrf'
-import type { GroundedAnswer } from '../generate/types'
+import type { CitedPassage, GroundedAnswer } from '../generate/types'
 import { toCitedPassages } from '../generate/generate'
 import { classifyComplexity } from './router'
 import type { RouteDecision } from './router'
@@ -18,6 +18,12 @@ export type AgenticDeps = {
 
 export type AgenticResult = {
   answer: GroundedAnswer
+  /** The evidence set handed to the final generate call (post-cap) — the card
+   *  renders it ("cited passage + source links") and M3 faithfulness evals must
+   *  score against it, not a re-retrieval. Matches the generator's own input
+   *  exactly while retrieve's finalK / the loop's contextCap stay ≤ generate's
+   *  contextTopN (the default — contextCap is single-sourced from it). */
+  passages: CitedPassage[]
   route: RouteDecision
   iterations: number // retrieve rounds run (cheap path = 1)
 }
@@ -53,7 +59,12 @@ export async function answerQuestion(
 
   if (route.complexity === 'cheap') {
     const hits = await deps.retrieve(query)
-    return { answer: await deps.generate(query, hits), route, iterations: 1 }
+    return {
+      answer: await deps.generate(query, hits),
+      passages: toCitedPassages(hits),
+      route,
+      iterations: 1,
+    }
   }
 
   const accumulated = new Map<string, FusedHit>()
@@ -99,8 +110,10 @@ export async function answerQuestion(
     if (added === 0) break // no-progress guard
   }
 
+  const finalHits = topHits(accumulated, p.contextCap)
   return {
-    answer: await deps.generate(query, topHits(accumulated, p.contextCap)),
+    answer: await deps.generate(query, finalHits),
+    passages: toCitedPassages(finalHits),
     route,
     iterations,
   }
