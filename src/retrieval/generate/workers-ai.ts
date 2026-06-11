@@ -33,7 +33,7 @@ const CLAIM_FIELDS = Object.keys(ClaimSchema.shape)
  *  pinned by hand to the known-good Workers AI json_schema wire format; only the
  *  per-claim field set is derived (see CLAIM_FIELDS) to keep it in lockstep with
  *  ClaimSchema. */
-const RESPONSE_JSON_SCHEMA = {
+export const RESPONSE_JSON_SCHEMA = {
   type: 'object',
   properties: {
     refused: { type: 'boolean' },
@@ -104,7 +104,7 @@ export function parseGeneration(json: WorkersAiGenResponse): RawGeneration {
   return { refused: false, claims: parsed.claims }
 }
 
-const REPAIR_NOTE =
+export const REPAIR_NOTE =
   'Your previous response was not valid JSON matching the schema. Return ONLY a single valid JSON object now.'
 
 export class WorkersAiGenerator implements Generator {

@@ -22,12 +22,12 @@ const AssessSchema = z.object({
   followups: z.array(z.string().min(1)).default([]),
 })
 
-const PLAN_JSON_SCHEMA = {
+export const PLAN_JSON_SCHEMA = {
   type: 'object',
   properties: { queries: { type: 'array', items: { type: 'string' } } },
   required: ['queries'],
 }
-const ASSESS_JSON_SCHEMA = {
+export const ASSESS_JSON_SCHEMA = {
   type: 'object',
   properties: {
     sufficient: { type: 'boolean' },
@@ -51,7 +51,7 @@ const ASSESS_SYSTEM = [
   'Return ONLY a JSON object: {"sufficient": true|false, "followups": ["..."]}. No prose outside the JSON.',
 ].join(' ')
 
-const REPAIR_NOTE =
+export const REPAIR_NOTE =
   'Your previous response was not valid JSON matching the schema. Return ONLY a single valid JSON object now.'
 
 /** Shared wrapped/bare/string-response handling (mirrors parseGeneration). */
@@ -81,7 +81,31 @@ export function parseAssess(json: WorkersAiReasonResponse): SufficiencyVerdict {
   return { sufficient: parsed.sufficient, followups: parsed.followups }
 }
 
-type Msg = { role: 'system' | 'user'; content: string }
+export type ReasonerMessage = { role: 'system' | 'user'; content: string }
+
+export function buildPlanMessages(query: string): ReasonerMessage[] {
+  return [
+    { role: 'system', content: PLAN_SYSTEM },
+    { role: 'user', content: `Question: ${query}` },
+  ]
+}
+
+export function buildAssessMessages(
+  query: string,
+  passages: CitedPassage[],
+): ReasonerMessage[] {
+  const rendered =
+    passages
+      .map((p, i) => `[${i + 1}] ${p.citation}\n${p.text}`)
+      .join('\n\n') || '(none)'
+  return [
+    { role: 'system', content: ASSESS_SYSTEM },
+    {
+      role: 'user',
+      content: `Question: ${query}\n\nRetrieved passages:\n${rendered}`,
+    },
+  ]
+}
 
 export class WorkersAiLoopReasoner implements LoopReasoner {
   readonly id: string
@@ -98,10 +122,7 @@ export class WorkersAiLoopReasoner implements LoopReasoner {
 
   async plan(query: string): Promise<LoopPlan> {
     return this.runWithRepair(
-      [
-        { role: 'system', content: PLAN_SYSTEM },
-        { role: 'user', content: `Question: ${query}` },
-      ],
+      buildPlanMessages(query),
       PLAN_JSON_SCHEMA,
       parsePlan,
     )
@@ -111,31 +132,21 @@ export class WorkersAiLoopReasoner implements LoopReasoner {
     query: string,
     passages: CitedPassage[],
   ): Promise<SufficiencyVerdict> {
-    const rendered =
-      passages
-        .map((p, i) => `[${i + 1}] ${p.citation}\n${p.text}`)
-        .join('\n\n') || '(none)'
     return this.runWithRepair(
-      [
-        { role: 'system', content: ASSESS_SYSTEM },
-        {
-          role: 'user',
-          content: `Question: ${query}\n\nRetrieved passages:\n${rendered}`,
-        },
-      ],
+      buildAssessMessages(query, passages),
       ASSESS_JSON_SCHEMA,
       parseAssess,
     )
   }
 
   private async runWithRepair<T>(
-    base: Msg[],
+    base: ReasonerMessage[],
     jsonSchema: object,
     parse: (json: WorkersAiReasonResponse) => T,
   ): Promise<T> {
     let lastErr: unknown
     for (let attempt = 0; attempt < 2; attempt++) {
-      const messages: Msg[] =
+      const messages: ReasonerMessage[] =
         attempt === 0 ? base : [...base, { role: 'user', content: REPAIR_NOTE }]
       const json = await this.call(messages, jsonSchema)
       try {
@@ -150,7 +161,7 @@ export class WorkersAiLoopReasoner implements LoopReasoner {
   }
 
   private async call(
-    messages: Msg[],
+    messages: ReasonerMessage[],
     jsonSchema: object,
   ): Promise<WorkersAiReasonResponse> {
     const url = `https://api.cloudflare.com/client/v4/accounts/${this.accountId}/ai/run/${this.model}`
