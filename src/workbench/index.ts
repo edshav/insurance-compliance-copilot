@@ -10,3 +10,4 @@ export type {
 // Re-exported so components import one domain for all card-rendering types.
 export type { ConformanceStatus } from '#/artifact'
 export { matchImpact } from './impact'
+export { assemblePayload } from './assemble'
