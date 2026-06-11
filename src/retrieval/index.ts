@@ -1,7 +1,9 @@
 // Public surface for the retrieval domain (#/retrieval).
+export type { AiRunner } from './ai-binding'
 export type { Embedder, EmbedMode } from './embedder/types'
 export { FakeEmbedder } from './embedder/fake'
 export { WorkersAiEmbedder, parseEmbeddings } from './embedder/workers-ai'
+export { BindingEmbedder } from './embedder/binding'
 
 export type { RetrievedChunk, SearchHit, EmbeddedVectors } from './store/types'
 export { createPool } from './store/client'
@@ -13,6 +15,7 @@ export { loadChunks, indexCorpus } from './index-corpus'
 export type { Reranker, RerankResult } from './reranker/types'
 export { FakeReranker } from './reranker/fake'
 export { WorkersAiReranker, parseRerank } from './reranker/workers-ai'
+export { BindingReranker } from './reranker/binding'
 
 export type {
   ArmName,
