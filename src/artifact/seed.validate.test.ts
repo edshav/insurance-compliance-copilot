@@ -53,4 +53,10 @@ describe('seed compliance register', () => {
     }
     expect(unresolved).toEqual([])
   })
+
+  it('exports the parsed seed register for runtime consumers (acmeRegister)', async () => {
+    const { acmeRegister } = await import('./seed')
+    expect(acmeRegister.artifactId).toBe('acme-first-party-claims-sop')
+    expect(acmeRegister.rows.length).toBeGreaterThan(0)
+  })
 })
