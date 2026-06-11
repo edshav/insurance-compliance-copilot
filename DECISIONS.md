@@ -344,6 +344,18 @@ Replaces rootless Podman with **Colima** (a Lima VM running upstream `dockerd`) 
 
 **D21 kept** as historical context (the Podman-era reasoning + the `credsStore: desktop` `ENOENT` root cause), per the decision-log principle of preserving why a workaround existed and why it became obsolete.
 
+## D23 — M2 answer-card surface: thick server view-model + env.AI binding adapters · DECIDED · 2026-06-11
+
+**Decision.** The M2 answer card ("cited passage + source links + impact view") renders a **server-assembled view-model**, not client-joined pipeline internals:
+
+- **`AnswerCardPayload` is the generative-UI contract.** `POST /api/answer` runs the gate-aware M1 pipeline in-Worker and assembles claims joined to their evidence passages (full text + official `sourceUrl`), impact rows, and route metadata (`path`, signals, iterations) into one typed payload; components are purely presentational. In M3 the streaming agent emits this same shape as a tool-call result — a transport swap, zero component rework. The MCP slice reuses the same assembly.
+- **In-Worker inference goes through `env.AI` _binding_ adapters** (`BindingEmbedder`/`BindingReranker`/`BindingGenerator`/`BindingLoopReasoner`) behind a minimal structural `AiRunner` seam — co-located per D11, no account-wide API token as a deploy secret. Prompts, JSON schemas, and parsers are single-sourced with the REST `WorkersAi*` classes, which remain the CLI path. `FAKE_AI=1` (`.dev.vars`) swaps in the deterministic fakes for offline dev.
+- **Impact view = bidirectional citation-prefix matching** (claim citations ↔ register rows' `controllingCitations`; precision `exact` / `claim-narrower` / `claim-broader`), computed server-side over the committed seed register, conflict rows first. Register persistence stays deferred to the first write (the HITL-diff slice), per the slice-1 design.
+- **Two additive M1 extensions:** `CitedPassage.sourceUrl` and `AgenticResult.passages` — the exact evidence set the generator saw, which the card renders and M3 faithfulness evals must score against (never a re-retrieval).
+- **Non-streamed render is accepted for M2.** The complex path's seconds-long latency is surfaced honestly in the loading state; it is exactly what the M3 TanStack AI streaming surface (D17) improves.
+
+**Rejected.** Thin-server/client-join (matching logic would ship to the browser and be duplicated by the MCP slice); `createServerFn` RPC (the file-route handler is the repo's proven Worker pattern, and a plain HTTP route is curl-able and MCP-shareable); register persistence now (rework risk — the diff/audit slices own the write schema).
+
 ---
 
 ## First-build-task resolutions (current-docs pass)
