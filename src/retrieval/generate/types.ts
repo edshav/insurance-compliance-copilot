@@ -1,13 +1,16 @@
 // src/retrieval/generate/types.ts
 
 /** One retrieved passage projected for generation + verification. `text` is the
- *  chunk body — what the model quotes from and what verification matches against. */
+ *  chunk body — what the model quotes from and what verification matches against.
+ *  `sourceUrl` is display provenance (the official source the chunk was ingested
+ *  from); the generator prompt never reads it. */
 export type CitedPassage = {
   chunkId: string
   citation: string
   heading: string | null
   text: string
   rerankScore: number
+  sourceUrl: string
 }
 
 /** Input the orchestrator hands the Generator. */

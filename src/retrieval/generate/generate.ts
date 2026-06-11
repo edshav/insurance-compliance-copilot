@@ -20,6 +20,7 @@ export function toCitedPassages(hits: FusedHit[]): CitedPassage[] {
     heading: h.chunk.heading,
     text: h.chunk.body,
     rerankScore: h.rerankScore,
+    sourceUrl: h.chunk.source.url,
   }))
 }
 

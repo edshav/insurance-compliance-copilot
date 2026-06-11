@@ -4,7 +4,7 @@ import type { FusedHit } from '../retrieve/rrf'
 import type { RetrievedChunk } from '../store/types'
 import type { Generator, GenerationContext, RawGeneration } from './types'
 import { FakeGenerator } from './fake'
-import { generateAnswer } from './generate'
+import { generateAnswer, toCitedPassages } from './generate'
 
 function chunk(over: Partial<RetrievedChunk> = {}): RetrievedChunk {
   return {
@@ -145,5 +145,25 @@ describe('generateAnswer', () => {
       generator: new FakeGenerator({ mode: 'badQuote' }),
     })
     expect(out).toEqual({ kind: 'refused', reason: 'no_verified_claims' })
+  })
+})
+
+describe('toCitedPassages provenance', () => {
+  it('projects sourceUrl from the chunk source', () => {
+    const [p] = toCitedPassages([
+      hit(
+        {},
+        {
+          source: {
+            url: 'https://law.test/c1',
+            retrievedDate: '2026-06-01',
+            instrument: '10 CCR',
+            sectionLabel: '§ 2695.5',
+            sourceDocVersion: 'v1',
+          },
+        },
+      ),
+    ])
+    expect(p.sourceUrl).toBe('https://law.test/c1')
   })
 })

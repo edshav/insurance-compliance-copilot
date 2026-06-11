@@ -10,6 +10,7 @@ function passage(over: Partial<CitedPassage> = {}): CitedPassage {
     heading: null,
     text: 'The insurer shall acknowledge receipt of the communication.',
     rerankScore: 1,
+    sourceUrl: 'https://law.test/c1',
     ...over,
   }
 }
