@@ -47,6 +47,7 @@ export {
   parseGeneration,
   buildMessages,
 } from './generate/workers-ai'
+export { BindingGenerator } from './generate/binding'
 export { verifyClaims } from './generate/verify'
 export { generateAnswer } from './generate/generate'
 export type { GenerateDeps } from './generate/generate'
@@ -67,5 +68,6 @@ export {
   parsePlan,
   parseAssess,
 } from './loop/reasoner/workers-ai'
+export { BindingLoopReasoner } from './loop/reasoner/binding'
 export type { AgenticDeps, AgenticResult } from './loop/orchestrate'
 export { answerQuestion } from './loop/orchestrate'
