@@ -9,6 +9,7 @@
   "imports": {
     "#/shared": "./src/shared/index.ts",
     "#/ingest": "./src/ingest/index.ts",
+    "#/artifact": "./src/artifact/index.ts",
     "#/*": "./src/*"
   },
   "scripts": {
@@ -28,6 +29,7 @@
     "validate:corpus": "vitest run src/ingest/corpus.validate.test.ts",
     "chunk:corpus": "tsx src/ingest/chunk-corpus.ts",
     "validate:chunks": "vitest run src/ingest/chunks.validate.test.ts",
+    "validate:register": "vitest run src/artifact/seed.validate.test.ts",
     "db:migrate": "tsx src/retrieval/store/migrate.ts",
     "index:corpus": "tsx src/retrieval/index-corpus.ts",
     "retrieve:query": "tsx src/retrieval/retrieve-query.ts",

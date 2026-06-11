@@ -1,0 +1,96 @@
+{
+  "artifactId": "acme-first-party-claims-sop",
+  "title": "ACME Mutual — First-Party Claims-Handling SOP",
+  "jurisdiction": "CA",
+  "version": "2026-06-10",
+  "synthetic": true,
+  "provenanceNote": "Illustrative artifact for demonstration. The SOP clause text is fabricated; the controlling citations are real California law (Cal. Ins. Code § 790.03 and 10 CCR § 2695). Conformance judgments are illustrative and not legal advice.",
+  "rows": [
+    {
+      "id": "ack-timeline",
+      "clauseRef": "§1.2 Claim acknowledgement",
+      "clauseText": "We acknowledge receipt of a claim within 20 calendar days of notice.",
+      "controllingCitations": [
+        {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": ["e", "1"]
+        }
+      ],
+      "status": "conflict",
+      "notes": "Reg requires acknowledgement within 15 calendar days; the clause allows 20."
+    },
+    {
+      "id": "comms-response",
+      "clauseRef": "§1.4 Communication response",
+      "clauseText": "We respond to claimant communications within 15 calendar days.",
+      "controllingCitations": [
+        {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.5",
+          "subsectionPath": ["e", "2"]
+        }
+      ],
+      "status": "conforms"
+    },
+    {
+      "id": "accept-deny-window",
+      "clauseRef": "§2.1 Accept/deny decision",
+      "clauseText": "We accept or deny a claim within 40 calendar days after receiving proof of claim.",
+      "controllingCitations": [
+        {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.7",
+          "subsectionPath": ["b"]
+        }
+      ],
+      "status": "conforms"
+    },
+    {
+      "id": "denial-basis",
+      "clauseRef": "§2.3 Denial letter contents",
+      "clauseText": "Denial letters cite the policy provision the denial relies upon.",
+      "controllingCitations": [
+        {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.7",
+          "subsectionPath": ["b", "1"]
+        },
+        {
+          "jurisdiction": "CA",
+          "instrument": "Ins. Code",
+          "section": "790.03",
+          "subsectionPath": ["h", "13"]
+        }
+      ],
+      "status": "conflict",
+      "notes": "Reg requires the factual and legal basis (statutory/regulatory), not only the policy provision."
+    },
+    {
+      "id": "payment-timeline",
+      "clauseRef": "§2.5 Payment issuance",
+      "clauseText": "We issue payment within 30 calendar days of accepting a claim.",
+      "controllingCitations": [
+        {
+          "jurisdiction": "CA",
+          "instrument": "10 CCR",
+          "section": "2695.7",
+          "subsectionPath": ["h"]
+        }
+      ],
+      "status": "conforms"
+    },
+    {
+      "id": "fraud-referral-log",
+      "clauseRef": "§3.1 Internal fraud log",
+      "clauseText": "Suspected-fraud referrals are recorded in the internal claims log.",
+      "controllingCitations": [],
+      "status": "not_assessed",
+      "notes": "No controlling provision mapped yet."
+    }
+  ]
+}
