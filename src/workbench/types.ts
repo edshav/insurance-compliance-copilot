@@ -2,7 +2,8 @@
 // Type-only imports from #/retrieval — its index re-exports pg-backed runtime;
 // type imports erase, keeping this domain client-bundle-safe.
 import type { RefusalReason } from '#/retrieval'
-import type { ConformanceStatus } from '#/artifact'
+import type { ClauseDiff, ConformanceStatus } from '#/artifact'
+import type { DiffSegment } from './text-diff'
 
 /** One evidence passage as the card renders it ("cited passage + source link"). */
 export type CardPassage = {
@@ -59,6 +60,7 @@ export type AnswerCardPayload =
       claims: CardClaim[]
       passages: CardPassage[] // the evidence set the generator actually saw
       impact: ImpactRow[]
+      artifactId: string // the register the impact rows belong to — the propose target
       route: CardRoute
     }
   | {
@@ -68,3 +70,37 @@ export type AnswerCardPayload =
       detail?: string
       route: CardRoute
     }
+
+/** One controlling-law source link on the diff card (deduped by citation). */
+export type LawCitation = { citation: string; sourceUrl: string }
+
+/** The HITL diff view-model: the pure ClauseDiff the decide round-trips, plus
+ *  display derivations (word diff, source links, the law passages the proposer
+ *  saw) — thick-server, like AnswerCardPayload (D23). */
+export type DiffCardPayload = {
+  kind: 'proposed'
+  clauseRef: string
+  diff: ClauseDiff
+  textDiff: DiffSegment[]
+  citations: LawCitation[]
+  lawPassages: CardPassage[]
+}
+
+/** A parseable-but-unusable model output is a first-class outcome (the propose
+ *  analog of refusal), never coerced into a fake diff. */
+export type ProposeResponse =
+  | DiffCardPayload
+  | { kind: 'no_proposal'; reason: 'unchanged' | 'invalid' }
+
+export type DecideRequest = { decision: 'accept' | 'reject'; diff: ClauseDiff }
+
+export type DecideResponse = {
+  decision: 'accept' | 'reject'
+  applied: boolean // true only for an accept that wrote the register
+  row?: {
+    rowId: string
+    clauseRef: string
+    clauseText: string
+    status: ConformanceStatus
+  }
+}
