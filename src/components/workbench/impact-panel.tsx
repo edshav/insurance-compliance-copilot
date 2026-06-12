@@ -1,4 +1,5 @@
 import { Badge } from '#/components/ui/badge'
+import { AuditTrail } from './audit-trail'
 import { ProposeFix } from './propose-fix'
 import type { ImpactRow } from '#/workbench'
 import { STATUS_CLASS, STATUS_LABEL } from './status'
@@ -52,8 +53,9 @@ export function ImpactPanel({
             ))}
           </ul>
           {row.status === 'conflict' ? (
-            <div className="mt-3">
+            <div className="mt-3 space-y-2">
               <ProposeFix artifactId={artifactId} rowId={row.rowId} />
+              <AuditTrail artifactId={artifactId} rowId={row.rowId} />
             </div>
           ) : null}
         </li>
