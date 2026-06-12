@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { assembleDiffPayload } from './assemble-diff'
+import {
+  assembleDiffPayload,
+  buildProposalResult,
+  toDiffCard,
+} from './assemble-diff'
 import type { CardPassage } from './types'
 import type { RegisterRow } from '#/artifact'
 
@@ -137,5 +141,46 @@ describe('assembleDiffPayload', () => {
       lawPassages,
     )
     expect(out).toEqual({ kind: 'no_proposal', reason: 'invalid' })
+  })
+})
+
+describe('buildProposalResult / toDiffCard (domain split)', () => {
+  it('buildProposalResult returns a proposed ProposalResult WITHOUT textDiff', () => {
+    const out = buildProposalResult('acme-sop', row, raw, lawPassages)
+    if (out.kind !== 'proposed') throw new Error('expected a proposal')
+    expect('textDiff' in out).toBe(false)
+    expect(out.diff.after.clauseText).toBe(raw.revisedClauseText)
+    expect(out.citations).toEqual([
+      {
+        citation: '10 CCR § 2695.5(e)(1)',
+        sourceUrl: 'https://law.test/2695.5',
+      },
+    ])
+  })
+
+  it('buildProposalResult returns no_proposal on an unchanged revision', () => {
+    const out = buildProposalResult(
+      'acme-sop',
+      row,
+      { revisedClauseText: row.clauseText, rationale: 'no change' },
+      lawPassages,
+    )
+    expect(out).toEqual({ kind: 'no_proposal', reason: 'unchanged' })
+  })
+
+  it('toDiffCard adds the word diff to a proposed result', () => {
+    const card = toDiffCard(
+      buildProposalResult('acme-sop', row, raw, lawPassages),
+    )
+    if (card.kind !== 'proposed') throw new Error('expected a proposal')
+    expect(card.textDiff).toContainEqual({ type: 'del', text: '20' })
+    expect(card.textDiff).toContainEqual({ type: 'ins', text: '15' })
+  })
+
+  it('toDiffCard passes no_proposal through unchanged', () => {
+    expect(toDiffCard({ kind: 'no_proposal', reason: 'invalid' })).toEqual({
+      kind: 'no_proposal',
+      reason: 'invalid',
+    })
   })
 })
