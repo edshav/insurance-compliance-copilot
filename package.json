@@ -12,6 +12,7 @@
     "#/artifact": "./src/artifact/index.ts",
     "#/workbench": "./src/workbench/index.ts",
     "#/server": "./src/server/index.ts",
+    "#/mcp": "./src/mcp/index.ts",
     "#/*": "./src/*"
   },
   "scripts": {
