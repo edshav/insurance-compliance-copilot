@@ -356,6 +356,18 @@ Replaces rootless Podman with **Colima** (a Lima VM running upstream `dockerd`) 
 
 **Rejected.** Thin-server/client-join (matching logic would ship to the browser and be duplicated by the MCP slice); `createServerFn` RPC (the file-route handler is the repo's proven Worker pattern, and a plain HTTP route is curl-able and MCP-shareable); register persistence now (rework risk — the diff/audit slices own the write schema).
 
+## D24 — M2 HITL diff surface: server-grounded propose, stateless decide, register persistence · DECIDED · 2026-06-11
+
+**Decision.** The "flagged clause → minimal diff → human accept/reject → write" centerpiece (D6, killer-action steps 3–5) ships as two plain Worker routes plus the first persisted state. Design doc: [2026-06-11-m2-hitl-diff-design.md](docs/superpowers/specs/2026-06-11-m2-hitl-diff-design.md).
+
+- **The proposal is server-grounded.** `POST /api/propose { artifactId, rowId }` loads the conflict row from Postgres and fetches its controlling-law text **by structured citation** from the indexed chunks (`chunksByCitation` — exact bidirectional-prefix lookup, the `matchImpact` rule; no retrieval fuzziness, no client-supplied evidence). The LLM (`BindingDiffProposer`/`FakeDiffProposer` behind a `DiffProposer` seam, the D23 adapter pattern) authors **only** `{ revisedClauseText, rationale }`; the structured `ClauseDiff` — before-state, the human-approved `conforms` after-status, the row's own citations — is assembled deterministically. Parseable-but-unusable output (unchanged / empty / overlong) is a **first-class `no_proposal`**, the propose analog of the refusal card; operational failures throw.
+- **The decision is a stateless round-trip with optimistic concurrency.** `POST /api/decide` re-validates the returned `ClauseDiff` (zod, `#/artifact`) and applies accepts as one conditional `UPDATE … WHERE clause_text = before AND status = before` — the before-state the human reviewed **is** the concurrency token. Stale proposal and double-accept → 409, nothing written; reject → nothing written. Accepting carries `conflict → conforms` atomically with the text edit — the slice-1 invalidation rule's "new, human-approved status" arm, rendered in the diff card so the reviewer approves both knowingly.
+- **Register persistence lands here (the first write), in the existing store layer.** `003_register.sql` + `register-store.ts` beside `chunk-store.ts` (pg runtime stays quarantined behind the one `#/retrieval` barrel routes dynamically import; the pure schemas stay in `#/artifact`). `pnpm run seed:register` is idempotent and **never clobbers** an accepted edit (`ON CONFLICT DO NOTHING`). `/api/answer` now reads the register from the DB — an accepted diff is visible in the next answer's impact view — and an unseeded register fails loudly with the fix in the log, never a silent fallback to the bundled fixture.
+
+**Rejected.** Client-posted evidence passages (trust + coupling — and MCP would re-trust them later); a proposals table + decide-by-id (duplicates what the slice-4 audit record will store; the before-state check gives the integrity without a second write schema designed ahead of audit); auto-flipping status on accept without rendering it (would smuggle a conformance judgment past the human).
+
+**Caveat (accepted for the demo tier).** With no auth anywhere (M3 hardening), a crafted "proposal" could be self-accepted via `/api/decide`; the slice-4 audit record is the accountability tier, and signing/persisting proposals server-side remains the hardening option if it is ever needed.
+
 ---
 
 ## First-build-task resolutions (current-docs pass)

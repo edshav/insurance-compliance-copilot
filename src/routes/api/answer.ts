@@ -56,6 +56,7 @@ export const Route = createFileRoute('/api/answer')({
             FakeLoopReasoner,
             FakeReranker,
             generateAnswer,
+            loadRegister,
             retrieve,
           } = await import('#/retrieval')
           const { assemblePayload } = await import('#/workbench')
@@ -78,14 +79,24 @@ export const Route = createFileRoute('/api/answer')({
 
           const pool = createPool(env.HYPERDRIVE.connectionString)
           try {
-            const result = await answerQuestion(question, {
-              retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
-              generate: (q, hits) => generateAnswer(q, hits, { generator }),
-              reasoner,
-            })
-            return Response.json(
-              assemblePayload(question, result, acmeRegister),
-            )
+            // Run the register load and the answer pipeline concurrently —
+            // the register is only consumed after answerQuestion completes.
+            // Unseeded is a setup error, surfaced loudly (never a silent
+            // fallback to the seed); the error still surfaces here.
+            const [register, result] = await Promise.all([
+              loadRegister(pool, acmeRegister.artifactId),
+              answerQuestion(question, {
+                retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
+                generate: (q, hits) => generateAnswer(q, hits, { generator }),
+                reasoner,
+              }),
+            ])
+            if (register === null) {
+              throw new Error(
+                `register "${acmeRegister.artifactId}" is not seeded — run \`pnpm run db:migrate\` then \`pnpm run seed:register\``,
+              )
+            }
+            return Response.json(assemblePayload(question, result, register))
           } finally {
             await pool.end()
           }

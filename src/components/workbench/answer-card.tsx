@@ -35,7 +35,10 @@ export function AnswerCard({ payload }: { payload: AnsweredPayload }) {
           <h3 className="text-sm font-semibold">
             Impact — affected SOP clauses
           </h3>
-          <ImpactPanel impact={payload.impact} />
+          <ImpactPanel
+            artifactId={payload.artifactId}
+            impact={payload.impact}
+          />
         </section>
       </CardContent>
     </Card>

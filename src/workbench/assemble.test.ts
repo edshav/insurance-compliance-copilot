@@ -59,6 +59,8 @@ describe('assemblePayload', () => {
       signals: [],
       iterations: 1,
     })
+    // The propose target: the register the impact rows belong to.
+    expect(out.artifactId).toBe(acmeRegister.artifactId)
   })
 
   it('computes impact against the register (the seed maps 2695.5(e)(1) to ack-timeline)', () => {

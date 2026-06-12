@@ -28,6 +28,7 @@ const payload: Extract<AnswerCardPayload, { kind: 'answered' }> = {
     },
   ],
   impact: [],
+  artifactId: 'acme-first-party-claims-sop',
   route: { complexity: 'complex', signals: ['comparison'], iterations: 2 },
 }
 

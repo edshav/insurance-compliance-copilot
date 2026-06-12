@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D23), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is underway** — the compliance-artifact schema and generative-UI answer-card slices have landed; the HITL diff surface is next. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D24), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is underway** — the compliance-artifact schema, the generative-UI answer cards, and the **HITL diff propose + accept/reject surface** have landed; the audit record is next. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
@@ -102,7 +102,7 @@ This checklist is the **single source of truth for build progress** — slices a
 - **M2 — Review workbench:** generative-UI answer cards + HITL diff/accept-reject surface, with an audit record of each decision (the change, the citations, accept/reject).
   - [x] Structured compliance-artifact schema (register row / SOP clause)
   - [x] Generative-UI answer cards (cited passage + source links + impact view)
-  - [ ] HITL diff propose + accept/reject surface
+  - [x] HITL diff propose + accept/reject surface
   - [ ] Audit record (change + citations + decision)
   - [ ] MCP tool exposure
 - **M3 — Evals + hardening:** error-analysis on real traces → golden set → faithfulness/citation metrics → CI gate; tracing, rate limiting, error handling.
@@ -120,7 +120,7 @@ This checklist is the **single source of truth for build progress** — slices a
 
 ## Local development
 
-The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is complete; M2 is underway** — the compliance-artifact schema slice and the answer-card slice have both landed; the HITL diff surface is next. See the [Roadmap](#roadmap) for live status.
+The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is complete; M2 is underway** — the compliance-artifact schema, the answer cards, and the HITL diff surface have landed; the audit record is next. See the [Roadmap](#roadmap) for live status.
 
 ```sh
 pnpm install        # also installs the Lefthook git hooks (pre-commit + pre-push)
@@ -136,13 +136,15 @@ pnpm run format     # oxlint --fix, then oxfmt
 
 `pnpm check` is the single validation command — the Lefthook pre-push hook and CI both run it verbatim (see below), so a clean local push is a clean CI run.
 
-Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates Hyperdrive against a local Postgres and **won't start without one configured**. [wrangler.jsonc](wrangler.jsonc) ships a `localConnectionString` default of `postgres://postgres:postgres@localhost:5432/postgres`; that's all the dev server needs to boot (Hyperdrive connects lazily, only when a route uses the binding). The [`/api/retrieve`](src/routes/api/retrieve.ts) verification route additionally needs a real pgvector listening there — bring one up, then `DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm run db:migrate` and `pnpm run index:corpus` (use `EMBEDDER=fake` for an offline index). Point dev at a different local DB with `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`.
+Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates Hyperdrive against a local Postgres and **won't start without one configured**. [wrangler.jsonc](wrangler.jsonc) ships a `localConnectionString` default of `postgres://postgres:postgres@localhost:5432/postgres`; that's all the dev server needs to boot (Hyperdrive connects lazily, only when a route uses the binding). The [`/api/retrieve`](src/routes/api/retrieve.ts) verification route additionally needs a real pgvector listening there — bring one up, then `DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm run db:migrate`, `pnpm run index:corpus` (use `EMBEDDER=fake` for an offline index), and `pnpm run seed:register` (loads the bundled compliance register — idempotent, never clobbers an accepted edit). Point dev at a different local DB with `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`.
 
 `pnpm run retrieve:query "<question>"` runs the cheap-path hybrid retrieve (embed query → dense+sparse → RRF fuse → rerank) over the already-indexed store and prints ranked hits with their source citation. `EMBEDDER=fake RERANKER=fake` runs fully offline (deterministic, no creds), or set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for the real Workers AI embedder + `@cf/baai/bge-reranker-base` reranker.
 
 `pnpm run answer:query "<question>"` runs the full gate-aware pipeline: the query-complexity gate routes single-clause lookups to the cheap path (one hybrid retrieve → generate) and multi-section / cross-reference / comparison queries to the agentic loop (decompose → retrieve → self-check sufficiency → re-retrieve), then generates a grounded answer with section-level citations under the refuse-if-unsupported guard. It prints a route line (`path=cheap|complex`, matched signals, iteration count) then the cited answer or `REFUSED [reason]`. `EMBEDDER=fake RERANKER=fake GENERATOR=fake LOOP_REASONER=fake` runs fully offline (deterministic, no creds); set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for the real Workers AI embedder + reranker + generator + loop reasoner.
 
-The workbench page at `/` is the M2 answer-card surface: ask a question, get a rendered card — the grounded answer, each verified claim expandable to its cited passage with the quote marked and a link to the official source text, an **impact view** of which register clauses the cited law touches, and the route badge (`path: cheap|complex`). It calls `POST /api/answer`, which runs the same gate-aware pipeline in the Worker over `env.AI` **binding** adapters and assembles the card payload server-side. Set `FAKE_AI=1` in `.dev.vars` to run it offline on the deterministic fake adapters (pair with an `EMBEDDER=fake`-indexed store); refusals render as a first-class card, not an error.
+The workbench page at `/` is the M2 answer-card surface: ask a question, get a rendered card — the grounded answer, each verified claim expandable to its cited passage with the quote marked and a link to the official source text, an **impact view** of which register clauses the cited law touches, and the route badge (`path: cheap|complex`). It calls `POST /api/answer`, which runs the same gate-aware pipeline in the Worker over `env.AI` **binding** adapters and assembles the card payload server-side (the register itself is read from Postgres — seed it once with `pnpm run seed:register`). Set `FAKE_AI=1` in `.dev.vars` to run it offline on the deterministic fake adapters (pair with an `EMBEDDER=fake`-indexed store); refusals render as a first-class card, not an error.
+
+Conflict rows in the impact view carry the **HITL diff surface** (the centerpiece loop's steps 3–6): **Propose fix** calls `POST /api/propose`, which fetches the row's controlling-law text by citation from the indexed corpus (server-grounded — never client-supplied evidence) and has the model draft a _minimal_ revision; the diff card shows the word-level change, the `conflict → conforms` status transition it carries, the rationale, and the law it is grounded in (expandable passages + official source links). **Accept** (`POST /api/decide`) writes the revision to the register through a before-state-checked update — a stale proposal or double-accept is refused with a 409, and **reject writes nothing**. The next question's impact view reflects the accepted change; the audit record of each decision is the next slice.
 
 The M1 ingest slice has its own corpus → chunks pipeline:
 

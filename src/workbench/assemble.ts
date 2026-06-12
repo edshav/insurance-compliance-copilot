@@ -61,6 +61,7 @@ export function assemblePayload(
     })),
     passages,
     impact: matchImpact(claimCitationPaths(result.answer.claims), register),
+    artifactId: register.artifactId,
     route,
   }
 }

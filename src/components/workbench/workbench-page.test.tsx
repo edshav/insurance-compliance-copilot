@@ -17,6 +17,7 @@ const answeredPayload: AnswerCardPayload = {
   claims: [],
   passages: [],
   impact: [],
+  artifactId: 'acme-first-party-claims-sop',
   route: { complexity: 'cheap', signals: [], iterations: 1 },
 }
 

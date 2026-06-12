@@ -8,7 +8,19 @@ export { BindingEmbedder } from './embedder/binding'
 export type { RetrievedChunk, SearchHit, EmbeddedVectors } from './store/types'
 export { createPool } from './store/client'
 export { migrate } from './store/migrate'
-export { upsertChunks, denseSearch, sparseSearch } from './store/chunk-store'
+export {
+  upsertChunks,
+  denseSearch,
+  sparseSearch,
+  chunksByCitation,
+} from './store/chunk-store'
+export type { ApplyDiffResult } from './store/register-store'
+export {
+  applyAcceptedDiff,
+  loadRegister,
+  loadRow,
+  seedRegister,
+} from './store/register-store'
 
 export { loadChunks, indexCorpus } from './index-corpus'
 
