@@ -25,5 +25,10 @@
   // In-Worker Workers AI: query embedding (bge-m3) + cheap-path inference / rerank (D11).
   "ai": { "binding": "AI" },
 
+  // FAKE_AI=1 (set it in .dev.vars) runs /api/answer on the deterministic fake
+  // adapters — offline, no billing; pair with an EMBEDDER=fake-indexed store.
+  // Deployed value stays "" (real binding adapters).
+  "vars": { "FAKE_AI": "" },
+
   // After editing bindings, run `pnpm run cf-types` to regenerate the typed env.
 }

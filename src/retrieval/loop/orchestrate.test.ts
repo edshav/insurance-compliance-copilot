@@ -4,6 +4,7 @@ import type { RetrievedChunk } from '../store/types'
 import type { FusedHit } from '../retrieve/rrf'
 import type { GroundedAnswer } from '../generate/types'
 import type { LoopReasoner } from './reasoner/types'
+import { FakeLoopReasoner } from './reasoner/fake'
 import { answerQuestion } from './orchestrate'
 
 function hit(chunkId: string, rerankScore = 0.9): FusedHit {
@@ -229,5 +230,64 @@ describe('answerQuestion', () => {
     expect(out.answer).toEqual(refusal)
     expect(out.route.complexity).toBe('complex')
     expect(out.iterations).toBe(1)
+  })
+})
+
+const evidenceHit = (chunkId: string, score: number): FusedHit => ({
+  chunk: {
+    chunkId,
+    corpus: 'ca',
+    instrument: '10 CCR',
+    section: '2695.5',
+    subsectionPath: ['e'],
+    citation: '10 CCR § 2695.5(e)',
+    heading: null,
+    contextPrefix: 'ctx',
+    body: `body of ${chunkId}`,
+    charCount: 16,
+    source: {
+      url: `https://law.test/${chunkId}`,
+      retrievedDate: '2026-06-01',
+      instrument: '10 CCR',
+      sectionLabel: '§ 2695.5',
+      sourceDocVersion: 'v1',
+    },
+  },
+  rank: 1,
+  rrfScore: 0.5,
+  arms: ['dense'],
+  rerankScore: score,
+})
+
+describe('evidence passages on the result', () => {
+  const answered: GroundedAnswer = { kind: 'answered', answer: 'a', claims: [] }
+
+  it('cheap path returns the retrieved hits as passages', async () => {
+    const hits = [evidenceHit('c1', 2), evidenceHit('c2', 1)]
+    const result = await answerQuestion(
+      'what is the acknowledgement deadline?',
+      {
+        retrieve: async () => hits,
+        generate: async () => answered,
+        reasoner: new FakeLoopReasoner(),
+      },
+    )
+    expect(result.passages.map((p) => p.chunkId)).toEqual(['c1', 'c2'])
+    expect(result.passages[0].sourceUrl).toBe('https://law.test/c1')
+  })
+
+  it('loop path returns the capped accumulated evidence handed to generate', async () => {
+    const result = await answerQuestion(
+      'Compare 2695.5 versus 2695.7 deadlines',
+      {
+        retrieve: async () => [evidenceHit('low', 1), evidenceHit('high', 2)],
+        generate: async () => answered,
+        reasoner: new FakeLoopReasoner({ mode: 'decompose' }),
+      },
+      { contextCap: 1 },
+    )
+    // cap bites: two hits accumulated, only the best-scored survives
+    expect(result.passages.map((p) => p.chunkId)).toEqual(['high'])
+    expect(result.passages[0].sourceUrl).toBe('https://law.test/high')
   })
 })

@@ -12,6 +12,7 @@ const ctx: GenerationContext = {
       heading: null,
       text: 'The insurer shall respond within fifteen calendar days.',
       rerankScore: 0.9,
+      sourceUrl: 'https://law.test/c1',
     },
   ],
 }

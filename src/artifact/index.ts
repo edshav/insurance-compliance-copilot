@@ -9,3 +9,4 @@ export type {
   RegisterRow,
   ComplianceRegister,
 } from './register-schema'
+export { acmeRegister } from './seed'
