@@ -1,5 +1,5 @@
 import type { Pool, QueryResultRow } from 'pg'
-import type { Chunk } from '#/shared'
+import type { Chunk, CitationPath } from '#/shared'
 import type { EmbeddedVectors, RetrievedChunk, SearchHit } from './types'
 
 const vecToSql = (v: number[]): string => `[${v.join(',')}]`
@@ -133,6 +133,37 @@ export async function denseSearch(
     [vecToSql(queryVec), embedder, k],
   )
   return toHits(rows, (r) => 1 - Number(r.distance))
+}
+
+/** a is a (non-strict) prefix of b. */
+const isPrefix = (a: string[], b: string[]): boolean =>
+  a.length <= b.length && a.every((seg, i) => seg === b[i])
+
+/**
+ * Exact structured lookup (no retrieval fuzziness): the chunks covering one
+ * citation — the cited node's subtree plus its broader parent chunks (the
+ * bidirectional prefix rule matchImpact uses). Grounds the HITL diff proposer
+ * in the law a register row names. Deterministic order, capped.
+ */
+export async function chunksByCitation(
+  pool: Pool,
+  path: CitationPath,
+  cap = 6,
+): Promise<RetrievedChunk[]> {
+  const { rows } = await pool.query<ChunkRow>(
+    `SELECT ${SELECT_COLS} FROM chunks c
+      WHERE c.corpus = $1 AND c.instrument = $2 AND c.section = $3
+      ORDER BY c.subsection_path, c.chunk_id`,
+    [path.jurisdiction.toLowerCase(), path.instrument, path.section],
+  )
+  return rows
+    .map(rowToChunk)
+    .filter(
+      (c) =>
+        isPrefix(path.subsectionPath, c.subsectionPath) ||
+        isPrefix(c.subsectionPath, path.subsectionPath),
+    )
+    .slice(0, cap)
 }
 
 /** Full-text (BM25-style) search over the generated tsvector. */
