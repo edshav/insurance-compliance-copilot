@@ -368,6 +368,17 @@ Replaces rootless Podman with **Colima** (a Lima VM running upstream `dockerd`) 
 
 **Caveat (accepted for the demo tier).** With no auth anywhere (M3 hardening), a crafted "proposal" could be self-accepted via `/api/decide`; the slice-4 audit record is the accountability tier, and signing/persisting proposals server-side remains the hardening option if it is ever needed.
 
+## D25 — M2 audit record: append-only trail, atomic with the write · DECIDED · 2026-06-12
+
+**Decision.** Every HITL decision (D6, killer-action step 6) is recorded in an append-only `audit_records` table. Design doc: [2026-06-12-m2-audit-record-design.md](docs/superpowers/specs/2026-06-12-m2-audit-record-design.md).
+
+- **Recorded atomically with the write.** `recordDecision` runs the accept's before-state-conditioned UPDATE and the audit INSERT in **one transaction** — a mutated register always carries exactly one audit row, or nothing is written (stale/missing roll back with no audit row). Reject is one append-only INSERT, the register untouched. Recorded outcomes are accept-that-applied + every reject; a stale (409) / missing (404) accept writes nothing.
+- **The decided diff is stored whole as `jsonb`** and re-validated through `clauseDiffSchema` on read (the slice-1 "loud, never silent" rule on the trail). No flattened columns and no denormalized register fields: identity is `(artifact_id, row_id)`, the register is the source of truth, ordering is `created_at DESC`. FK'd only to `register_artifacts` — history outlives a mutated/removed row.
+- **`POST /api/decide` returns the new entry** (the UI prepends it, no refetch); **`GET /api/audit?artifactId&rowId`** serves the per-row trail; a **Decision history** disclosure renders under each conflict row beside ProposeFix.
+- **`actor` is a reserved bare nullable column**, inserted NULL and unprojected — irrecoverable later, so the column exists before the decisions it will describe; wired through schema/API/UI when M3 auth lands, no migration.
+
+**Rejected.** A separate post-write audit INSERT from the route (a crash between the UPDATE and the INSERT would leave a mutated register with no audit row — the wrong failure mode for a compliance trail); flattened diff columns (a `ClauseDiff` field would force a table migration; the audit table is never queried by a diff's internals); a denormalized `clause_ref` (immutable here → recoverable by join; pure duplication + a source-of-truth trap); threading `actor` through the API while it is always null (premature — but the column is irrecoverable later, so it is reserved now).
+
 ---
 
 ## First-build-task resolutions (current-docs pass)
