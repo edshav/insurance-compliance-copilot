@@ -56,6 +56,7 @@ export const Route = createFileRoute('/api/answer')({
             FakeLoopReasoner,
             FakeReranker,
             generateAnswer,
+            loadRegister,
             retrieve,
           } = await import('#/retrieval')
           const { assemblePayload } = await import('#/workbench')
@@ -78,14 +79,21 @@ export const Route = createFileRoute('/api/answer')({
 
           const pool = createPool(env.HYPERDRIVE.connectionString)
           try {
+            // The DB register, not the bundled fixture: accepted diffs must be
+            // visible in the next answer's impact view. Unseeded is a setup
+            // error, surfaced loudly — never a silent fallback to the seed.
+            const register = await loadRegister(pool, acmeRegister.artifactId)
+            if (register === null) {
+              throw new Error(
+                `register "${acmeRegister.artifactId}" is not seeded — run \`pnpm run db:migrate\` then \`pnpm run seed:register\``,
+              )
+            }
             const result = await answerQuestion(question, {
               retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
               generate: (q, hits) => generateAnswer(q, hits, { generator }),
               reasoner,
             })
-            return Response.json(
-              assemblePayload(question, result, acmeRegister),
-            )
+            return Response.json(assemblePayload(question, result, register))
           } finally {
             await pool.end()
           }
