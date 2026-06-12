@@ -2,7 +2,7 @@
 // Type-only imports from #/retrieval — its index re-exports pg-backed runtime;
 // type imports erase, keeping this domain client-bundle-safe.
 import type { RefusalReason } from '#/retrieval'
-import type { ClauseDiff, ConformanceStatus } from '#/artifact'
+import type { AuditRecord, ClauseDiff, ConformanceStatus } from '#/artifact'
 import type { DiffSegment } from './text-diff'
 
 /** One evidence passage as the card renders it ("cited passage + source link"). */
@@ -103,4 +103,10 @@ export type DecideResponse = {
     clauseText: string
     status: ConformanceStatus
   }
+  // Present on every 200 decide (accept-applied or reject) — the just-created
+  // audit entry, prepended client-side into the row's Decision history.
+  audit: AuditRecord
 }
+
+/** One register row's decision history, newest first (GET /api/audit). */
+export type AuditTrailResponse = { records: AuditRecord[] }

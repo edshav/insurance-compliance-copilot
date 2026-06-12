@@ -12,3 +12,5 @@ export type {
 export { acmeRegister } from './seed'
 export { clauseDiffSchema } from './diff'
 export type { ClauseDiff } from './diff'
+export { auditRecordSchema } from './audit'
+export type { AuditRecord } from './audit'

@@ -14,11 +14,17 @@ export {
   sparseSearch,
   chunksByCitation,
 } from './store/chunk-store'
-export type { ApplyDiffResult } from './store/register-store'
+export type {
+  ApplyDiffResult,
+  RecordDecisionInput,
+  RecordDecisionResult,
+} from './store/register-store'
 export {
   applyAcceptedDiff,
+  loadAuditTrail,
   loadRegister,
   loadRow,
+  recordDecision,
   seedRegister,
 } from './store/register-store'
 

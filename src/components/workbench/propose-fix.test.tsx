@@ -116,11 +116,22 @@ describe('ProposeFix', () => {
   })
 
   it('reject posts the diff and confirms nothing was written', async () => {
+    const rejectAudit = {
+      id: 'aud-rej-1',
+      decision: 'reject' as const,
+      applied: false,
+      createdAt: '2026-06-12T13:58:00.000Z',
+      diff: proposed.diff,
+    }
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(proposed))
       .mockResolvedValueOnce(
-        jsonResponse({ decision: 'reject', applied: false }),
+        jsonResponse({
+          decision: 'reject',
+          applied: false,
+          audit: rejectAudit,
+        }),
       )
     vi.stubGlobal('fetch', fetchMock)
     renderFix()
@@ -205,5 +216,87 @@ describe('ProposeFix', () => {
     fireEvent.click(await screen.findByRole('button', { name: /accept/i }))
     expect(await screen.findByText(/decision not recorded/i)).toBeDefined()
     expect(screen.getByText(/Recording the decision failed/i)).toBeDefined()
+  })
+
+  it('prepends the returned audit record into the row trail cache on accept', async () => {
+    const audit = {
+      id: 'aud-1',
+      decision: 'accept' as const,
+      applied: true,
+      createdAt: '2026-06-12T14:03:00.000Z',
+      diff: proposed.diff,
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(proposed))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          decision: 'accept',
+          applied: true,
+          row: {
+            rowId: 'ack-timeline',
+            clauseRef: '§1.2 Claim acknowledgement',
+            clauseText: proposed.diff.after.clauseText,
+            status: 'conforms',
+          },
+          audit,
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    const client = new QueryClient()
+    render(
+      <QueryClientProvider client={client}>
+        <ProposeFix
+          artifactId="acme-first-party-claims-sop"
+          rowId="ack-timeline"
+        />
+      </QueryClientProvider>,
+    )
+    propose()
+    fireEvent.click(await screen.findByRole('button', { name: /accept/i }))
+    await screen.findByText(/written to the register/i)
+    expect(
+      client.getQueryData([
+        'audit',
+        'acme-first-party-claims-sop',
+        'ack-timeline',
+      ]),
+    ).toEqual([audit])
+  })
+
+  it('prepends the returned audit record into the row trail cache on reject', async () => {
+    const audit = {
+      id: 'aud-rej-1',
+      decision: 'reject' as const,
+      applied: false,
+      createdAt: '2026-06-12T13:58:00.000Z',
+      diff: proposed.diff,
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(proposed))
+      .mockResolvedValueOnce(
+        jsonResponse({ decision: 'reject', applied: false, audit }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    const client = new QueryClient()
+    render(
+      <QueryClientProvider client={client}>
+        <ProposeFix
+          artifactId="acme-first-party-claims-sop"
+          rowId="ack-timeline"
+        />
+      </QueryClientProvider>,
+    )
+    propose()
+    fireEvent.click(await screen.findByRole('button', { name: /^reject/i }))
+    await screen.findByText(/rejected — nothing was written/i)
+    expect(
+      client.getQueryData([
+        'audit',
+        'acme-first-party-claims-sop',
+        'ack-timeline',
+      ]),
+    ).toEqual([audit])
   })
 })

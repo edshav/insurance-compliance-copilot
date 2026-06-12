@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '#/components/ui/alert'
 import { Badge } from '#/components/ui/badge'
@@ -7,7 +7,12 @@ import { Button } from '#/components/ui/button'
 import { Skeleton } from '#/components/ui/skeleton'
 import { DiffCard } from './diff-card'
 import { STATUS_CLASS, STATUS_LABEL } from './status'
-import type { ClauseDiff, DecideResponse, ProposeResponse } from '#/workbench'
+import type {
+  AuditRecord,
+  ClauseDiff,
+  DecideResponse,
+  ProposeResponse,
+} from '#/workbench'
 
 class HttpError extends Error {
   constructor(
@@ -83,8 +88,21 @@ export function ProposeFix({
   artifactId: string
   rowId: string
 }) {
+  const queryClient = useQueryClient()
   const propose = useMutation({ mutationFn: postPropose })
-  const decide = useMutation({ mutationFn: postDecide })
+  const decide = useMutation({
+    mutationFn: postDecide,
+    // The decide response carries the authoritative new entry; prepend it into
+    // the row's Decision-history cache so it shows without a refetch (accept and
+    // reject both record). Seeds [audit] if the trail wasn't loaded yet — the
+    // panel refetches the full list from the DB when it is next opened.
+    onSuccess: (data) => {
+      queryClient.setQueryData<AuditRecord[]>(
+        ['audit', artifactId, rowId],
+        (old) => (old ? [data.audit, ...old] : [data.audit]),
+      )
+    },
+  })
 
   // Reset both mutations when the rowId changes so stale propose/decide state
   // from a previous answer session is not shown for the same row key.

@@ -1,6 +1,7 @@
 // Public surface for the workbench domain (#/workbench).
 export type {
   AnswerCardPayload,
+  AuditTrailResponse,
   CardClaim,
   CardPassage,
   CardRoute,
@@ -13,7 +14,7 @@ export type {
   ProposeResponse,
 } from './types'
 // Re-exported so components import one domain for all card-rendering types.
-export type { ClauseDiff, ConformanceStatus } from '#/artifact'
+export type { AuditRecord, ClauseDiff, ConformanceStatus } from '#/artifact'
 export type { DiffSegment } from './text-diff'
 export { matchImpact } from './impact'
 export { assemblePayload } from './assemble'

@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D24), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is underway** — the compliance-artifact schema, the generative-UI answer cards, and the **HITL diff propose + accept/reject surface** have landed; the audit record is next. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D25), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is underway** — the compliance-artifact schema, the generative-UI answer cards, and the **HITL diff propose + accept/reject surface**, and an **append-only audit trail of each decision** have landed; MCP tool exposure is next. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
@@ -103,7 +103,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Structured compliance-artifact schema (register row / SOP clause)
   - [x] Generative-UI answer cards (cited passage + source links + impact view)
   - [x] HITL diff propose + accept/reject surface
-  - [ ] Audit record (change + citations + decision)
+  - [x] Audit record (change + citations + decision)
   - [ ] MCP tool exposure
 - **M3 — Evals + hardening:** error-analysis on real traces → golden set → faithfulness/citation metrics → CI gate; tracing, rate limiting, error handling.
   - [ ] Error-analysis on real traces (20–50, failure-mode clustering)
@@ -120,7 +120,7 @@ This checklist is the **single source of truth for build progress** — slices a
 
 ## Local development
 
-The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is complete; M2 is underway** — the compliance-artifact schema, the answer cards, and the HITL diff surface have landed; the audit record is next. See the [Roadmap](#roadmap) for live status.
+The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is complete; M2 is underway** — the compliance-artifact schema, the answer cards, the HITL diff surface, and the audit record have landed; MCP tool exposure is next. See the [Roadmap](#roadmap) for live status.
 
 ```sh
 pnpm install        # also installs the Lefthook git hooks (pre-commit + pre-push)
@@ -144,7 +144,7 @@ Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates 
 
 The workbench page at `/` is the M2 answer-card surface: ask a question, get a rendered card — the grounded answer, each verified claim expandable to its cited passage with the quote marked and a link to the official source text, an **impact view** of which register clauses the cited law touches, and the route badge (`path: cheap|complex`). It calls `POST /api/answer`, which runs the same gate-aware pipeline in the Worker over `env.AI` **binding** adapters and assembles the card payload server-side (the register itself is read from Postgres — seed it once with `pnpm run seed:register`). Set `FAKE_AI=1` in `.dev.vars` to run it offline on the deterministic fake adapters (pair with an `EMBEDDER=fake`-indexed store); refusals render as a first-class card, not an error.
 
-Conflict rows in the impact view carry the **HITL diff surface** (the centerpiece loop's steps 3–6): **Propose fix** calls `POST /api/propose`, which fetches the row's controlling-law text by citation from the indexed corpus (server-grounded — never client-supplied evidence) and has the model draft a _minimal_ revision; the diff card shows the word-level change, the `conflict → conforms` status transition it carries, the rationale, and the law it is grounded in (expandable passages + official source links). **Accept** (`POST /api/decide`) writes the revision to the register through a before-state-checked update — a stale proposal or double-accept is refused with a 409, and **reject writes nothing**. The next question's impact view reflects the accepted change; the audit record of each decision is the next slice.
+Conflict rows in the impact view carry the **HITL diff surface** (the centerpiece loop's steps 3–6): **Propose fix** calls `POST /api/propose`, which fetches the row's controlling-law text by citation from the indexed corpus (server-grounded — never client-supplied evidence) and has the model draft a _minimal_ revision; the diff card shows the word-level change, the `conflict → conforms` status transition it carries, the rationale, and the law it is grounded in (expandable passages + official source links). **Accept** (`POST /api/decide`) writes the revision to the register through a before-state-checked update — a stale proposal or double-accept is refused with a 409, and **reject writes nothing**. The next question's impact view reflects the accepted change. Each decision (accept or reject) is appended to a per-row **Decision history**: `POST /api/decide` records it atomically with the write (reject records too, writing nothing) and returns the entry, and `GET /api/audit?artifactId&rowId` serves the trail, newest first.
 
 The M1 ingest slice has its own corpus → chunks pipeline:
 

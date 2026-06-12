@@ -1,11 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-// The HITL decision (D6 — nothing is written without it). The client
-// round-trips the structured ClauseDiff; accept applies it via one
-// before-state-conditioned UPDATE (the optimistic-concurrency token the human
-// actually reviewed), so a stale proposal or a double-accept is a 409, never a
-// blind overwrite. Reject touches nothing. The diff is zod-validated inside
-// the dynamic import (no schema dep in the route tree).
+// The HITL decision (D6 — nothing is written without it), now recorded as an
+// append-only audit entry (slice 6). The client round-trips the structured
+// ClauseDiff; accept applies it AND writes its audit row in one transaction
+// (the optimistic-concurrency token the human reviewed) — a stale proposal or
+// double-accept is a 409, never a blind overwrite, and writes no audit row.
+// Reject writes nothing to the register but records the decision. The diff is
+// zod-validated inside the dynamic import (no schema dep in the route tree).
 
 export const Route = createFileRoute('/api/decide')({
   server: {
@@ -60,16 +61,11 @@ export const Route = createFileRoute('/api/decide')({
             )
           }
 
-          if (decision === 'reject') {
-            // Recorded as an audit event in the next slice; nothing written.
-            return Response.json({ decision, applied: false })
-          }
-
           const { env } = await import('cloudflare:workers')
-          const { applyAcceptedDiff, createPool } = await import('#/retrieval')
+          const { createPool, recordDecision } = await import('#/retrieval')
           const pool = createPool(env.HYPERDRIVE.connectionString)
           try {
-            const result = await applyAcceptedDiff(pool, diff)
+            const result = await recordDecision(pool, { decision, diff })
             if (result.outcome === 'missing') {
               return Response.json(
                 { error: 'Unknown register row.' },
@@ -85,8 +81,15 @@ export const Route = createFileRoute('/api/decide')({
                 { status: 409 },
               )
             }
+            if (result.outcome === 'recorded') {
+              return Response.json({
+                decision: 'reject',
+                applied: false,
+                audit: result.audit,
+              })
+            }
             return Response.json({
-              decision,
+              decision: 'accept',
               applied: true,
               row: {
                 rowId: result.row.id,
@@ -94,6 +97,7 @@ export const Route = createFileRoute('/api/decide')({
                 clauseText: result.row.clauseText,
                 status: result.row.status,
               },
+              audit: result.audit,
             })
           } finally {
             await pool.end()
