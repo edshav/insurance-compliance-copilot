@@ -8,45 +8,7 @@ import {
 } from '#/components/ui/collapsible'
 import type { DiffCardPayload } from '#/workbench'
 import { STATUS_CLASS, STATUS_LABEL } from './status'
-
-/** The reviewable change: word-level diff with semantic <del>/<ins>. */
-function TextDiff({ segments }: { segments: DiffCardPayload['textDiff'] }) {
-  return (
-    <p className="text-sm leading-relaxed">
-      {segments.map((s, i) => {
-        // Separator space stays OUTSIDE del/ins so each element holds exactly
-        // the changed words (cleaner semantics and screen-reader output).
-        const space = i > 0 ? ' ' : ''
-        if (s.type === 'del') {
-          return (
-            <span key={i}>
-              {space}
-              <del className="rounded-sm bg-destructive/10 px-0.5 text-destructive">
-                {s.text}
-              </del>
-            </span>
-          )
-        }
-        if (s.type === 'ins') {
-          return (
-            <span key={i}>
-              {space}
-              <ins className="rounded-sm bg-emerald-600/15 px-0.5 no-underline text-emerald-700 dark:text-emerald-400">
-                {s.text}
-              </ins>
-            </span>
-          )
-        }
-        return (
-          <span key={i}>
-            {space}
-            {s.text}
-          </span>
-        )
-      })}
-    </p>
-  )
-}
+import { TextDiff } from './text-diff-view'
 
 /**
  * The HITL diff surface (D6): the proposed minimal change to one register
