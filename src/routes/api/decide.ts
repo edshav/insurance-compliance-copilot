@@ -44,6 +44,22 @@ export const Route = createFileRoute('/api/decide')({
           }
           const diff = parsed.data
 
+          // Enforce the one sanctioned transition (conflict → conforms) for
+          // both accept and reject: any other before/after pair is a
+          // schema-valid diff the propose path can never produce.
+          if (
+            diff.before.status !== 'conflict' ||
+            diff.after.status !== 'conforms'
+          ) {
+            return Response.json(
+              {
+                error:
+                  'A proposed fix can only move a conflict row to conforms.',
+              },
+              { status: 422 },
+            )
+          }
+
           if (decision === 'reject') {
             // Recorded as an audit event in the next slice; nothing written.
             return Response.json({ decision, applied: false })

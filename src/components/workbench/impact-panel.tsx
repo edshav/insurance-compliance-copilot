@@ -1,19 +1,7 @@
 import { Badge } from '#/components/ui/badge'
 import { ProposeFix } from './propose-fix'
-import type { ConformanceStatus, ImpactRow } from '#/workbench'
-
-const STATUS_LABEL: Record<ConformanceStatus, string> = {
-  conflict: 'Conflict',
-  conforms: 'Conforms',
-  not_assessed: 'Not assessed',
-}
-
-const STATUS_CLASS: Record<ConformanceStatus, string> = {
-  conflict: 'border-destructive/40 bg-destructive/10 text-destructive',
-  conforms:
-    'border-emerald-600/40 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400',
-  not_assessed: 'border-border bg-muted text-muted-foreground',
-}
+import type { ImpactRow } from '#/workbench'
+import { STATUS_CLASS, STATUS_LABEL } from './status'
 
 const PRECISION_LABEL: Record<
   ImpactRow['matches'][number]['precision'],

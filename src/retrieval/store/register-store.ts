@@ -103,7 +103,7 @@ export async function loadRegister(
   const a = art.rows[0]
   const rows = await pool.query<RegisterRowRow>(
     `SELECT ${ROW_COLS} FROM register_rows
-      WHERE artifact_id = $1 ORDER BY position`,
+      WHERE artifact_id = $1 ORDER BY position, row_id`,
     [artifactId],
   )
   return complianceRegisterSchema.parse({
@@ -148,7 +148,7 @@ export async function applyAcceptedDiff(
 ): Promise<ApplyDiffResult> {
   const { rows } = await pool.query<RegisterRowRow>(
     `UPDATE register_rows
-        SET clause_text = $1, status = $2, updated_at = now()
+        SET clause_text = $1, status = $2, notes = NULL, updated_at = now()
       WHERE artifact_id = $3 AND row_id = $4
         AND clause_text = $5 AND status = $6
       RETURNING ${ROW_COLS}`,

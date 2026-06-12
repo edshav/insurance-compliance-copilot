@@ -139,6 +139,19 @@ export async function denseSearch(
 const isPrefix = (a: string[], b: string[]): boolean =>
   a.length <= b.length && a.every((seg, i) => seg === b[i])
 
+/** Numeric-aware subsection-path compare so '2' sorts before '10' (Postgres
+ *  text[] ordering is lexicographic and would sort '10' < '2'). */
+function compareSubsectionPath(a: string[], b: string[]): number {
+  const len = Math.min(a.length, b.length)
+  for (let i = 0; i < len; i++) {
+    const ai = parseInt(a[i], 10)
+    const bi = parseInt(b[i], 10)
+    const cmp = !isNaN(ai) && !isNaN(bi) ? ai - bi : a[i].localeCompare(b[i])
+    if (cmp !== 0) return cmp
+  }
+  return a.length - b.length
+}
+
 /**
  * Exact structured lookup (no retrieval fuzziness): the chunks covering one
  * citation — the cited node's subtree plus its broader parent chunks (the
@@ -163,6 +176,7 @@ export async function chunksByCitation(
         isPrefix(path.subsectionPath, c.subsectionPath) ||
         isPrefix(c.subsectionPath, path.subsectionPath),
     )
+    .sort((a, b) => compareSubsectionPath(a.subsectionPath, b.subsectionPath))
     .slice(0, cap)
 }
 

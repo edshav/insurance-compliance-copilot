@@ -26,19 +26,25 @@ export class BindingDiffProposer implements DiffProposer {
   async propose(ctx: ProposeContext): Promise<RawProposal> {
     const base = buildProposeMessages(ctx)
     let lastErr: unknown
+    let failedResponse = ''
     for (let attempt = 0; attempt < 2; attempt++) {
       const messages =
         attempt === 0
           ? base
-          : [...base, { role: 'user' as const, content: REPAIR_NOTE }]
+          : [
+              ...base,
+              // Show the model what it actually returned so the repair turn
+              // has concrete context — the most common failure is truncation
+              // at max_tokens, and the model can see exactly where it cut off.
+              { role: 'assistant' as const, content: failedResponse },
+              { role: 'user' as const, content: REPAIR_NOTE },
+            ]
       const out = (await this.ai.run(this.id, {
         messages,
         response_format: {
           type: 'json_schema',
           json_schema: PROPOSE_JSON_SCHEMA,
         },
-        // A revised clause + short rationale is small; truncated JSON fails the
-        // parse and lands in the repair retry rather than a corrupt proposal.
         max_tokens: 1024,
         temperature: 0.1,
       })) as WorkersAiProposeResponse
@@ -46,6 +52,8 @@ export class BindingDiffProposer implements DiffProposer {
         return parseProposal(out)
       } catch (err) {
         lastErr = err
+        const raw = out.result?.response ?? out.response
+        failedResponse = typeof raw === 'string' ? raw : JSON.stringify(raw)
       }
     }
     throw new Error(

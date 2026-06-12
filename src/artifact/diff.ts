@@ -5,7 +5,10 @@ import { conformanceStatusSchema } from './register-schema'
 
 /** One side of the diff: the row fields a clause-level change touches. */
 const rowStateSchema = z.object({
-  clauseText: z.string().min(1),
+  // trim() strips accidental leading/trailing whitespace from client payloads;
+  // max(800) matches assembleDiffPayload's MAX_CLAUSE_CHARS so /api/decide
+  // rejects the same oversized revisions that the propose path would block.
+  clauseText: z.string().trim().min(1).max(800),
   status: conformanceStatusSchema,
 })
 
@@ -23,11 +26,20 @@ export const clauseDiffSchema = z
     citations: z.array(citationPathSchema),
     rationale: z.string().min(1),
   })
-  // A diff must change the clause text — status-only changes are a later need.
-  .refine((d) => d.after.clauseText !== d.before.clauseText, {
-    message: 'after.clauseText must differ from before.clauseText',
-    path: ['after', 'clauseText'],
-  })
+  // A diff must change the clause text (status-only changes are a later need).
+  // Normalise internal whitespace before comparing so a revision that only
+  // collapses double-spaces is rejected here rather than silently accepted and
+  // written with bytes the human never reviewed.
+  .refine(
+    (d) => {
+      const norm = (s: string) => s.replace(/\s+/g, ' ')
+      return norm(d.after.clauseText) !== norm(d.before.clauseText)
+    },
+    {
+      message: 'after.clauseText must differ from before.clauseText',
+      path: ['after', 'clauseText'],
+    },
+  )
   // The register's assessed ⇒ cited invariant, applied to the proposed state:
   // a diff that lands on conforms/conflict must ground itself in ≥1 citation.
   .refine((d) => d.after.status === 'not_assessed' || d.citations.length >= 1, {

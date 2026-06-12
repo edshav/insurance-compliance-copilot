@@ -36,7 +36,9 @@ export function assembleDiffPayload(
   raw: RawProposal,
   lawPassages: CardPassage[],
 ): ProposeResponse {
-  const revised = raw.revisedClauseText.trim()
+  // normalize() trims and collapses internal whitespace so the text the human
+  // reviews in the DiffCard is byte-identical to what is written on accept.
+  const revised = normalize(raw.revisedClauseText)
   const rationale = raw.rationale.trim()
   if (
     revised.length === 0 ||

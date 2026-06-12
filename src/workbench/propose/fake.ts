@@ -34,8 +34,11 @@ export class FakeDiffProposer implements DiffProposer {
         rationale: 'fake: no passages provided',
       }
     }
-    const lawNum = top.text.match(/\d+/)?.[0]
-    const clauseNum = ctx.clauseText.match(/\d+/)?.[0]
+    // Match a number immediately before a time unit so cross-references like
+    // '2695.7(b)(4)' are skipped — section numbers precede a period, not 'days'.
+    const timeNumRe = /\b(\d+)\)?\s+(?:calendar\s+)?days?\b/i
+    const lawNum = top.text.match(timeNumRe)?.[1]
+    const clauseNum = ctx.clauseText.match(timeNumRe)?.[1]
     if (lawNum && clauseNum && lawNum !== clauseNum) {
       return {
         revisedClauseText: ctx.clauseText.replace(clauseNum, lawNum),

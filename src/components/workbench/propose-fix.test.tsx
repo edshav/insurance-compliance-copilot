@@ -169,7 +169,7 @@ describe('ProposeFix', () => {
     expect(screen.getByRole('button', { name: /try again/i })).toBeDefined()
   })
 
-  it('surfaces a stale-accept conflict from the decide route', async () => {
+  it('surfaces a stale-accept conflict with a "Proposal outdated" title', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(proposed))
@@ -183,8 +183,27 @@ describe('ProposeFix', () => {
     renderFix()
     propose()
     fireEvent.click(await screen.findByRole('button', { name: /accept/i }))
+    expect(await screen.findByText(/proposal outdated/i)).toBeDefined()
     expect(
-      await screen.findByText(/clause changed since this proposal/i),
+      screen.getByText(/clause changed since this proposal/i),
     ).toBeDefined()
+    expect(
+      screen.getByRole('button', { name: /propose a fresh fix/i }),
+    ).toBeDefined()
+  })
+
+  it('surfaces a generic decide error with a "Decision not recorded" title', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(proposed))
+      .mockResolvedValueOnce(
+        jsonResponse({ error: 'Recording the decision failed.' }, 500),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    renderFix()
+    propose()
+    fireEvent.click(await screen.findByRole('button', { name: /accept/i }))
+    expect(await screen.findByText(/decision not recorded/i)).toBeDefined()
+    expect(screen.getByText(/Recording the decision failed/i)).toBeDefined()
   })
 })

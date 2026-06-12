@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '#/components/ui/alert'
@@ -5,14 +6,28 @@ import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Skeleton } from '#/components/ui/skeleton'
 import { DiffCard } from './diff-card'
+import { STATUS_CLASS, STATUS_LABEL } from './status'
 import type { ClauseDiff, DecideResponse, ProposeResponse } from '#/workbench'
+
+class HttpError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+    this.name = 'HttpError'
+  }
+}
 
 async function readJsonOrThrow<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as {
       error?: string
     } | null
-    throw new Error(body?.error ?? `Request failed (${res.status})`)
+    throw new HttpError(
+      body?.error ?? `Request failed (${res.status})`,
+      res.status,
+    )
   }
   return (await res.json()) as T
 }
@@ -71,6 +86,13 @@ export function ProposeFix({
   const propose = useMutation({ mutationFn: postPropose })
   const decide = useMutation({ mutationFn: postDecide })
 
+  // Reset both mutations when the rowId changes so stale propose/decide state
+  // from a previous answer session is not shown for the same row key.
+  useEffect(() => {
+    propose.reset()
+    decide.reset()
+  }, [rowId]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const retry = () => {
     decide.reset()
     propose.mutate({ artifactId, rowId })
@@ -87,9 +109,9 @@ export function ProposeFix({
           <p className="text-sm">{decide.data.row.clauseText}</p>
           <Badge
             variant="outline"
-            className="border-emerald-600/40 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400"
+            className={STATUS_CLASS[decide.data.row.status]}
           >
-            Conforms
+            {STATUS_LABEL[decide.data.row.status]}
           </Badge>
         </div>
       )
@@ -102,10 +124,18 @@ export function ProposeFix({
   }
 
   if (decide.isError) {
+    // 409 = the before-state no longer matches (stale proposal or concurrent
+    // edit) — re-proposing is the correct recovery.
+    // Other errors (5xx, network): the write may or may not have committed;
+    // re-proposing is still the safest recovery path.
+    const isStale =
+      decide.error instanceof HttpError && decide.error.status === 409
     return (
       <Alert variant="destructive">
         <AlertCircle className="size-4" aria-hidden />
-        <AlertTitle>Decision not recorded</AlertTitle>
+        <AlertTitle>
+          {isStale ? 'Proposal outdated' : 'Decision not recorded'}
+        </AlertTitle>
         <AlertDescription className="flex items-center justify-between gap-2">
           <span>{decide.error.message}</span>
           <Button variant="outline" size="sm" onClick={retry}>

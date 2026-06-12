@@ -74,4 +74,48 @@ describe('clauseDiffSchema', () => {
     }
     expect(clauseDiffSchema.safeParse(bad).success).toBe(false)
   })
+
+  it('rejects a whitespace-only after clauseText', () => {
+    expect(
+      clauseDiffSchema.safeParse({
+        ...validDiff,
+        after: { ...validDiff.after, clauseText: '   ' },
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects an after clauseText exceeding 800 chars', () => {
+    expect(
+      clauseDiffSchema.safeParse({
+        ...validDiff,
+        after: { ...validDiff.after, clauseText: 'a'.repeat(801) },
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects a diff whose clauseText differs only in internal whitespace', () => {
+    const doubleSpace = {
+      ...validDiff,
+      after: {
+        ...validDiff.after,
+        // Same words as before but with an extra internal space.
+        clauseText: validDiff.before.clauseText.replace(' ', '  '),
+      },
+    }
+    expect(clauseDiffSchema.safeParse(doubleSpace).success).toBe(false)
+  })
+
+  it('trims leading/trailing whitespace from clauseText before comparing', () => {
+    // A genuine word change with incidental surrounding whitespace must be
+    // accepted (not blocked as 'unchanged').
+    const padded = {
+      ...validDiff,
+      before: { ...validDiff.before, clauseText: '  20 calendar days.  ' },
+      after: { ...validDiff.after, clauseText: '  15 calendar days.  ' },
+    }
+    const result = clauseDiffSchema.safeParse(padded)
+    expect(result.success).toBe(true)
+    // The schema strips the padding.
+    expect(result.data?.after.clauseText).toBe('15 calendar days.')
+  })
 })

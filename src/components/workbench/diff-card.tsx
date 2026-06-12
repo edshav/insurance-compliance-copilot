@@ -6,20 +6,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '#/components/ui/collapsible'
-import type { ConformanceStatus, DiffCardPayload } from '#/workbench'
-
-const STATUS_LABEL: Record<ConformanceStatus, string> = {
-  conflict: 'Conflict',
-  conforms: 'Conforms',
-  not_assessed: 'Not assessed',
-}
-
-const STATUS_CLASS: Record<ConformanceStatus, string> = {
-  conflict: 'border-destructive/40 bg-destructive/10 text-destructive',
-  conforms:
-    'border-emerald-600/40 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400',
-  not_assessed: 'border-border bg-muted text-muted-foreground',
-}
+import type { DiffCardPayload } from '#/workbench'
+import { STATUS_CLASS, STATUS_LABEL } from './status'
 
 /** The reviewable change: word-level diff with semantic <del>/<ins>. */
 function TextDiff({ segments }: { segments: DiffCardPayload['textDiff'] }) {
