@@ -3,7 +3,11 @@ import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import { Pool } from 'pg'
 import { migrate } from './migrate'
 
-export type TestDb = { pool: Pool; stop: () => Promise<void> }
+export type TestDb = {
+  pool: Pool
+  connectionString: string
+  stop: () => Promise<void>
+}
 
 /** Start a throwaway pgvector Postgres, run migrations, return a pool. */
 export async function startTestDb(): Promise<TestDb> {
@@ -15,10 +19,12 @@ export async function startTestDb(): Promise<TestDb> {
   const container: StartedPostgreSqlContainer = await new PostgreSqlContainer(
     'pgvector/pgvector:pg17@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966',
   ).start()
-  const pool = new Pool({ connectionString: container.getConnectionUri() })
+  const connectionString = container.getConnectionUri()
+  const pool = new Pool({ connectionString })
   await migrate(pool)
   return {
     pool,
+    connectionString,
     stop: async () => {
       await pool.end()
       await container.stop()
