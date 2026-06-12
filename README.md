@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D24), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is underway** — the compliance-artifact schema, the generative-UI answer cards, and the **HITL diff propose + accept/reject surface**, and an **append-only audit trail of each decision** have landed; MCP tool exposure is next. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D25), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is underway** — the compliance-artifact schema, the generative-UI answer cards, and the **HITL diff propose + accept/reject surface**, and an **append-only audit trail of each decision** have landed; MCP tool exposure is next. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
