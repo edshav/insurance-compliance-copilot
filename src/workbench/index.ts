@@ -13,7 +13,7 @@ export type {
   ProposeResponse,
 } from './types'
 // Re-exported so components import one domain for all card-rendering types.
-export type { ConformanceStatus } from '#/artifact'
+export type { ClauseDiff, ConformanceStatus } from '#/artifact'
 export type { DiffSegment } from './text-diff'
 export { matchImpact } from './impact'
 export { assemblePayload } from './assemble'

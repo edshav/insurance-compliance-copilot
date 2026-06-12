@@ -1,4 +1,5 @@
 import { Badge } from '#/components/ui/badge'
+import { ProposeFix } from './propose-fix'
 import type { ConformanceStatus, ImpactRow } from '#/workbench'
 
 const STATUS_LABEL: Record<ConformanceStatus, string> = {
@@ -24,8 +25,16 @@ const PRECISION_LABEL: Record<
 }
 
 /** Which SOP clauses the answer's cited law touches; rows arrive pre-sorted
- *  (conflicts first) from matchImpact. */
-export function ImpactPanel({ impact }: { impact: ImpactRow[] }) {
+ *  (conflicts first) from matchImpact. Conflict rows carry the HITL entry
+ *  point: ProposeFix targets the row in the live register by id, so the diff
+ *  is computed against current state, not this answer-time snapshot. */
+export function ImpactPanel({
+  artifactId,
+  impact,
+}: {
+  artifactId: string
+  impact: ImpactRow[]
+}) {
   if (impact.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -54,6 +63,11 @@ export function ImpactPanel({ impact }: { impact: ImpactRow[] }) {
               </li>
             ))}
           </ul>
+          {row.status === 'conflict' ? (
+            <div className="mt-3">
+              <ProposeFix artifactId={artifactId} rowId={row.rowId} />
+            </div>
+          ) : null}
         </li>
       ))}
     </ul>
