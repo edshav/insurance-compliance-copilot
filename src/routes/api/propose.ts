@@ -46,25 +46,25 @@ export const Route = createFileRoute('/api/propose')({
           )
         }
 
-        try {
-          const { env } = await import('cloudflare:workers')
-          const { serviceEnv, proposeForRow } = await import('#/server')
-          const { toDiffCard } = await import('#/workbench')
-          const outcome = await proposeForRow(serviceEnv(env), target)
-          if (!outcome.ok) {
-            const status = outcome.code === 'not_found' ? 404 : 422
-            return Response.json({ error: outcome.message }, { status })
-          }
-          return Response.json(toDiffCard(outcome.result))
-        } catch (err) {
-          // Product surface: log the real error for `wrangler tail`, return a
-          // safe generic message — no stack traces, adapter URLs, or creds.
-          console.error('POST /api/propose failed:', err)
-          return Response.json(
-            { error: 'Proposing a fix failed. Please try again.' },
-            { status: 500 },
-          )
-        }
+        const { runApiRoute, serviceEnv, proposeForRow, jsonError } =
+          await import('#/server')
+        const { toDiffCard } = await import('#/workbench')
+        return runApiRoute({
+          route: '/api/propose',
+          request,
+          failureMessage: 'Proposing a fix failed. Please try again.',
+          limiter: (env) => env.AI_RATE_LIMITER,
+          work: async (env) => {
+            const outcome = await proposeForRow(serviceEnv(env), target)
+            if (!outcome.ok) {
+              return jsonError(
+                outcome.code === 'not_found' ? 'not_found' : 'unprocessable',
+                outcome.message,
+              )
+            }
+            return Response.json(toDiffCard(outcome.result))
+          },
+        })
       },
     },
   },

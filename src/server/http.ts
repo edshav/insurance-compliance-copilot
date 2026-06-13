@@ -5,6 +5,7 @@
 // this module stays loadable in node tests.
 import { activeSpanId, activeTraceId, recordError } from '#/observability'
 import { trace } from '@opentelemetry/api'
+import type { WorkerEnv } from './env'
 import { jsonError } from './errors'
 import { enforceRateLimit } from './rate-limit'
 import type { RateLimiter } from './rate-limit'
@@ -19,7 +20,7 @@ export async function runApiRoute(opts: {
   request: Request
   failureMessage: string
   limiter: (env: RateLimitedEnv) => RateLimiter | undefined
-  work: (env: unknown) => Promise<Response>
+  work: (env: WorkerEnv) => Promise<Response>
 }): Promise<Response> {
   const { env } = await import('cloudflare:workers')
   const ip = opts.request.headers.get('CF-Connecting-IP') ?? 'unknown'
@@ -30,7 +31,7 @@ export async function runApiRoute(opts: {
   )
   if (limited) return limited
   try {
-    return await opts.work(env)
+    return await opts.work(env as WorkerEnv)
   } catch (err) {
     console.error(
       JSON.stringify({

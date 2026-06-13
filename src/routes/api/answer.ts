@@ -41,19 +41,15 @@ export const Route = createFileRoute('/api/answer')({
           )
         }
 
-        try {
-          const { env } = await import('cloudflare:workers')
-          const { serviceEnv, runAnswer } = await import('#/server')
-          return Response.json(await runAnswer(serviceEnv(env), question))
-        } catch (err) {
-          // Product surface: log the real error for `wrangler tail`, return a
-          // safe generic message — no stack traces, adapter URLs, or creds.
-          console.error('POST /api/answer failed:', err)
-          return Response.json(
-            { error: 'Answering failed. Please try again.' },
-            { status: 500 },
-          )
-        }
+        const { runApiRoute, serviceEnv, runAnswer } = await import('#/server')
+        return runApiRoute({
+          route: '/api/answer',
+          request,
+          failureMessage: 'Answering failed. Please try again.',
+          limiter: (env) => env.AI_RATE_LIMITER,
+          work: async (env) =>
+            Response.json(await runAnswer(serviceEnv(env), question)),
+        })
       },
     },
   },

@@ -11,7 +11,7 @@ export type ServiceEnv = {
 
 /** Minimal structural view of the Worker env (avoids depending on the ambient
  *  generated `Env`; the real `env` satisfies it). */
-type WorkerEnv = {
+export type WorkerEnv = {
   AI: unknown
   HYPERDRIVE: { connectionString: string }
   FAKE_AI: string
