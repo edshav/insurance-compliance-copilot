@@ -3,8 +3,9 @@
 **Status:** design recorded, pre-implementation. The four scoping forks were resolved
 with the user this session (hand-instrument real OTel now · Cloudflare native rate-limit
 binding · tested offline with OTLP behind config · all three concerns in one slice); the
-instrumentation-placement fork (A vs B) and six refinements below were settled against an
-external design review (see "Review refinements folded in").
+instrumentation-placement fork (A vs B) and ten refinements below were settled across two
+external design-review rounds (round 2 landed "Approved with minor comments"; see "Review
+refinements folded in").
 **Date:** 2026-06-13
 **Roadmap slice:** M3 → "OTel → Langfuse tracing, rate limiting, error handling"
 ([README roadmap](../../../README.md#roadmap))
@@ -45,7 +46,7 @@ compatibility").
 1. **OTel → Langfuse tracing.** A new `src/observability/` domain folder (with the D8
    import-boundary rule); the worker entry wrapped with `@microlabs/otel-cf-workers`
    `instrument()` via a custom `src/server.ts`; an OTLP exporter to Langfuse built behind
-   env config with a **no-op exporter when unconfigured**; a hand-instrumented GenAI-semconv
+   env config with a **no-op export path when unconfigured**; a hand-instrumented GenAI-semconv
    span tree over the answer/propose pipeline (`invoke_agent` → gate → retriever/reranker/
    generate/verify domain spans) via adapter decorators + three surgical instrumentation
    points in the retrieval orchestration.
@@ -104,7 +105,7 @@ compatibility").
    (`src/server/adapters.ts`). The retrieval adapters themselves stay span-free; the
    decorators implement the same interfaces (type-only `#/retrieval` import) and emit the
    `gen_ai.*` spans. Decorators wrap **both** the fake and binding adapters, so local dev
-   also produces traces (no-op exporter until Langfuse is configured).
+   also produces traces (no-op export path until Langfuse is configured).
 
 5. **Retriever/reranker/generate spans are permanent _domain_ spans.** When
    `otelMiddleware` lands, its generic `execute_tool(retrieve)` / `chat` spans will nest
@@ -137,6 +138,16 @@ The six points from the external design review, each verified before acceptance:
 - **(5) Sampling section** → added (v1 = 100%, deferred).
 - **(6) Fork A** → locked decision 3.
 
+A **second review round** ("Approved with minor comments") added four clarifications, all
+folded in: **(r2-1)** "no-op exporter" → "no-op **export path**", with the verified
+mechanism (otel-cf-workers' `exporter` accepts a `SpanExporter` instance, so a minimal
+no-op exporter is the certain path) and the unverified `sampling.headSampler` config key
+**unpinned** until impl-time verification; **(r2-2)** the MCP limiter is documented as
+**endpoint-scoped, not tool-scoped** (per-tool budgets deferred); **(r2-3)** `activeTraceId()`/
+`activeSpanId()` are specified **total — never throw** (they run in the error path), and the
+error log gains `spanId`; **(r2-4)** an explicit **span-ownership table** removes the
+`invoke_agent` ownership ambiguity and fixes an `assess` double-listing.
+
 ## Architecture
 
 ### Module layout — `src/observability/`
@@ -144,7 +155,7 @@ The six points from the external design review, each verified before acceptance:
 ```text
 src/observability/
   index.ts          # public barrel — @opentelemetry/api ONLY (safe: workerd · node CLI · tree-shaken from client)
-  span.ts           # withSpan(name, fn) · recordError(span, err) · getTracer() · activeTraceId()
+  span.ts           # withSpan(name, fn) · recordError(span, err) · getTracer() · activeTraceId()/activeSpanId() (total — never throw)
   semconv.ts        # pinned GenAI semconv attribute keys + SEMCONV_VERSION + custom retrieval.* keys
   traced-adapters.ts# TracedEmbedder/Reranker/Generator/LoopReasoner decorators (type-only #/retrieval import)
   instrument.ts     # WORKER-ONLY, *not* in the barrel — resolveTelemetryConfig + re-export of instrument()
@@ -187,11 +198,17 @@ export default instrument(handler, resolveTelemetryConfig)
 - **Configured** (`LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY` present): exporter
   `{ url: `${LANGFUSE_BASE_URL}/api/public/otel/v1/traces`, headers: { Authorization:
 `Basic ${base64(pk:sk)}`, 'x-langfuse-ingestion-version': '4' } }`,
-  `service: { name: 'insurance-compliance-copilot' }`, `sampling: { headSampler: AlwaysOn }`
-  (§Sampling). `LANGFUSE_BASE_URL` defaults to `https://cloud.langfuse.com`.
-- **Unconfigured:** a **no-op span exporter** (spans created + context propagated for local
-  `trace.getActiveSpan()` use, never exported). This is the `FAKE_AI`-equivalent graceful
-  degradation: `pnpm dev` and the deterministic eval gate run with zero telemetry creds.
+  `service: { name: 'insurance-compliance-copilot' }`. `LANGFUSE_BASE_URL` defaults to
+  `https://cloud.langfuse.com`. (Sampling is left at the library default — see §Sampling;
+  the exact sampling-config key is not pinned here until verified against the installed lib.)
+- **Unconfigured:** a **no-op export path** (spans still created + context propagated for
+  local `trace.getActiveSpan()` use, never sent over the wire). **Mechanism — verified
+  against the lib:** otel-cf-workers' `exporter` config accepts a `SpanExporter` _instance_
+  (its own examples pass `ConsoleSpanExporter`), so the certain path is a minimal no-op
+  `SpanExporter` whose `export()` calls back success immediately and `shutdown()` resolves;
+  if the lib also exposes a first-class disable flag, prefer that (confirm at impl time).
+  This is the `FAKE_AI`-equivalent graceful degradation: `pnpm dev` and the deterministic
+  eval gate run with zero telemetry creds.
 - Honors `OTEL_SEMCONV_STABILITY_OPT_IN` (D7) — set in `wrangler.jsonc` vars / docs.
 
 **Risk gate (spike first):** confirm `instrument()` as the `src/server.ts` default export
@@ -220,18 +237,35 @@ fetch                         (root — otel-cf-workers)
 (TracedGenerator via the `DiffProposer` seam). `/api/mcp` tool calls inherit the same
 `invoke_agent`/`propose_clause_fix` spans through the shared services.
 
-**Instrumentation points** (Fork A — three surgical retrieval imports of `#/observability`):
+**Span ownership (review point 4 — exact, no ambiguity):**
 
-- `src/retrieval/loop/orchestrate.ts` — `invoke_agent` is opened in `runAnswer`; the gate
-  - loop iteration spans (`classify_complexity`, per-iteration `assess`) are opened here.
-- `src/retrieval/retrieve/retrieve.ts` — the `retrieve` domain span, recording chunk
+| Span                                                      | Opened by                | File                                   |
+| --------------------------------------------------------- | ------------------------ | -------------------------------------- |
+| `invoke_agent`                                            | `runAnswer`              | `src/server/answer.ts`                 |
+| `propose_clause_fix`                                      | `proposeForRow`          | `src/server/propose.ts`                |
+| `classify_complexity`                                     | the complexity gate      | `src/retrieval/loop/orchestrate.ts`    |
+| `retrieve` (chunk-metadata attrs)                         | `retrieve`               | `src/retrieval/retrieve/retrieve.ts`   |
+| `verify_claims`                                           | the verify seam          | `src/retrieval/generate/generate.ts`   |
+| `embed_query` · `rerank` · `plan` · `assess` · `generate` | the `Traced*` decorators | `src/observability/traced-adapters.ts` |
+
+So **`runAnswer` owns `invoke_agent`** — that is the _only_ span it opens — and
+**`orchestrate.ts` owns _only_ `classify_complexity`** (the gate). The per-model spans,
+**including `plan`/`assess`** (which are `LoopReasoner` method calls), are emitted by the
+decorators, **not** by `orchestrate.ts` — this corrects an earlier draft that double-listed
+`assess` as both a decorator span and an orchestrate-opened span.
+
+**Instrumentation points** (Fork A — therefore exactly three surgical retrieval imports of
+the `#/observability` tracing API):
+
+- `src/retrieval/loop/orchestrate.ts` — opens `classify_complexity` (the gate).
+- `src/retrieval/retrieve/retrieve.ts` — opens the `retrieve` domain span, recording chunk
   metadata as attributes **after** the fused hits resolve (hence `withSpan(name, async
 (span) => { … span.setAttributes(...) })`, scoped so it auto-ends + records exceptions).
-- `src/retrieval/generate/generate.ts` — the `verify_claims` span around the refuse-guard
+- `src/retrieval/generate/generate.ts` — opens `verify_claims` around the refuse-guard
   verification.
 
-Per-model `gen_ai.*` spans come entirely from the **adapter decorators** (no retrieval
-import needed for those). `runAnswer`/`proposeForRow` (in `src/server`, free to import
+All per-model `gen_ai.*` spans come from the **adapter decorators** (no retrieval import
+needed for those); `runAnswer`/`proposeForRow` (in `src/server`, free to import
 `#/observability`) open the `invoke_agent`/`propose_clause_fix` parents.
 
 **Attribute discipline (review point 4):** OTel attributes are primitives or homogeneous
@@ -258,12 +292,16 @@ src/server/
 3. **Run** the handler, which returns either a success value (→ `jsonOk`) or maps a service
    **outcome union** through `jsonError(outcome.code, outcome.message)` — the single place
    that knows `not_found→404`, `conflict→409`, `unprocessable→422`, etc.
-4. **Catch** unexpected throws: log `{ traceId: activeTraceId(), route, err }` for
-   `wrangler tail` (real error, structured — review point 2), call `recordError(span, err)`
-   to set span status ERROR + record the exception, and return the safe generic
-   `{ error: 'Answering failed. Please try again.' }` `500` (no stack/cred leak — current
-   behavior preserved). `activeTraceId()` returns `undefined` unless
-   `isSpanContextValid()`.
+4. **Catch** unexpected throws: log `{ traceId, spanId, route, err }` for `wrangler tail`
+   (real error, structured — review point 2; `spanId` is included because a mature trace
+   holds dozens of spans and the span id narrows the search faster), call
+   `recordError(span, err)` to set span status ERROR + record the exception, and return the
+   safe generic `{ error: 'Answering failed. Please try again.' }` `500` (no stack/cred leak
+   — current behavior preserved). `traceId`/`spanId` come from `activeTraceId()` /
+   `activeSpanId()`, which are **total**: they return `undefined` unless
+   `isSpanContextValid()` and **never throw** — they wrap their lookup in try/catch and
+   return `undefined` on any failure, because they run in the error path where a throw would
+   mask the original error (round-2 review point 3).
 
 Each route handler collapses to its core logic (`runAnswer(serviceEnv(env), question)`),
 with the boilerplate centralized. `/api/mcp` keeps the SDK's transport response handling;
@@ -287,6 +325,13 @@ deferred tuning knobs):
 - `API_RATE_LIMITER` (looser, non-AI: cheap reads **and** the `decide` write) →
   `/api/audit`, `/api/retrieve`, `/api/decide`.
 
+**The MCP limiter is endpoint-scoped, not tool-scoped (review point 2).** All four
+`/api/mcp` tools (`ask_compliance_question`, `get_compliance_register`,
+`propose_clause_fix`, `get_audit_trail`) share `AI_RATE_LIMITER`, because the binding
+attaches per HTTP route; the endpoint sits in the tight bucket since it can invoke the
+expensive `ask`/`propose` tools. Per-tool budgets (cheap reads vs. expensive propose under
+separate limits) are **deferred, not an oversight** — revisit if/when more tools are added.
+
 (There is no `/api/register` route — the register is read via the `get_compliance_register`
 MCP tool and inside `/api/answer`'s impact view; `readRegister` is a service, not an HTTP
 route.)
@@ -305,12 +350,13 @@ into `withApiRoute`.
 
 ### §5 — Sampling (review point 5)
 
-**v1 exports 100% of traces** (`headSampler: AlwaysOn`). Justification: a single-corpus
-demo with low traffic; full traces make error-analysis (D5/D14, traces reviewed in
-Langfuse) complete. **Sampling is deferred until traffic justifies the cost** — the
-drop-in point is otel-cf-workers' `sampling.headSampler` (head ratio) and its tail-sampling
-hook, a config change in `resolveTelemetryConfig` with no code restructure. Recorded so the
-"why 100%?" question is pre-answered, matching the project's "deferred = deliberate scope"
+**v1 exports 100% of traces** by keeping otel-cf-workers' default sampling (export all) —
+the spec does **not** pin a sampling-config key shape until it is verified against the
+installed lib. Justification: a single-corpus demo with low traffic; full traces make
+error-analysis (D5/D14, traces reviewed in Langfuse) complete. **Sampling is deferred until
+traffic justifies the cost** — the drop-in point is the library's head/tail sampling config
+in `resolveTelemetryConfig`, a config change with no code restructure. Recorded so the "why
+100%?" question is pre-answered, matching the project's "deferred = deliberate scope"
 discipline.
 
 ### Forward compatibility with `otelMiddleware`
@@ -352,7 +398,8 @@ assume.
 - **Rate-limit tests** (`rate-limit.test.ts`): fake limiter → `success` passes,
   `!success` → `429` + span attribute, `undefined` → pass-through; `rateLimitKey` shape.
 - **Telemetry-config tests** (`instrument.test.ts`): configured → exporter url + Basic
-  header + ingestion-version header; unconfigured → no-op exporter.
+  header + ingestion-version header; unconfigured → no-op export path (a no-op
+  `SpanExporter` whose `export()` resolves success and records nothing).
 
 `pnpm check` stays green, secret-free, and offline; the Promptfoo eval gate is untouched.
 
