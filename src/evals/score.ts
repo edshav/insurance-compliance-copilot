@@ -10,6 +10,7 @@ import {
   normalizeWithMap,
   parseCitation,
 } from '#/shared'
+import type { Judge } from './judge'
 import type { ExpectedFact } from './schema'
 
 /** The Promptfoo-shaped per-metric result. `score` is the continuous source of
@@ -198,5 +199,34 @@ export function scoreFactFaithfulness(
         ? `contradicted facts: ${contradicted.join(', ')}`
         : `${present.length}/${facts.length} expected facts stated`,
     detail: { present, missing, contradicted },
+  }
+}
+
+/**
+ * Metric D — open-ended claim↔evidence entailment via the Judge seam (the case
+ * C's heuristic can't reach). Evidence = the claim's verified quote. FakeJudge
+ * now; the real grader drops in next slice. The number stays illustrative until
+ * then (recorded via the scorecard's judge id).
+ */
+export async function scoreSemanticFaithfulness(
+  claims: EvalClaim[],
+  judge: Judge,
+  threshold: number = DEFAULT_THRESHOLDS.semanticFaithfulness,
+): Promise<
+  MetricScore & { detail: { citation: string; entailed: boolean }[] }
+> {
+  const detail = await Promise.all(
+    claims.map(async (c) => ({
+      citation: c.citation,
+      entailed: await judge.entails({ claim: c.text, evidence: c.quote }),
+    })),
+  )
+  const entailed = detail.filter((d) => d.entailed).length
+  const score = detail.length === 0 ? 1 : entailed / detail.length
+  return {
+    pass: score >= threshold,
+    score,
+    reason: `${entailed}/${detail.length} claims entailed by their quote (${judge.id})`,
+    detail,
   }
 }

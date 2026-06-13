@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FakeJudge } from './judge'
 import type { EvalClaim } from './score'
 import {
   canonicalCitation,
@@ -6,6 +7,7 @@ import {
   scoreCitationAccuracy,
   scoreCitationSpan,
   scoreFactFaithfulness,
+  scoreSemanticFaithfulness,
 } from './score'
 
 describe('citation helpers', () => {
@@ -179,5 +181,32 @@ describe('scoreCitationAccuracy', () => {
     expect(r.detail.recall).toBe(0)
     expect(r.score).toBe(0)
     expect(r.pass).toBe(false)
+  })
+})
+
+describe('scoreSemanticFaithfulness', () => {
+  const claims: EvalClaim[] = [
+    {
+      text: 'The insurer must acknowledge a claim within fifteen calendar days.',
+      citation: '10 CCR § 2695.5(e)(1)',
+      quote: 'acknowledge receipt of notice within fifteen calendar days',
+      chunkId: 'c1',
+    },
+  ]
+
+  it('passes when the judge entails every claim from its quote', async () => {
+    const r = await scoreSemanticFaithfulness(claims, new FakeJudge())
+    expect(r.pass).toBe(true)
+    expect(r.score).toBe(1)
+  })
+
+  it('fails when the judge rejects a claim', async () => {
+    const key = `${claims[0].text} ${claims[0].quote}`
+    const r = await scoreSemanticFaithfulness(
+      claims,
+      new FakeJudge(new Map([[key, false]])),
+    )
+    expect(r.pass).toBe(false)
+    expect(r.score).toBe(0)
   })
 })
