@@ -89,3 +89,11 @@ export {
 export { BindingLoopReasoner } from './loop/reasoner/binding'
 export type { AgenticDeps, AgenticResult } from './loop/orchestrate'
 export { answerQuestion } from './loop/orchestrate'
+
+export { nodePool } from './store/client'
+export {
+  selectEmbedder,
+  selectReranker,
+  selectGenerator,
+  selectLoopReasoner,
+} from './providers'
