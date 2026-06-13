@@ -40,5 +40,6 @@ describe('resolveTelemetryConfig', () => {
     })
     expect(code).toBe(0) // ExportResultCode.SUCCESS
     await expect(exp.shutdown()).resolves.toBeUndefined()
+    await expect(exp.forceFlush()).resolves.toBeUndefined()
   })
 })

@@ -1,12 +1,19 @@
 // Worker-only telemetry bootstrap. NOT re-exported from index.ts: it pulls in
 // otel-cf-workers + the OTLP exporter (workerd-only), which must never reach the
 // node CLIs, the pipeline, or the client bundle. Only worker-entry.ts imports it.
-import type { ExporterConfig, ServiceConfig } from '@microlabs/otel-cf-workers'
+import type {
+  ExporterConfig,
+  ResolveConfigFn,
+  ServiceConfig,
+} from '@microlabs/otel-cf-workers'
 import { ExportResultCode } from '@opentelemetry/core'
 import type { ExportResult } from '@opentelemetry/core'
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base'
 
 const SERVICE_NAME = 'insurance-compliance-copilot'
+
+// Langfuse OTLP ingestion protocol version (bump when Langfuse revs the OTLP endpoint).
+const LANGFUSE_INGESTION_VERSION = '4'
 
 /** A SpanExporter that drops every span — the graceful "no-op export path" used
  *  when Langfuse creds are absent (local dev, the offline eval gate). otel-cf-workers'
@@ -41,8 +48,10 @@ type TelemetryConfig = { exporter: ExporterConfig; service: ServiceConfig }
 /** The otel-cf-workers config resolver. Configured → Langfuse OTLP; unconfigured
  *  → no-op export path. (Sampling left at the library default — see spec §Sampling.)
  *  The env + trigger parameters are typed broadly so the function remains assignable
- *  to ResolveConfigFn when passed to instrument() at the worker entry point. */
-export const resolveTelemetryConfig = (
+ *  to ResolveConfigFn when passed to instrument() at the worker entry point.
+ *  The function is wrapped in parentheses so the `satisfies` clause can follow the
+ *  closing brace — a TypeScript parser requirement for arrow-function expressions. */
+export const resolveTelemetryConfig = ((
   env: TelemetryEnv,
   _trigger: unknown,
 ): TelemetryConfig => {
@@ -57,9 +66,9 @@ export const resolveTelemetryConfig = (
       url: `${base}/api/public/otel/v1/traces`,
       headers: {
         Authorization: `Basic ${btoa(`${pk}:${sk}`)}`,
-        'x-langfuse-ingestion-version': '4',
+        'x-langfuse-ingestion-version': LANGFUSE_INGESTION_VERSION,
       },
     },
     service: { name: SERVICE_NAME },
   }
-}
+}) satisfies ResolveConfigFn
