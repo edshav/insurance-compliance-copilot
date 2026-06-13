@@ -13,8 +13,10 @@ export function getTracer() {
 }
 
 /** Run `fn` inside a new active span. The span auto-ends; a thrown error is
- *  recorded + the status set ERROR before rethrow. `fn` receives the span so it
- *  can set attributes once results are known (e.g. retrieval chunk ids). */
+ *  recorded + the status set ERROR before rethrow — designed for failure paths,
+ *  so any throw marks the span ERROR with no override. `fn` receives the span so
+ *  it can set attributes once results are known (e.g. retrieval chunk ids); pass
+ *  `attrs` to set attributes known up front at span creation. */
 export function withSpan<T>(
   name: string,
   fn: (span: Span) => Promise<T>,

@@ -6,7 +6,7 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base'
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { activeSpanId, activeTraceId, withSpan } from './span'
 
 // Minimal AsyncLocalStorage-backed context manager so startActiveSpan
@@ -56,6 +56,10 @@ beforeAll(() => {
   // Also register an async-aware context manager so active span propagates
   // through async callbacks (the default NoopContextManager doesn't).
   context.setGlobalContextManager(new AsyncLocalStorageContextManager())
+})
+afterAll(() => {
+  trace.disable()
+  context.disable()
 })
 beforeEach(() => exporter.reset())
 
