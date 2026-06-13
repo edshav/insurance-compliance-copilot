@@ -17,7 +17,7 @@
 - **Barrel module-eval-safety (D11).** Any module reachable from a `#/…` barrel must have **no top-level side effects** (no `process.cwd()`, `import.meta.url`, env reads, or I/O at module scope) — barrels are bundled into the edge Worker. Therefore `src/evals/index.ts` exports **only** the pure surface (`schema.ts` + `captureTraces`); `load.ts` (uses `node:fs`) and `capture-traces.ts` (uses `node:child_process`) are **not** re-exported and are imported relatively by the CLI/tests. `load.ts` computes paths in lazy default params, never a top-level const.
 - **Import boundary (D8).** `src/evals/*.ts` consumes other domains through their public surface only — `#/retrieval` (the bare barrel), never `#/retrieval/loop/orchestrate`. The lint regex already lists `evals`.
 - **oxfmt fixed-point.** `questions.json` + `labels.json` are oxfmt-gated JSON (run `pnpm run format` after authoring). `traces.ndjson` is an execution log, **excluded** from oxfmt.
-- **Real adapters for the real run.** The committed `traces.ndjson` must come from real Workers AI over the real `bge-m3` Supabase index (227 chunks already indexed per D11). Fakes/stubs are for the offline harness test only.
+- **Real adapters for the real run, over Supabase only.** `eval:capture` is an **offline CLI** (plain Node + `pg`, no Worker): it points `DATABASE_URL` at **Supabase** — the only store with real `bge-m3` semantics (local Docker + Testcontainers hold _fake embeddings over the real corpus_, which would cluster nothing real). The Supabase index is **verified current** (227 chunks = the committed corpus). The run is **read-only** on the store (retrieve + generate only; output goes to the local `traces.ndjson`). The index was REST-built (`WorkersAiEmbedder`) and the CLI REST-queries with the same embedder, so query/index vectors are directly comparable. Fakes/stubs are for the offline harness test only.
 - **60k-token `/ai/run` cap** is already handled by `WorkersAiEmbedder` batching; the capture only ever embeds one short query at a time, so it is unaffected.
 
 ## File structure
@@ -1043,7 +1043,7 @@ Expected: no output (ignored).
 
 - [ ] **Step 4: Sanity-check the real index over Supabase**
 
-Supabase already holds a real `bge-m3` index (D11). Confirm it answers on-topic over a direct `DATABASE_URL` with real Workers AI:
+Supabase holds the real `bge-m3` index, verified current (227 chunks = committed corpus), so a re-index is not expected. Confirm it answers on-topic over a direct `DATABASE_URL` with real Workers AI:
 
 ```bash
 set -a; . ./.env.evals.local; set +a
