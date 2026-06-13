@@ -8,9 +8,13 @@ export type TestCase = {
   description: string
   vars: Record<string, unknown>
   assert: { type: 'javascript'; value: string }[]
+  options?: { disableVarExpansion?: boolean }
 }
 
-const ASSERT = 'file://assert-entry.ts'
+const ASSERT = 'file://src/evals/promptfoo/assert-entry.ts'
+// Prevents Promptfoo from expanding string arrays (e.g. requiredCitations) into
+// separate test combinations — each golden item must stay exactly one test case.
+const OPTIONS = { disableVarExpansion: true } as const
 
 export default function generateTests(): TestCase[] {
   const golden = loadGolden().items.map((g) => ({
@@ -23,11 +27,13 @@ export default function generateTests(): TestCase[] {
       expectedFacts: g.expectedFacts ?? [],
     },
     assert: [{ type: 'javascript' as const, value: ASSERT }],
+    options: OPTIONS,
   }))
   const noAnswer = loadNoAnswer().items.map((n) => ({
     description: `no-answer:${n.id}`,
     vars: { id: n.id, question: n.question, expectedBehavior: 'refuse' },
     assert: [{ type: 'javascript' as const, value: ASSERT }],
+    options: OPTIONS,
   }))
   return [...golden, ...noAnswer]
 }
