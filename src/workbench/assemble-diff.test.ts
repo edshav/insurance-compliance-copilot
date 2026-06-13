@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  assembleDiffPayload,
-  buildProposalResult,
-  toDiffCard,
-} from './assemble-diff'
+import { buildProposalResult, toDiffCard } from './assemble-diff'
 import type { CardPassage } from './types'
 import type { RegisterRow } from '#/artifact'
 
@@ -46,10 +42,11 @@ const raw = {
   rationale: '10 CCR § 2695.5(e)(1) allows at most 15 calendar days.',
 }
 
-describe('assembleDiffPayload', () => {
-  it('assembles a proposed diff card from a usable raw proposal', () => {
-    const out = assembleDiffPayload('acme-sop', row, raw, lawPassages)
+describe('buildProposalResult / toDiffCard (domain split)', () => {
+  it('buildProposalResult returns a proposed ProposalResult WITHOUT textDiff', () => {
+    const out = buildProposalResult('acme-sop', row, raw, lawPassages)
     if (out.kind !== 'proposed') throw new Error('expected a proposal')
+    expect('textDiff' in out).toBe(false)
     expect(out.clauseRef).toBe(row.clauseRef)
     expect(out.diff).toEqual({
       artifactId: 'acme-sop',
@@ -59,13 +56,11 @@ describe('assembleDiffPayload', () => {
       citations: row.controllingCitations,
       rationale: raw.rationale,
     })
-    expect(out.textDiff).toContainEqual({ type: 'del', text: '20' })
-    expect(out.textDiff).toContainEqual({ type: 'ins', text: '15' })
     expect(out.lawPassages).toEqual(lawPassages)
   })
 
   it('dedupes the display citations by citation string', () => {
-    const out = assembleDiffPayload('acme-sop', row, raw, lawPassages)
+    const out = buildProposalResult('acme-sop', row, raw, lawPassages)
     if (out.kind !== 'proposed') throw new Error('expected a proposal')
     expect(out.citations).toEqual([
       {
@@ -76,7 +71,7 @@ describe('assembleDiffPayload', () => {
   })
 
   it('trims the revised clause text and rationale', () => {
-    const out = assembleDiffPayload(
+    const out = buildProposalResult(
       'acme-sop',
       row,
       {
@@ -91,7 +86,7 @@ describe('assembleDiffPayload', () => {
   })
 
   it('returns no_proposal/unchanged when the revision echoes the clause', () => {
-    const out = assembleDiffPayload(
+    const out = buildProposalResult(
       'acme-sop',
       row,
       { revisedClauseText: row.clauseText, rationale: 'no change' },
@@ -101,7 +96,7 @@ describe('assembleDiffPayload', () => {
   })
 
   it('treats a whitespace-only difference as unchanged', () => {
-    const out = assembleDiffPayload(
+    const out = buildProposalResult(
       'acme-sop',
       row,
       {
@@ -114,7 +109,7 @@ describe('assembleDiffPayload', () => {
   })
 
   it('returns no_proposal/invalid for an empty revision', () => {
-    const out = assembleDiffPayload(
+    const out = buildProposalResult(
       'acme-sop',
       row,
       { revisedClauseText: '   ', rationale: 'r' },
@@ -124,7 +119,7 @@ describe('assembleDiffPayload', () => {
   })
 
   it('returns no_proposal/invalid for an overlong revision', () => {
-    const out = assembleDiffPayload(
+    const out = buildProposalResult(
       'acme-sop',
       row,
       { revisedClauseText: 'x'.repeat(801), rationale: 'r' },
@@ -134,38 +129,13 @@ describe('assembleDiffPayload', () => {
   })
 
   it('returns no_proposal/invalid for an empty rationale', () => {
-    const out = assembleDiffPayload(
+    const out = buildProposalResult(
       'acme-sop',
       row,
       { revisedClauseText: raw.revisedClauseText, rationale: '  ' },
       lawPassages,
     )
     expect(out).toEqual({ kind: 'no_proposal', reason: 'invalid' })
-  })
-})
-
-describe('buildProposalResult / toDiffCard (domain split)', () => {
-  it('buildProposalResult returns a proposed ProposalResult WITHOUT textDiff', () => {
-    const out = buildProposalResult('acme-sop', row, raw, lawPassages)
-    if (out.kind !== 'proposed') throw new Error('expected a proposal')
-    expect('textDiff' in out).toBe(false)
-    expect(out.diff.after.clauseText).toBe(raw.revisedClauseText)
-    expect(out.citations).toEqual([
-      {
-        citation: '10 CCR § 2695.5(e)(1)',
-        sourceUrl: 'https://law.test/2695.5',
-      },
-    ])
-  })
-
-  it('buildProposalResult returns no_proposal on an unchanged revision', () => {
-    const out = buildProposalResult(
-      'acme-sop',
-      row,
-      { revisedClauseText: row.clauseText, rationale: 'no change' },
-      lawPassages,
-    )
-    expect(out).toEqual({ kind: 'no_proposal', reason: 'unchanged' })
   })
 
   it('toDiffCard adds the word diff to a proposed result', () => {

@@ -65,6 +65,3 @@ export function buildAnswerResult(
     route,
   }
 }
-
-/** Transitional alias — removed when /api/answer moves to #/server (Task 6). */
-export const assemblePayload = buildAnswerResult

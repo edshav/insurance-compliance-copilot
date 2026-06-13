@@ -6,7 +6,7 @@ import { conformanceStatusSchema } from './register-schema'
 /** One side of the diff: the row fields a clause-level change touches. */
 const rowStateSchema = z.object({
   // trim() strips accidental leading/trailing whitespace from client payloads;
-  // max(800) matches assembleDiffPayload's MAX_CLAUSE_CHARS so /api/decide
+  // max(800) matches buildProposalResult's MAX_CLAUSE_CHARS so /api/decide
   // rejects the same oversized revisions that the propose path would block.
   clauseText: z.string().trim().min(1).max(800),
   status: conformanceStatusSchema,

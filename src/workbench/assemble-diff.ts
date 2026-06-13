@@ -80,13 +80,3 @@ export function toDiffCard(result: ProposalResult): ProposeResponse {
     ),
   }
 }
-
-/** Transitional alias — removed when /api/propose moves to #/server (Task 6). */
-export function assembleDiffPayload(
-  artifactId: string,
-  row: RegisterRow,
-  raw: RawProposal,
-  lawPassages: CardPassage[],
-): ProposeResponse {
-  return toDiffCard(buildProposalResult(artifactId, row, raw, lawPassages))
-}

@@ -19,13 +19,9 @@ export type {
 export type { AuditRecord, ClauseDiff, ConformanceStatus } from '#/artifact'
 export type { DiffSegment } from './text-diff'
 export { matchImpact } from './impact'
-export { assemblePayload, buildAnswerResult } from './assemble'
+export { buildAnswerResult } from './assemble'
 export { wordDiff } from './text-diff'
-export {
-  assembleDiffPayload,
-  buildProposalResult,
-  toDiffCard,
-} from './assemble-diff'
+export { buildProposalResult, toDiffCard } from './assemble-diff'
 export { BindingDiffProposer } from './propose/binding'
 export { FakeDiffProposer } from './propose/fake'
 export type { DiffProposer, ProposeContext, RawProposal } from './propose/types'
