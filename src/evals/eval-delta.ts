@@ -15,8 +15,7 @@ import type { Delta } from './baseline'
 import { scoreGoldenSet } from './score'
 import { FakeJudge } from './judge'
 import { loadCorpusText, loadGolden, loadNoAnswer } from './load'
-// TASK 7: re-enable once capture-meta.ts exists
-// import { writeCaptureMeta } from './capture-meta'
+import { writeCaptureMeta } from './capture-meta'
 import type { GoldenOutput } from './schema'
 
 const ndjson = (rows: GoldenOutput[]) =>
@@ -90,8 +89,7 @@ if (
       JSON.stringify(delta, null, 2) + '\n',
     )
 
-    // TASK 7: re-enable once capture-meta.ts exists
-    // writeCaptureMeta()
+    writeCaptureMeta()
 
     const d = delta.delta
     console.log(
