@@ -46,6 +46,11 @@ export type { RetrieveParams } from './retrieve/params'
 export { DEFAULT_PARAMS } from './retrieve/params'
 export type { RetrieveDeps } from './retrieve/retrieve'
 export { retrieve } from './retrieve/retrieve'
+export {
+  naiveEmbedderId,
+  naiveHitsToFused,
+  naiveRetrieve,
+} from './retrieve/naive'
 
 export type {
   CitedPassage,
@@ -67,7 +72,7 @@ export {
 } from './generate/workers-ai'
 export { BindingGenerator } from './generate/binding'
 export { verifyClaims } from './generate/verify'
-export { generateAnswer } from './generate/generate'
+export { generateAnswer, toCitedPassages } from './generate/generate'
 export type { GenerateDeps } from './generate/generate'
 
 export type { Complexity, RouteDecision } from './loop/router'
