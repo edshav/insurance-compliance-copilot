@@ -100,4 +100,12 @@ describe('scoreCitationAccuracy', () => {
     // 2695.7 is an ANCESTOR of required 2695.7(b)(1) -> not covered.
     expect(r.detail.recall).toBe(0.5)
   })
+
+  it('empty answer set (cites nothing) → precision 0, score 0, pass false', () => {
+    const r = scoreCitationAccuracy([], required)
+    expect(r.detail.precision).toBe(0)
+    expect(r.detail.recall).toBe(0)
+    expect(r.score).toBe(0)
+    expect(r.pass).toBe(false)
+  })
 })

@@ -109,6 +109,9 @@ export function scoreCitationAccuracy(
     required.length === 0
       ? 1
       : (required.length - missing.length) / required.length
+  // precision is mathematically undefined for an empty answer set; 0 (not 1) is
+  // the right sentinel — an answered item that cites nothing relevant must NOT
+  // score as perfectly precise. Yields F1 0 in every reachable case.
   const precision =
     answer.length === 0 ? 0 : (answer.length - extra.length) / answer.length
   const score =
