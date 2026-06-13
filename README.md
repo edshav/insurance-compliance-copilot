@@ -106,7 +106,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Audit record (change + citations + decision)
   - [x] MCP tool exposure
 - **M3 — Evals + hardening:** error-analysis on real traces → golden set → faithfulness/citation metrics → CI gate; tracing, rate limiting, error handling.
-  - [ ] Error-analysis on real traces (20–50, failure-mode clustering)
+  - [x] Error-analysis on real traces (20–50, failure-mode clustering)
   - [ ] Golden Q&A set + adversarial no-answer set
   - [ ] Faithfulness + citation-span metrics
   - [ ] Promptfoo CI gate (before/after delta on this corpus)

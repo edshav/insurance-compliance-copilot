@@ -63,7 +63,7 @@ describe('WorkersAiLoopReasoner', () => {
       { headers: Record<string, string>; body: string },
     ]
     expect(url).toBe(
-      'https://api.cloudflare.com/client/v4/accounts/acct/ai/run/@cf/meta/llama-3.1-8b-instruct',
+      'https://api.cloudflare.com/client/v4/accounts/acct/ai/run/@cf/meta/llama-3.1-8b-instruct-fast',
     )
     expect(init.headers.Authorization).toBe('Bearer tok')
     expect(JSON.parse(init.body).response_format.type).toBe('json_schema')

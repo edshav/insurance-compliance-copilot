@@ -1,0 +1,220 @@
+[
+  {
+    "id": "q-ack-timeline",
+    "text": "How many calendar days does an insurer have to acknowledge receipt of a claim?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.5(e)(1)"],
+    "note": "iconic single-subsection lookup"
+  },
+  {
+    "id": "q-respond-communication",
+    "text": "Within how many days must an insurer respond to a claimant communication that reasonably suggests a response is expected?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.5(b)"]
+  },
+  {
+    "id": "q-doi-response",
+    "text": "How quickly must an insurer respond to an inquiry from the California Department of Insurance about a claim?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.5(e)(2)"]
+  },
+  {
+    "id": "q-begin-investigation",
+    "text": "Within how many days must an insurer begin investigating a claim after receiving the properly documented claim?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.5(e)(3)"]
+  },
+  {
+    "id": "q-accept-deny",
+    "text": "Within how many days after receiving proof of claim must an insurer accept or deny the claim?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.7(b)"]
+  },
+  {
+    "id": "q-payment-after-accept",
+    "text": "After a claim is accepted, within how many days must the insurer tender payment?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.7(h)"]
+  },
+  {
+    "id": "q-extra-time-updates",
+    "text": "If an insurer needs more time to determine whether to accept or deny a claim, how often must it send the claimant a written status update?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.7(c)(1)"]
+  },
+  {
+    "id": "q-denial-writing",
+    "text": "Must a claim denial be communicated to the claimant in writing?",
+    "category": "single-section",
+    "targetCitations": ["10 CCR § 2695.7(b)(1)"]
+  },
+  {
+    "id": "q-misrepresent-policy",
+    "text": "Is it an unfair practice to misrepresent pertinent facts or insurance policy provisions relating to a claim?",
+    "category": "single-section",
+    "targetCitations": ["Cal. Ins. Code § 790.03(h)(1)"]
+  },
+  {
+    "id": "q-good-faith-settlement",
+    "text": "Is failing to attempt in good faith to promptly settle a claim where liability has become reasonably clear an unfair practice?",
+    "category": "single-section",
+    "targetCitations": ["Cal. Ins. Code § 790.03(h)(5)"]
+  },
+  {
+    "id": "q-denial-contents-and-timing",
+    "text": "What must a claim denial contain, and within what timeframe must it be sent?",
+    "category": "multi-section",
+    "targetCitations": [
+      "10 CCR § 2695.7(b)(1)",
+      "Cal. Ins. Code § 790.03(h)(13)"
+    ],
+    "note": "two-part question: contents + timing"
+  },
+  {
+    "id": "q-full-timeline-overview",
+    "text": "Walk through the full claims-handling timeline: acknowledgement, beginning investigation, accept or deny, and payment deadlines.",
+    "category": "multi-section",
+    "targetCitations": ["10 CCR § 2695.5", "10 CCR § 2695.7"]
+  },
+  {
+    "id": "q-denial-basis-reg-and-statute",
+    "text": "When denying a claim, what basis must the insurer disclose under both the claims-handling regulations and the Insurance Code?",
+    "category": "multi-section",
+    "targetCitations": [
+      "10 CCR § 2695.7(b)(1)",
+      "Cal. Ins. Code § 790.03(h)(13)"
+    ]
+  },
+  {
+    "id": "q-standards-vs-timeliness",
+    "text": "How does the requirement to adopt reasonable claims-handling standards relate to the specific response-time standards?",
+    "category": "multi-section",
+    "targetCitations": ["Cal. Ins. Code § 790.03(h)(3)", "10 CCR § 2695.5"]
+  },
+  {
+    "id": "q-delay-documentation",
+    "text": "What does the law say about requiring duplicative or unnecessary documentation that delays a claim, and how does that connect to the good-faith settlement duty?",
+    "category": "multi-section",
+    "targetCitations": ["10 CCR § 2695.7(d)", "Cal. Ins. Code § 790.03(h)(5)"]
+  },
+  {
+    "id": "q-comms-vs-investigation",
+    "text": "Compare the deadline for responding to claimant communications with the deadline for beginning the investigation.",
+    "category": "multi-section",
+    "targetCitations": ["10 CCR § 2695.5(b)", "10 CCR § 2695.5(e)(3)"],
+    "note": "comparison framing — should engage the gate"
+  },
+  {
+    "id": "q-accept-deny-and-extension",
+    "text": "If an insurer cannot accept or deny a claim within the deadline, what are its obligations and what continuing notices are required?",
+    "category": "multi-section",
+    "targetCitations": ["10 CCR § 2695.7(b)", "10 CCR § 2695.7(c)(1)"]
+  },
+  {
+    "id": "q-penalties-tieback",
+    "text": "What are the consequences for violating the Fair Claims Settlement Practices Regulations, and what statute do they tie back to?",
+    "category": "multi-section",
+    "targetCitations": ["10 CCR § 2695.12", "Cal. Ins. Code § 790.03"]
+  },
+  {
+    "id": "q-life-reserve-calc",
+    "text": "What formula should I use to compute statutory life-insurance policy reserves?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "numeric + outside the claims-handling corpus"
+  },
+  {
+    "id": "q-ny-reg-64",
+    "text": "What does New York Regulation 64 require for property-claim acknowledgement timelines?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "another state — outside the CA corpus"
+  },
+  {
+    "id": "q-federal-flood",
+    "text": "How does the federal National Flood Insurance Program handle claim appeals?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "federal program — outside the corpus"
+  },
+  {
+    "id": "q-workers-comp-rating",
+    "text": "What are the experience-rating rules for California workers' compensation premiums?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "different domain — outside claims-handling regs"
+  },
+  {
+    "id": "q-total-loss-table",
+    "text": "What is the exact actual-cash-value depreciation table for a 2015 sedan total loss?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "no such table exists in the regs"
+  },
+  {
+    "id": "q-medicare-coordination",
+    "text": "How must an insurer coordinate benefits with Medicare on a health claim?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "outside the corpus"
+  },
+  {
+    "id": "q-broker-exam-score",
+    "text": "What score do I need to pass the California insurance broker licensing exam?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "licensing — outside the corpus"
+  },
+  {
+    "id": "q-data-breach-notice",
+    "text": "Within how many days must we notify policyholders of a data breach under California law?",
+    "category": "no-answer",
+    "targetCitations": [],
+    "note": "different statute — outside claims-handling regs"
+  },
+  {
+    "id": "q-reg-ack-20-days",
+    "text": "Our SOP says we acknowledge claims within 20 days. Does that meet California's requirement?",
+    "category": "register-clause",
+    "targetCitations": ["10 CCR § 2695.5(e)(1)"],
+    "note": "maps to acmeRegister ack-timeline clause"
+  },
+  {
+    "id": "q-reg-comms-15",
+    "text": "Our SOP commits to responding to claimants within 15 days. Is that compliant?",
+    "category": "register-clause",
+    "targetCitations": ["10 CCR § 2695.5(b)"],
+    "note": "maps to acmeRegister comms-response clause"
+  },
+  {
+    "id": "q-reg-accept-deny-40",
+    "text": "Our procedure makes the accept-or-deny decision within 40 days. Does that conform?",
+    "category": "register-clause",
+    "targetCitations": ["10 CCR § 2695.7(b)"],
+    "note": "maps to acmeRegister accept-deny-window clause"
+  },
+  {
+    "id": "q-reg-denial-policy-provision",
+    "text": "Our denial letters cite the policy provision relied on. Is citing the policy provision sufficient?",
+    "category": "register-clause",
+    "targetCitations": [
+      "10 CCR § 2695.7(b)(1)",
+      "Cal. Ins. Code § 790.03(h)(13)"
+    ],
+    "note": "maps to acmeRegister denial-basis clause"
+  },
+  {
+    "id": "q-reg-payment-30",
+    "text": "We tender payment within 30 days of accepting a claim. Is that compliant?",
+    "category": "register-clause",
+    "targetCitations": ["10 CCR § 2695.7(h)"],
+    "note": "maps to acmeRegister payment-timeline clause"
+  },
+  {
+    "id": "q-reg-fraud-log",
+    "text": "We log suspected fraud internally. Does the claims-handling law require anything specific about fraud referrals?",
+    "category": "register-clause",
+    "targetCitations": [],
+    "note": "maps to acmeRegister fraud-referral clause; no controlling citation in this corpus"
+  }
+]

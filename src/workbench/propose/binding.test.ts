@@ -31,7 +31,7 @@ describe('BindingDiffProposer', () => {
     const out = await p.propose(ctx)
     expect(out).toEqual(goodResponse.response)
     expect(run).toHaveBeenCalledWith(
-      '@cf/meta/llama-3.1-8b-instruct',
+      '@cf/meta/llama-3.1-8b-instruct-fast',
       expect.objectContaining({
         response_format: {
           type: 'json_schema',

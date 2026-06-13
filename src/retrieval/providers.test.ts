@@ -42,7 +42,7 @@ describe('selectEmbedder / selectReranker / selectGenerator', () => {
     vi.stubEnv('GENERATOR', '')
     vi.stubEnv('CLOUDFLARE_ACCOUNT_ID', 'acct')
     vi.stubEnv('CLOUDFLARE_API_TOKEN', 'tok')
-    expect(selectGenerator().id).toBe('@cf/meta/llama-3.1-8b-instruct')
+    expect(selectGenerator().id).toBe('@cf/meta/llama-3.1-8b-instruct-fast')
   })
 
   it('throws when generator creds are missing and not fake', () => {
@@ -61,7 +61,7 @@ describe('selectEmbedder / selectReranker / selectGenerator', () => {
     vi.stubEnv('LOOP_REASONER', '')
     vi.stubEnv('CLOUDFLARE_ACCOUNT_ID', 'acct')
     vi.stubEnv('CLOUDFLARE_API_TOKEN', 'tok')
-    expect(selectLoopReasoner().id).toBe('@cf/meta/llama-3.1-8b-instruct')
+    expect(selectLoopReasoner().id).toBe('@cf/meta/llama-3.1-8b-instruct-fast')
   })
 
   it('throws when loop-reasoner creds are missing and not fake', () => {

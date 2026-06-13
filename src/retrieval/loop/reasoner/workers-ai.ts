@@ -116,7 +116,7 @@ export class WorkersAiLoopReasoner implements LoopReasoner {
   constructor(cfg: WorkersAiReasonerConfig) {
     this.accountId = cfg.accountId
     this.apiToken = cfg.apiToken
-    this.model = cfg.model ?? '@cf/meta/llama-3.1-8b-instruct'
+    this.model = cfg.model ?? '@cf/meta/llama-3.1-8b-instruct-fast'
     this.id = this.model
   }
 

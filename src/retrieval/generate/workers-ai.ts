@@ -116,7 +116,7 @@ export class WorkersAiGenerator implements Generator {
   constructor(cfg: WorkersAiGenConfig) {
     this.accountId = cfg.accountId
     this.apiToken = cfg.apiToken
-    this.model = cfg.model ?? '@cf/meta/llama-3.1-8b-instruct'
+    this.model = cfg.model ?? '@cf/meta/llama-3.1-8b-instruct-fast'
     this.id = this.model
   }
 

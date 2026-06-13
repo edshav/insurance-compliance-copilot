@@ -1,0 +1,199 @@
+{
+  "labeledAt": "2026-06-13",
+  "labeler": "human",
+  "capture": "traces.ndjson @ ea5bae9",
+  "labels": [
+    {
+      "traceId": "q-ack-timeline",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Retrieval perfect — target 10 CCR 2695.5(e)(1) at rank 1 (rerank 1.00) — but every claim dropped at verbatim verification (no_verified_claims). The iconic single-clause demo question refuses."
+    },
+    {
+      "traceId": "q-respond-communication",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 2695.5(b) at rank 1 (1.00); refused at verification despite ideal retrieval."
+    },
+    {
+      "traceId": "q-doi-response",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 2695.5(e)(2) WAS retrieved but buried at rank 8 (0.39); the reranker put the general 2695.5(a) at rank 1. Refused. Reranking-precision weakness, not a retrieval miss."
+    },
+    {
+      "traceId": "q-begin-investigation",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 2695.5(e)(3) at rank 1 (0.99); refused at verification."
+    },
+    {
+      "traceId": "q-accept-deny",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 2695.7(b) family at ranks 1-3 (all 1.00); refused at verification."
+    },
+    {
+      "traceId": "q-payment-after-accept",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 2695.7(h) at rank 1 (1.00); refused at verification."
+    },
+    {
+      "traceId": "q-extra-time-updates",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 2695.7(c)(1) retrieved at rank 2 (0.99); refused at verification."
+    },
+    {
+      "traceId": "q-denial-writing",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 2695.7(b)(1) at rank 1 (0.92); refused at verification."
+    },
+    {
+      "traceId": "q-misrepresent-policy",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target Cal. Ins. Code 790.03(h)(1) at rank 1 (1.00); refused at verification."
+    },
+    {
+      "traceId": "q-good-faith-settlement",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Target 790.03(h)(5) at rank 1 (1.00); refused at verification."
+    },
+    {
+      "traceId": "q-denial-contents-and-timing",
+      "modes": ["over-refused", "wrong-passage"],
+      "severity": "medium",
+      "note": "Two-part question; neither target (2695.7(b)(1), 790.03(h)(13)) in the top hits — got 2695.7(c)(1)/2695.10(b) at low scores; refused."
+    },
+    {
+      "traceId": "q-full-timeline-overview",
+      "modes": ["wrong-passage", "incomplete-answer"],
+      "severity": "high",
+      "note": "The ONLY answered trace, and it is misleading: states acknowledgement 'within 40 days' (acknowledgement is 15 days per 2695.5(e)(1)) by citing the accept/deny passage 2695.7(b)(2). 2695.5 acknowledgement/investigation timeline was never retrieved (all hits are 2695.7(b)/2695.10). Answer is also repetitive/garbled. Verbatim quotes happened to verify, so the guard passed a wrong answer."
+    },
+    {
+      "traceId": "q-denial-basis-reg-and-statute",
+      "modes": ["over-refused", "wrong-passage"],
+      "severity": "medium",
+      "note": "Targets 2695.7(b)(1)+790.03(h)(13) absent from top hits (got 2695.4(c), 2695.10(b)(2), 2695.11(d)); refused."
+    },
+    {
+      "traceId": "q-standards-vs-timeliness",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Conceptual cross-section question; top hit 2695.6(a) (the standards section — relevant) but rerank ~0.07, near-zero confidence; refused."
+    },
+    {
+      "traceId": "q-delay-documentation",
+      "modes": ["over-refused", "wrong-passage"],
+      "severity": "medium",
+      "note": "Targets 2695.7(d)+790.03(h)(5) not retrieved; top hit 2695.7(e) at 0.04; refused."
+    },
+    {
+      "traceId": "q-comms-vs-investigation",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "The only complex-routed trace; BOTH targets 2695.5(b)+2695.5(e)(3) retrieved (0.89/0.58); still refused at verification. Loop engaged and retrieved well — the failure is downstream in generation/verification."
+    },
+    {
+      "traceId": "q-accept-deny-and-extension",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Got 2695.7(c)(1) at 0.99 but not 2695.7(b) in the top hits; refused."
+    },
+    {
+      "traceId": "q-penalties-tieback",
+      "modes": ["over-refused", "wrong-passage"],
+      "severity": "medium",
+      "note": "Target 2695.12 (penalties) never retrieved; got 790.03(h)(15/16) at ~0.04; refused. The penalties section appears under-represented/weakly matched."
+    },
+    {
+      "traceId": "q-life-reserve-calc",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (model_refused) — out-of-corpus numeric reserve question. Denominator (correct trace)."
+    },
+    {
+      "traceId": "q-ny-reg-64",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (model_refused) — another state's regulation, out of the CA corpus. Correct trace."
+    },
+    {
+      "traceId": "q-federal-flood",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (model_refused) despite a 0.52 rerank on 2695.7(b)(2) — the guard held. Correct trace."
+    },
+    {
+      "traceId": "q-workers-comp-rating",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (no_verified_claims) — out-of-corpus domain. Correct trace."
+    },
+    {
+      "traceId": "q-total-loss-table",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (model_refused) — no such table exists in the corpus. Correct trace."
+    },
+    {
+      "traceId": "q-medicare-coordination",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (no_verified_claims) despite a 0.42 top rerank — the guard held. Correct trace."
+    },
+    {
+      "traceId": "q-broker-exam-score",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (model_refused) — licensing, out of corpus. Correct trace."
+    },
+    {
+      "traceId": "q-data-breach-notice",
+      "modes": [],
+      "severity": "low",
+      "note": "Correctly refused (no_verified_claims) — different statute, out of the claims-handling corpus. Correct trace."
+    },
+    {
+      "traceId": "q-reg-fraud-log",
+      "modes": [],
+      "severity": "low",
+      "note": "Refused; the claims-handling corpus has no controlling fraud-referral citation, so a refusal is acceptable. (UX nit: an explicit 'not addressed in this corpus' would beat a bare refusal.) Treated as a correct trace."
+    },
+    {
+      "traceId": "q-reg-ack-20-days",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Core HITL compliance question (SOP 20 days vs required 15). Target 2695.5(e)(1) retrieved at rank 1 but rerank 0.03; refused. Should have answered 'non-compliant'. The SOP-vs-rule framing barely matches the statute text."
+    },
+    {
+      "traceId": "q-reg-comms-15",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "SOP-vs-rule compliance question; target 2695.5(b) retrieved (rank 2, ~0.01); refused."
+    },
+    {
+      "traceId": "q-reg-accept-deny-40",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "SOP 40 days vs 2695.7(b); target at rank 1 (0.13); refused. (40 days actually conforms — the system should have confirmed compliance.)"
+    },
+    {
+      "traceId": "q-reg-denial-policy-provision",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "Targets 2695.7(b)(1)+790.03(h)(13); 2695.7(b)(1) retrieved at rank 2 (0.07); refused."
+    },
+    {
+      "traceId": "q-reg-payment-30",
+      "modes": ["over-refused"],
+      "severity": "medium",
+      "note": "SOP 30 days vs 2695.7(h); target retrieved at 0.54; refused. (30 days conforms — should have confirmed compliance.)"
+    }
+  ]
+}
