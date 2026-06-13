@@ -4,6 +4,7 @@ import {
   captureMetaSchema,
   capturedTraceSchema,
   goldenItemSchema,
+  goldenOutputSchema,
   goldenSetFileSchema,
   labelsFileSchema,
   noAnswerItemSchema,
@@ -257,5 +258,47 @@ describe('evals schemas', () => {
       sha256: 'a'.repeat(64),
     })
     expect(s.id).toBe('mcr-example-2022')
+  })
+})
+
+describe('goldenOutputSchema', () => {
+  it('accepts an answered output with claims + passages', () => {
+    const ok = goldenOutputSchema.safeParse({
+      id: 'g-ack',
+      question: 'ack?',
+      answer: {
+        kind: 'answered',
+        text: 'within 15 days',
+        claims: [
+          {
+            text: 'within 15 days',
+            citation: '10 CCR § 2695.5(e)(1)',
+            quote: 'q',
+            chunkId: 'c',
+          },
+        ],
+      },
+      passages: [
+        {
+          chunkId: 'c',
+          citation: '10 CCR § 2695.5(e)(1)',
+          heading: null,
+          text: 't',
+          rerankScore: 1,
+          sourceUrl: 'https://x.test',
+        },
+      ],
+    })
+    expect(ok.success).toBe(true)
+  })
+
+  it('accepts a refused output', () => {
+    const ok = goldenOutputSchema.safeParse({
+      id: 'na-ny',
+      question: 'NY?',
+      answer: { kind: 'refused', reason: 'no_retrieval' },
+      passages: [],
+    })
+    expect(ok.success).toBe(true)
   })
 })
