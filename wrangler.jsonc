@@ -3,7 +3,13 @@
   "name": "insurance-compliance-copilot",
   "compatibility_date": "2026-06-05",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  // The custom Worker server entry (src/observability/worker-entry.ts) wraps
+  // TanStack Start's default handler with otel-cf-workers' instrument(). The
+  // @cloudflare/vite-plugin drives the Worker entry from this `main` field (its
+  // virtual user-entry resolves `main`), so the override lands here — not via the
+  // tanstackStart() `server.entry` plugin option, which the cloudflare-plugin build
+  // path bypasses. The bare default would be "@tanstack/react-start/server-entry".
+  "main": "./src/observability/worker-entry.ts",
   "observability": { "enabled": true },
 
   // Supabase Postgres + pgvector, reached from the Worker via Hyperdrive (D10; M1 Phase B).
