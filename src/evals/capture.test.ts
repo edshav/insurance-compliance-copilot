@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { AgenticResult } from '#/retrieval'
-import { captureTraces } from './capture'
+import { captureTraces, summarizeTraces } from './capture'
 import { capturedTraceSchema } from './schema'
-import type { BootstrapQuestion, CaptureMeta } from './schema'
+import type { BootstrapQuestion, CaptureMeta, CapturedTrace } from './schema'
 
 const meta: CaptureMeta = {
   capturedAt: '2026-06-12T00:00:00.000Z',
@@ -78,5 +78,66 @@ describe('captureTraces', () => {
     expect(boom?.error).toBe('retrieve failed')
     expect(boom?.answer).toBeUndefined()
     capturedTraceSchema.parse(boom) // error-shape still valid
+  })
+})
+
+describe('summarizeTraces', () => {
+  const okTrace = (
+    id: string,
+    complexity: 'cheap' | 'complex',
+    kind: 'answered' | 'refused',
+  ): CapturedTrace => ({
+    traceId: id,
+    questionId: id,
+    question: 'q?',
+    provenance: meta,
+    route: { complexity, signals: [], iterations: 1 },
+    answer:
+      kind === 'answered'
+        ? {
+            kind: 'answered',
+            text: 'Yes.',
+            claims: [
+              { text: 'Yes.', citation: 'x', quote: 'fifteen', chunkId: 'c1' },
+            ],
+          }
+        : { kind: 'refused', reason: 'no_retrieval' },
+    passages:
+      kind === 'answered'
+        ? [
+            {
+              chunkId: 'c1',
+              citation: 'x',
+              heading: null,
+              text: 't',
+              rerankScore: 1,
+              sourceUrl: 'u',
+            },
+          ]
+        : [],
+  })
+  const errTrace = (id: string): CapturedTrace => ({
+    traceId: id,
+    questionId: id,
+    question: 'q?',
+    provenance: meta,
+    error: 'boom',
+  })
+
+  it('counts each bucket directly (cheap is not derived by subtraction)', () => {
+    const traces = [
+      okTrace('a', 'cheap', 'answered'),
+      okTrace('b', 'cheap', 'refused'),
+      okTrace('c', 'complex', 'refused'),
+      errTrace('d'),
+    ]
+    expect(summarizeTraces(traces)).toEqual({
+      total: 4,
+      answered: 1,
+      refused: 2,
+      errored: 1,
+      cheap: 2,
+      complex: 1,
+    })
   })
 })

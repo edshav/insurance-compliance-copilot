@@ -33,11 +33,9 @@ export async function captureTraces(
       const r = await run(q.text)
       traces.push({
         ...base,
-        route: {
-          complexity: r.route.complexity,
-          signals: r.route.signals,
-          iterations: r.iterations,
-        },
+        // Spread the whole RouteDecision so a new router field flows through
+        // without a hand-edit here; only `iterations` (loop-level) is added.
+        route: { ...r.route, iterations: r.iterations },
         answer: projectAnswer(r.answer),
         passages: r.passages,
       })
@@ -49,4 +47,29 @@ export async function captureTraces(
     }
   }
   return traces
+}
+
+export type TraceSummary = {
+  total: number
+  answered: number
+  refused: number
+  errored: number
+  cheap: number
+  complex: number
+}
+
+/** Bucket counts for the capture run's one-line summary. Every bucket is a
+ *  direct filter — `cheap` is counted, not derived by subtracting complex +
+ *  errored, so a new route bucket or an errored trace can never miscount it. */
+export function summarizeTraces(traces: CapturedTrace[]): TraceSummary {
+  const count = (pred: (t: CapturedTrace) => boolean) =>
+    traces.filter(pred).length
+  return {
+    total: traces.length,
+    answered: count((t) => t.answer?.kind === 'answered'),
+    refused: count((t) => t.answer?.kind === 'refused'),
+    errored: count((t) => t.error !== undefined),
+    cheap: count((t) => t.route?.complexity === 'cheap'),
+    complex: count((t) => t.route?.complexity === 'complex'),
+  }
 }

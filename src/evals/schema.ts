@@ -23,14 +23,16 @@ export const bootstrapQuestionSchema = z.object({
   id: z.string().min(1),
   text: z.string().min(1),
   category: questionCategorySchema,
-  targetCitations: z.array(z.string()),
+  // Each citation is a real section reference; an empty array is valid (a
+  // no-answer / no-controlling-citation question), but a blank entry is not.
+  targetCitations: z.array(z.string().min(1)),
   note: z.string().optional(),
 })
 export type BootstrapQuestion = z.infer<typeof bootstrapQuestionSchema>
 
 export const captureMetaSchema = z.object({
-  capturedAt: z.string(),
-  corpusCommit: z.string(),
+  capturedAt: z.string().min(1),
+  corpusCommit: z.string().min(1),
   adapters: z.object({
     embedder: z.string(),
     reranker: z.string(),
@@ -80,9 +82,14 @@ const passageSchema = z.object({
   sourceUrl: z.string(),
 })
 
-// A trace is EITHER ok (answer+route+passages) OR failed (error) — never both,
-// never neither. The refine keeps a thrown-pipeline trace honest (an error, not
-// a sentinel refusal) so the labeler reads failures as failures.
+// A trace is EITHER ok OR failed — never both, never neither:
+//   ok     → answer + route + passages, no error (an answered trace must be
+//            grounded in at least one passage; a refusal may have none).
+//   failed → error only, no route/answer/passages (a thrown pipeline is an
+//            error, not a sentinel refusal, so the labeler reads failures as
+//            failures — and carries no partial pipeline state).
+// Enforced beyond the optional() fields so a hand-edited or projection-regressed
+// trace can't slip through `loadTraces` as a clean datum.
 export const capturedTraceSchema = z
   .object({
     traceId: z.string(),
@@ -94,9 +101,38 @@ export const capturedTraceSchema = z
     passages: z.array(passageSchema).optional(),
     error: z.string().optional(),
   })
-  .refine((t) => (t.error === undefined) !== (t.answer === undefined), {
-    message:
-      'a trace must be either ok (answer) or failed (error), not both/neither',
+  .superRefine((t, ctx) => {
+    const failed = t.error !== undefined
+    const ok = t.answer !== undefined
+    if (failed === ok) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'a trace must be either ok (answer) or failed (error), not both/neither',
+      })
+      return
+    }
+    if (failed) {
+      if (t.route !== undefined || t.passages !== undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'a failed (error) trace must not carry route or passages',
+        })
+      }
+      return
+    }
+    if (t.route === undefined || t.passages === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'an ok (answer) trace must include route and passages',
+      })
+    }
+    if (t.answer?.kind === 'answered' && (t.passages?.length ?? 0) === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'an answered trace must be grounded in at least one passage',
+      })
+    }
   })
 export type CapturedTrace = z.infer<typeof capturedTraceSchema>
 

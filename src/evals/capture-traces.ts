@@ -12,7 +12,7 @@ import {
   selectLoopReasoner,
   selectReranker,
 } from '#/retrieval'
-import { captureTraces } from './capture'
+import { captureTraces, summarizeTraces } from './capture'
 import { loadQuestions } from './load'
 
 // CLI entry: `pnpm run eval:capture`
@@ -62,15 +62,10 @@ if (
       traces.map((t) => JSON.stringify(t)).join('\n') + '\n',
     )
 
-    const answered = traces.filter((t) => t.answer?.kind === 'answered').length
-    const refused = traces.filter((t) => t.answer?.kind === 'refused').length
-    const errored = traces.filter((t) => t.error !== undefined).length
-    const complex = traces.filter(
-      (t) => t.route?.complexity === 'complex',
-    ).length
-    console.log(`captured ${traces.length} traces → ${outPath}`)
+    const s = summarizeTraces(traces)
+    console.log(`captured ${s.total} traces → ${outPath}`)
     console.log(
-      `answered=${answered} refused=${refused} errored=${errored} | cheap=${traces.length - complex - errored} complex=${complex}`,
+      `answered=${s.answered} refused=${s.refused} errored=${s.errored} | cheap=${s.cheap} complex=${s.complex}`,
     )
   } finally {
     await pool.end()
