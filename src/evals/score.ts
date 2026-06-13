@@ -402,6 +402,8 @@ export async function scoreGoldenSet(
 
   return {
     retrieval: { citationRecall: meanOr1(recallS), citationMrr: meanOr1(mrrS) },
+    // generation.* are meanOr1 over ANSWERED answerable items only — they read a
+    // vacuous 1.0 when counts.answered === 0 (nothing was generated to score).
     generation: {
       citationValidity: meanOr1(spanS),
       citationAccuracy: meanOr1(accS),
@@ -415,8 +417,16 @@ export async function scoreGoldenSet(
     counts: {
       answerable: items.filter((i) => i.expected === 'answer').length,
       noAnswer: items.filter((i) => i.expected === 'refuse').length,
-      answered: outputs.filter((o) => o.answer.kind === 'answered').length,
-      refused: outputs.filter((o) => o.answer.kind === 'refused').length,
+      // Derived from matched items (not raw outputs) so the scorecard is
+      // internally consistent: answered + refused === answerable + noAnswer,
+      // even if a caller passes an output whose id matches neither set.
+      answered: items.filter(
+        (i) =>
+          i.outcome === 'true-answer' || i.outcome === 'should-have-refused',
+      ).length,
+      refused: items.filter(
+        (i) => i.outcome === 'over-refused' || i.outcome === 'true-refusal',
+      ).length,
       overRefused: fp,
       shouldHaveRefused: fn,
     },

@@ -353,4 +353,48 @@ describe('scoreGoldenSet', () => {
     })
     expect(card.items).toHaveLength(2)
   })
+
+  it('an over-refused answerable item is an E failure, not an A-D zero', async () => {
+    // The dominant D5 cluster: an answerable item the pipeline refuses. It must
+    // drop refusal precision and count as overRefused, while NOT contaminating
+    // the generation averages (no answered item → vacuous 1, not 0) and STILL
+    // contributing its retrieval signal (retrieval ran before the refusal).
+    const outputs = [
+      {
+        id: 'g-ack',
+        question: 'ack?',
+        answer: {
+          kind: 'refused' as const,
+          reason: 'no_verified_claims' as const,
+        },
+        passages: [
+          {
+            chunkId: 'c1',
+            citation: '10 CCR § 2695.5(e)(1)',
+            heading: null,
+            text: 't',
+            rerankScore: 1,
+            sourceUrl: 'https://x.test',
+          },
+        ],
+      },
+    ]
+    const card = await scoreGoldenSet(outputs, [goldenItem], [], {
+      corpusText,
+      judge: new FakeJudge(),
+    })
+    expect(card.refusal.precision).toBe(0) // tp 0, fp 1 → 0/(0+1)
+    expect(card.counts.overRefused).toBe(1)
+    // generation NOT contaminated by the refusal — vacuous 1, not 0:
+    expect(card.generation.citationValidity).toBe(1)
+    expect(card.generation.factFaithfulness).toBe(1)
+    // retrieval STILL ran (required citation present at rank 1):
+    expect(card.retrieval.citationRecall).toBe(1)
+    expect(card.counts).toMatchObject({
+      answerable: 1,
+      noAnswer: 0,
+      answered: 0,
+      refused: 1,
+    })
+  })
 })
