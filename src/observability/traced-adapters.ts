@@ -16,7 +16,7 @@ import type {
   RerankResult,
   SufficiencyVerdict,
 } from '#/retrieval'
-import { GEN_AI, OP } from './semconv'
+import { GEN_AI, LOOP, OP, RERANK } from './semconv'
 import { withSpan } from './span'
 
 export class TracedEmbedder implements Embedder {
@@ -31,7 +31,7 @@ export class TracedEmbedder implements Embedder {
     return withSpan(`embed_${mode}`, (span) => {
       span.setAttribute(GEN_AI.OPERATION_NAME, OP.EMBEDDINGS)
       span.setAttribute(GEN_AI.REQUEST_MODEL, this.inner.id)
-      span.setAttribute('gen_ai.request.input_count', texts.length)
+      span.setAttribute(GEN_AI.INPUT_COUNT, texts.length)
       return this.inner.embed(texts, mode)
     })
   }
@@ -50,10 +50,10 @@ export class TracedReranker implements Reranker {
     return withSpan('rerank', async (span) => {
       span.setAttribute(GEN_AI.OPERATION_NAME, OP.RERANK)
       span.setAttribute(GEN_AI.REQUEST_MODEL, this.inner.id)
-      span.setAttribute('rerank.document_count', documents.length)
-      if (topN !== undefined) span.setAttribute('rerank.top_n', topN)
+      span.setAttribute(RERANK.DOCUMENT_COUNT, documents.length)
+      if (topN !== undefined) span.setAttribute(RERANK.TOP_N, topN)
       const out = await this.inner.rerank(query, documents, topN)
-      span.setAttribute('rerank.result_count', out.length)
+      span.setAttribute(RERANK.RESULT_COUNT, out.length)
       return out
     })
   }
@@ -68,9 +68,11 @@ export class TracedGenerator implements Generator {
     return withSpan('generate', async (span) => {
       span.setAttribute(GEN_AI.OPERATION_NAME, OP.CHAT)
       span.setAttribute(GEN_AI.REQUEST_MODEL, this.inner.id)
-      span.setAttribute('gen_ai.request.passage_count', ctx.passages.length)
+      span.setAttribute(GEN_AI.PASSAGE_COUNT, ctx.passages.length)
       const out = await this.inner.generate(ctx)
-      span.setAttribute('gen_ai.response.refused', out.refused)
+      // Token usage (gen_ai.usage.*) is intentionally not captured here —
+      // RawGeneration drops the Workers AI usage block before surfacing the result.
+      span.setAttribute(GEN_AI.RESPONSE_REFUSED, out.refused)
       return out
     })
   }
@@ -86,7 +88,7 @@ export class TracedLoopReasoner implements LoopReasoner {
       span.setAttribute(GEN_AI.OPERATION_NAME, OP.CHAT)
       span.setAttribute(GEN_AI.REQUEST_MODEL, this.inner.id)
       const out = await this.inner.plan(query)
-      span.setAttribute('loop.planned_queries', out.queries.length)
+      span.setAttribute(LOOP.PLANNED_QUERIES, out.queries.length)
       return out
     })
   }
@@ -94,10 +96,10 @@ export class TracedLoopReasoner implements LoopReasoner {
     return withSpan('assess', async (span) => {
       span.setAttribute(GEN_AI.OPERATION_NAME, OP.CHAT)
       span.setAttribute(GEN_AI.REQUEST_MODEL, this.inner.id)
-      span.setAttribute('loop.passage_count', passages.length)
+      span.setAttribute(LOOP.PASSAGE_COUNT, passages.length)
       const out = await this.inner.assess(query, passages)
-      span.setAttribute('loop.sufficient', out.sufficient)
-      span.setAttribute('loop.followups', out.followups.length)
+      span.setAttribute(LOOP.SUFFICIENT, out.sufficient)
+      span.setAttribute(LOOP.FOLLOWUPS, out.followups.length)
       return out
     })
   }

@@ -10,6 +10,10 @@ export const GEN_AI = {
   REQUEST_MODEL: 'gen_ai.request.model',
   USAGE_INPUT_TOKENS: 'gen_ai.usage.input_tokens',
   USAGE_OUTPUT_TOKENS: 'gen_ai.usage.output_tokens',
+  // Embedder input count and generator passage/refusal attributes (D7).
+  INPUT_COUNT: 'gen_ai.request.input_count',
+  PASSAGE_COUNT: 'gen_ai.request.passage_count',
+  RESPONSE_REFUSED: 'gen_ai.response.refused',
 } as const
 
 export const OP = {
@@ -17,6 +21,21 @@ export const OP = {
   EMBEDDINGS: 'embeddings',
   RERANK: 'rerank',
   CHAT: 'chat',
+} as const
+
+// Reranker attributes: document counts and topN cutoff (D7).
+export const RERANK = {
+  DOCUMENT_COUNT: 'rerank.document_count',
+  TOP_N: 'rerank.top_n',
+  RESULT_COUNT: 'rerank.result_count',
+} as const
+
+// Agentic retrieval loop attributes: planning and sufficiency assessment (D7).
+export const LOOP = {
+  PLANNED_QUERIES: 'loop.planned_queries',
+  PASSAGE_COUNT: 'loop.passage_count',
+  SUFFICIENT: 'loop.sufficient',
+  FOLLOWUPS: 'loop.followups',
 } as const
 
 // Custom retriever attributes (D7: chunk id / score / version). Values are

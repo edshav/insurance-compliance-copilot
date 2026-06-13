@@ -10,7 +10,7 @@ export {
   recordError,
   withSpan,
 } from './span'
-export { GEN_AI, OP, RETRIEVAL, SEMCONV_VERSION } from './semconv'
+export { GEN_AI, LOOP, OP, RERANK, RETRIEVAL, SEMCONV_VERSION } from './semconv'
 export {
   TracedEmbedder,
   TracedGenerator,
