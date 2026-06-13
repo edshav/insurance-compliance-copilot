@@ -4,6 +4,7 @@ import type { CitedPassage, GroundedAnswer } from '../generate/types'
 import { toCitedPassages } from '../generate/generate'
 import { classifyComplexity } from './router'
 import type { RouteDecision } from './router'
+import { RETRIEVAL, withSpan } from '#/observability'
 import { DEFAULT_LOOP_PARAMS } from './params'
 import type { LoopParams } from './params'
 import type { LoopReasoner } from './reasoner/types'
@@ -55,7 +56,12 @@ export async function answerQuestion(
   params?: Partial<LoopParams>,
 ): Promise<AgenticResult> {
   const p = { ...DEFAULT_LOOP_PARAMS, ...params }
-  const route = classifyComplexity(query)
+  const route = await withSpan('classify_complexity', async (span) => {
+    const r = classifyComplexity(query)
+    span.setAttribute(RETRIEVAL.ROUTE, r.complexity)
+    span.setAttribute(RETRIEVAL.SIGNALS, r.signals)
+    return r
+  })
 
   if (route.complexity === 'cheap') {
     const hits = await deps.retrieve(query)
