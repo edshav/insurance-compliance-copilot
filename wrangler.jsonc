@@ -37,7 +37,28 @@
   // FAKE_AI=1 (set it in .dev.vars) runs /api/answer on the deterministic fake
   // adapters — offline, no billing; pair with an EMBEDDER=fake-indexed store.
   // Deployed value stays "" (real binding adapters).
-  "vars": { "FAKE_AI": "" },
+  // OTEL_SEMCONV_STABILITY_OPT_IN opts into the stable GenAI semantic conventions
+  // so otel-cf-workers emits gen_ai.* attributes rather than the legacy llm.* set.
+  "vars": {
+    "FAKE_AI": "",
+    "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
+  },
+
+  // Rate-limit bindings (M3 hardening). Two limiters: a tighter one for the
+  // Workers AI path (expensive per-request) and a looser one for the general
+  // API surface. namespace_id is an arbitrary unique-per-account string.
+  "ratelimits": [
+    {
+      "name": "AI_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 },
+    },
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 120, "period": 60 },
+    },
+  ],
 
   // After editing bindings, run `pnpm run cf-types` to regenerate the typed env.
 }
