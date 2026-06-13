@@ -10,6 +10,7 @@ export { createPool } from './store/client'
 export { migrate } from './store/migrate'
 export {
   upsertChunks,
+  upsertEmbeddings,
   denseSearch,
   sparseSearch,
   chunksByCitation,
@@ -28,7 +29,7 @@ export {
   seedRegister,
 } from './store/register-store'
 
-export { loadChunks, indexCorpus } from './index-corpus'
+export { loadChunks, indexCorpus, indexCorpusNaive } from './index-corpus'
 
 export type { Reranker, RerankResult } from './reranker/types'
 export { FakeReranker } from './reranker/fake'

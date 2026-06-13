@@ -106,6 +106,51 @@ export async function upsertChunks(
   }
 }
 
+/** Upsert ONLY embedding rows for already-indexed chunks (the chunks table is
+ *  untouched — its FK rows must already exist). Used by the naive baseline to
+ *  add a second embedding per chunk under a distinct embedder id. Idempotent. */
+export async function upsertEmbeddings(
+  pool: Pool,
+  chunkIds: string[],
+  vectors: EmbeddedVectors,
+): Promise<void> {
+  if (vectors.vectors.length !== chunkIds.length) {
+    throw new Error(
+      `vector count ${vectors.vectors.length} != chunk count ${chunkIds.length}`,
+    )
+  }
+  const firstVec = vectors.vectors[0]
+  if (firstVec && firstVec.length !== vectors.dim) {
+    throw new Error(
+      `embedded dim ${vectors.dim} != actual vector length ${firstVec.length}`,
+    )
+  }
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    for (let i = 0; i < chunkIds.length; i++) {
+      await client.query(
+        `INSERT INTO embeddings (chunk_id, embedder, dim, vec)
+         VALUES ($1,$2,$3,$4::vector)
+         ON CONFLICT (chunk_id, embedder) DO UPDATE SET
+           dim = EXCLUDED.dim, vec = EXCLUDED.vec, indexed_at = now()`,
+        [
+          chunkIds[i],
+          vectors.embedder,
+          vectors.dim,
+          vecToSql(vectors.vectors[i]),
+        ],
+      )
+    }
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw err
+  } finally {
+    client.release()
+  }
+}
+
 function toHits<R extends QueryResultRow & ChunkRow>(
   rows: R[],
   score: (row: R) => number,

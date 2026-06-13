@@ -1,9 +1,44 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { Pool } from 'pg'
 import type { Chunk } from '#/shared'
 import type { TestDb } from './testdb'
 import { startTestDb } from './testdb'
-import { denseSearch, sparseSearch, upsertChunks } from './chunk-store'
+import {
+  denseSearch,
+  sparseSearch,
+  upsertChunks,
+  upsertEmbeddings,
+} from './chunk-store'
 import { FakeEmbedder } from '../embedder/fake'
+
+// A pool that explodes if touched — proves validation happens BEFORE connect.
+const noPool = {
+  connect() {
+    throw new Error('pool should not be used when args are invalid')
+  },
+} as unknown as Pool
+
+describe('upsertEmbeddings validation', () => {
+  it('throws when vector count != chunkId count, before connecting', async () => {
+    await expect(
+      upsertEmbeddings(noPool, ['a', 'b'], {
+        embedder: 'x-body',
+        dim: 2,
+        vectors: [[1, 0]],
+      }),
+    ).rejects.toThrow(/vector count 1 != chunk count 2/)
+  })
+
+  it('throws when an actual vector length != declared dim', async () => {
+    await expect(
+      upsertEmbeddings(noPool, ['a'], {
+        embedder: 'x-body',
+        dim: 2,
+        vectors: [[1, 0, 0]],
+      }),
+    ).rejects.toThrow(/embedded dim 2 != actual vector length 3/)
+  })
+})
 
 function chunkFixture(id: string, text: string, sub: string): Chunk {
   return {
