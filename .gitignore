@@ -43,6 +43,9 @@ coverage/
 /data/*.dump
 *.sqlite
 
+# Mined DOI exam-report PDFs + extracted text (provenance is sources.json URLs + sha256)
+/evals/golden/sources/
+
 # Claude Code worktrees (never commit; backed by the shared .git store)
 .claude/worktrees/
 
