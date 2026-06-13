@@ -11,14 +11,17 @@
   // config on Cloudflare's side, pointed at the Supabase pooled connection string.
   // `localConnectionString` is local-dev only — Wrangler emulates Hyperdrive against this
   // Postgres instead of dialing the real config, and won't start `pnpm dev` without it. It's
-  // a localhost dev DB, not a secret. Connects lazily (only when a route uses the binding), so
-  // `pnpm dev` boots even with nothing listening; `/api/retrieve` needs a local pgvector up
-  // (see README). Override per-machine with CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
+  // a localhost dev DB, not a secret. The default points at the standing `icc-hitl-pg`
+  // container (`pnpm run db:up`, port 5544 to dodge Postgres.app on 5432) — same port the
+  // offline CLIs default to, so no override is needed. Connects lazily (only when a route uses
+  // the binding), so `pnpm dev` boots even with nothing listening; the workbench routes need a
+  // migrated + seeded + indexed container (`pnpm run db:bootstrap`; see README). Override
+  // per-machine with CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
       "id": "5034d706766e422d8cef7077cf136bfa",
-      "localConnectionString": "postgres://postgres:postgres@localhost:5432/postgres",
+      "localConnectionString": "postgres://postgres:postgres@127.0.0.1:5544/postgres",
     },
   ],
 

@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url'
-import { createPool } from './store/client'
+import { nodePool } from './store/client'
 import { selectEmbedder, selectReranker } from './providers'
 import { retrieve } from './retrieve/retrieve'
 import type { FusedHit } from './retrieve/rrf'
@@ -24,7 +24,7 @@ if (
     console.error('usage: pnpm run retrieve:query "<question>"')
     process.exit(1)
   }
-  const pool = createPool()
+  const pool = nodePool()
   try {
     const hits = await retrieve(
       pool,

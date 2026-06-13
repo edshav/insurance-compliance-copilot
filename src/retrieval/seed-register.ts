@@ -4,14 +4,14 @@
 // re-seed never duplicates rows or clobbers a human-accepted edit.
 import { pathToFileURL } from 'node:url'
 import { acmeRegister } from '#/artifact'
-import { createPool } from './store/client'
+import { nodePool } from './store/client'
 import { seedRegister } from './store/register-store'
 
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const pool = createPool()
+  const pool = nodePool()
   try {
     await seedRegister(pool, acmeRegister)
     const { rows } = await pool.query<{ n: number }>(

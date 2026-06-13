@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import type { Pool } from 'pg'
 import { chunkDocumentSchema, chunkManifestSchema } from '#/shared'
 import type { Chunk } from '#/shared'
-import { createPool } from './store/client'
+import { nodePool } from './store/client'
 import { upsertChunks } from './store/chunk-store'
 import { selectEmbedder } from './providers'
 import type { Embedder } from './embedder/types'
@@ -51,7 +51,7 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const pool = createPool()
+  const pool = nodePool()
   try {
     const corpusDir = join(process.cwd(), 'corpus', 'ca')
     const chunks = loadChunks(corpusDir)
