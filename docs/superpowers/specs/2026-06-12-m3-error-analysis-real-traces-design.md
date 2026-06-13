@@ -37,7 +37,7 @@ Fake adapters (`FakeEmbedder` hash-vectors, `FakeReranker` index-order, `FakeGen
 Practical preconditions (verified at implementation start):
 
 - `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` available to the session.
-- Postgres up, `pnpm run db:migrate` applied, and `pnpm run index:corpus` run with the **real** embedder (no `EMBEDDER=fake`), `pnpm run seed:register` loaded.
+- The local container up (`pnpm run db:up`) and real-indexed: `pnpm run index:corpus` run with the **real** embedder (no `EMBEDDER=fake`); `pnpm run db:migrate` / `pnpm run seed:register` are idempotent. The offline CLIs default their connection to that container (`nodePool()` → `127.0.0.1:5544`), so no `DATABASE_URL` is needed — only the Workers AI token.
 
 Fake adapters remain in play for **one** purpose only: the offline harness-mechanics test (below), which proves the capture script emits well-formed traces without needing creds.
 
@@ -193,7 +193,7 @@ DECISIONS.md D5 (findings subsection)  +  README roadmap box  +  later M3 slices
 ## The capture harness (`src/evals/capture.ts` + `capture-traces.ts`)
 
 - `capture.ts` exports a pure `captureTraces(questions, deps)` that maps each question through `answerQuestion`, projecting the `AgenticResult` (`{ answer, passages, route, iterations }`) into a `CapturedTrace`. Each question is wrapped in try/catch: a throw is recorded as `error` on that trace and the batch continues — a partial capture is fine, and a question that throws is itself a finding.
-- `capture-traces.ts` is the CLI entry (`pnpm run eval:capture`), following the established `index-corpus.ts` pattern exactly: `import.meta.url === pathToFileURL(process.argv[1]).href` guard, `createPool()` + try/finally `pool.end()`, `selectX()` provider selection (real by default; honors the `*=fake` env switches). It reads the corpus commit via `git rev-parse --short HEAD`, writes `traces.ndjson`, and prints a summary: `n captured / n answered / n refused / n errored`, and the cheap↔complex route split.
+- `capture-traces.ts` is the CLI entry (`pnpm run eval:capture`), following the established `index-corpus.ts` pattern exactly: `import.meta.url === pathToFileURL(process.argv[1]).href` guard, `nodePool()` + try/finally `pool.end()` (`nodePool` defaults the connection to the local `icc-hitl-pg` container, so no `DATABASE_URL` is needed), `selectX()` provider selection (real by default; honors the `*=fake` env switches). It reads the corpus commit via `git rev-parse --short HEAD`, writes `traces.ndjson`, and prints a summary: `n captured / n answered / n refused / n errored`, and the cheap↔complex route split.
 - No labeling CLI — the labeling pass is human (me, this session), hand-filling `labels.json` by reading the traces. Keeping it manual _is_ the D5 discipline.
 
 ## The report (`report.md`)

@@ -6,7 +6,7 @@
 
 **Architecture:** A new `src/evals` domain (code) paired with `evals/error-analysis` (data), mirroring the `src/ingest` ↔ `corpus/` split. A pure `captureTraces(questions, run, meta)` orchestrator (injectable pipeline `run`, unit-testable offline) is driven by a thin `eval:capture` CLI that wires the real adapters via `#/retrieval`. Traces land in `traces.ndjson` (NDJSON execution log); a human labeling pass produces `labels.json`; the synthesis lands in `report.md`. Approach B from the spec (structured labels + report).
 
-**Tech Stack:** TypeScript, Zod 4, Vitest, tsx (CLI runner), Cloudflare Workers AI (`@cf/baai/bge-m3` + `@cf/baai/bge-reranker-base` + `@cf/meta/llama-3.1-8b-instruct`) over the local `icc-hitl-pg` pgvector container (real-indexed once) via a direct `DATABASE_URL`.
+**Tech Stack:** TypeScript, Zod 4, Vitest, tsx (CLI runner), Cloudflare Workers AI (`@cf/baai/bge-m3` + `@cf/baai/bge-reranker-base` + `@cf/meta/llama-3.1-8b-instruct`) over the local `icc-hitl-pg` pgvector container (real-indexed once), which the offline CLIs connect to by default (`nodePool()` → `127.0.0.1:5544`; no `DATABASE_URL` needed).
 
 **Spec:** [docs/superpowers/specs/2026-06-12-m3-error-analysis-real-traces-design.md](../specs/2026-06-12-m3-error-analysis-real-traces-design.md)
 
@@ -17,13 +17,13 @@
 - **Barrel module-eval-safety (D11).** Any module reachable from a `#/…` barrel must have **no top-level side effects** (no `process.cwd()`, `import.meta.url`, env reads, or I/O at module scope) — barrels are bundled into the edge Worker. Therefore `src/evals/index.ts` exports **only** the pure surface (`schema.ts` + `captureTraces`); `load.ts` (uses `node:fs`) and `capture-traces.ts` (uses `node:child_process`) are **not** re-exported and are imported relatively by the CLI/tests. `load.ts` computes paths in lazy default params, never a top-level const.
 - **Import boundary (D8).** `src/evals/*.ts` consumes other domains through their public surface only — `#/retrieval` (the bare barrel), never `#/retrieval/loop/orchestrate`. The lint regex already lists `evals`.
 - **oxfmt fixed-point.** `questions.json` + `labels.json` are oxfmt-gated JSON (run `pnpm run format` after authoring). `traces.ndjson` is an execution log, **excluded** from oxfmt.
-- **Real adapters for the real run, over a real-indexed _local_ container.** `eval:capture` is an **offline CLI** (plain Node + `pg`, no Worker): it points `DATABASE_URL` at the local `icc-hitl-pg` pgvector container (`127.0.0.1:5544`). That container currently holds **`fake (227)` embeddings only**, so Task 7 first adds a **real `@cf/baai/bge-m3` index** to it (the 227 committed chunks, embedded via the REST `WorkersAiEmbedder`). `denseSearch` filters `WHERE embedder = $2`, so the real index (`embedder='@cf/baai/bge-m3'`) and the fake index (`embedder='fake'`) **coexist without interference** — `pnpm dev` (FAKE_AI=1 → `'fake'`) and `eval:capture` (→ `'@cf/baai/bge-m3'`) each match only their own rows. No Supabase, no remote/prod creds: the only secret is the Workers AI token (needed for the query-embedding + generation either way). Fakes/stubs are for the offline harness test only.
+- **Real adapters for the real run, over a real-indexed _local_ container.** `eval:capture` is an **offline CLI** (plain Node + `pg`, no Worker): like the other CLIs it uses `nodePool()`, which defaults the connection to the local `icc-hitl-pg` pgvector container (`127.0.0.1:5544`) — so no `DATABASE_URL` need be set. That container currently holds **`fake (227)` embeddings only**, so Task 7 first adds a **real `@cf/baai/bge-m3` index** to it (the 227 committed chunks, embedded via the REST `WorkersAiEmbedder`). `denseSearch` filters `WHERE embedder = $2`, so the real index (`embedder='@cf/baai/bge-m3'`) and the fake index (`embedder='fake'`) **coexist without interference** — `pnpm dev` (FAKE_AI=1 → `'fake'`) and `eval:capture` (→ `'@cf/baai/bge-m3'`) each match only their own rows. No Supabase, no remote/prod creds: the only secret is the Workers AI token (needed for the query-embedding + generation either way). Fakes/stubs are for the offline harness test only.
 - **60k-token `/ai/run` cap** is already handled by `WorkersAiEmbedder` batching; the capture only ever embeds one short query at a time, so it is unaffected.
 
 ## File structure
 
 ```text
-src/retrieval/index.ts            # MODIFY: add the 4 selectX exports (Task 1)
+src/retrieval/index.ts            # MODIFY: add the 4 selectX exports + nodePool (Task 1)
 src/evals/
   schema.ts                       # CREATE: Zod schemas + inferred types (Task 2)
   schema.test.ts                  # CREATE: schema round-trip (Task 2)
@@ -48,19 +48,20 @@ DECISIONS.md / README.md / CLAUDE.md  # MODIFY: findings + roadmap box (Task 11)
 
 ## Phase A — The harness (no creds; fully testable; mergeable on its own)
 
-### Task 1: Expose the provider selectors on the `#/retrieval` barrel
+### Task 1: Expose the provider selectors and `nodePool` on the `#/retrieval` barrel
 
 **Files:**
 
 - Modify: `src/retrieval/index.ts` (append exports)
 
-`providers.ts` reads env only _inside_ the selector functions (no top-level side effects), so re-exporting them is module-eval-safe.
+`providers.ts` reads env only _inside_ the selector functions (no top-level side effects), so re-exporting them is module-eval-safe. `nodePool` (in `store/client.ts`) likewise reads `process.env.DATABASE_URL` only inside the function, and `createPool` from that file is already barrel-exported — so adding `nodePool` is module-eval-safe too. `src/evals` can't reach `#/retrieval/store/client` (D8 import boundary), so the CLI gets its pool through the barrel.
 
 - [ ] **Step 1: Add the export block**
 
 Append to the end of `src/retrieval/index.ts`:
 
 ```ts
+export { nodePool } from './store/client'
 export {
   selectEmbedder,
   selectReranker,
@@ -78,7 +79,7 @@ Expected: PASS (no errors).
 
 ```bash
 git add src/retrieval/index.ts
-git commit -m "feat(retrieval): export provider selectors on the public barrel"
+git commit -m "feat(retrieval): export nodePool + provider selectors on the public barrel"
 ```
 
 ---
@@ -870,8 +871,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
   answerQuestion,
-  createPool,
   generateAnswer,
+  nodePool,
   retrieve,
   selectEmbedder,
   selectGenerator,
@@ -886,7 +887,8 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const pool = createPool()
+  // nodePool defaults to the local icc-hitl-pg container, so no DATABASE_URL needed.
+  const pool = nodePool()
   try {
     // Inside the try so a creds-missing throw from a selector still ends the pool.
     const embedder = selectEmbedder()
@@ -1030,12 +1032,12 @@ Append to `.gitignore`:
 
 - [ ] **Step 2: Create the creds file (Workers AI token pasted by the user; never echoed)**
 
-The DB is the local container (non-secret); only the Workers AI token is secret. Create `.env.evals.local`:
+The DB is the local container (non-secret) and the CLIs default to it via `nodePool()`, so the only thing the file needs is the Workers AI creds. Create `.env.evals.local`:
 
 ```text
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5544/postgres
 CLOUDFLARE_ACCOUNT_ID=701f35013fe1ce7a57f3eabdaa48d1bc
 CLOUDFLARE_API_TOKEN=<workers-ai-read-write-token>
+# DATABASE_URL is optional — set it only to target a DB other than the default local container.
 ```
 
 - [ ] **Step 3: Confirm the creds file is untracked**
@@ -1045,10 +1047,11 @@ Expected: no output (ignored).
 
 - [ ] **Step 4: Real-index the local container**
 
-Embeds the 227 committed chunks with the REAL `@cf/baai/bge-m3` embedder and upserts them under `embedder='@cf/baai/bge-m3'` (idempotent; leaves the `fake` rows untouched). `db:migrate` + `seed:register` are idempotent no-ops if already applied.
+Embeds the 227 committed chunks with the REAL `@cf/baai/bge-m3` embedder and upserts them under `embedder='@cf/baai/bge-m3'` (idempotent; leaves the `fake` rows untouched). `db:up` start-or-creates the container; `db:migrate` + `seed:register` are idempotent no-ops if already applied. (Don't use `db:bootstrap`/`db:setup` here — those force `EMBEDDER=fake`; this step needs the real embedder.)
 
 ```bash
 set -a; . ./.env.evals.local; set +a
+pnpm run db:up
 pnpm run db:migrate
 pnpm run index:corpus      # REAL embedder (NO EMBEDDER=fake)
 pnpm run seed:register
@@ -1254,4 +1257,4 @@ Use the `superpowers:finishing-a-development-branch` skill to open the PR (or me
 
 **Placeholder scan:** Phase A steps carry complete code. Phase B Tasks 9–11 are genuine human-judgment/data steps (labels + report content depend on the real run) — specified by method + exact output schema, which is correct, not a placeholder.
 
-**Type consistency:** `captureTraces(questions, run, meta)` signature matches between Task 3 impl, its test, and the Task 6 CLI. `CapturedTrace`/`CaptureMeta`/`BootstrapQuestion`/`LabelsFile` names match across schema, capture, load, and barrel. `selectEmbedder`/`selectReranker`/`selectGenerator`/`selectLoopReasoner` exported in Task 1 and consumed in Task 6. `retrieve(pool, { embedder, reranker }, q)` and `generateAnswer(q, hits, { generator })` match the real `#/retrieval` signatures. ✓
+**Type consistency:** `captureTraces(questions, run, meta)` signature matches between Task 3 impl, its test, and the Task 6 CLI. `CapturedTrace`/`CaptureMeta`/`BootstrapQuestion`/`LabelsFile` names match across schema, capture, load, and barrel. `nodePool` + `selectEmbedder`/`selectReranker`/`selectGenerator`/`selectLoopReasoner` exported in Task 1 and consumed in Task 6 (the CLI's pool is `nodePool()`, matching the post-simplification convention — defaults to the local container, no `DATABASE_URL`). `retrieve(pool, { embedder, reranker }, q)` and `generateAnswer(q, hits, { generator })` match the real `#/retrieval` signatures. ✓
