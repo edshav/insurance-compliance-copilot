@@ -78,3 +78,48 @@ export function scoreCitationSpan(
     detail,
   }
 }
+
+/**
+ * Metric B — do the answer's citations COVER the required controlling sections?
+ * Coverage is directional (spec): a required R is covered by an answer citation
+ * A only when A === R or A is a subsection-DESCENDANT of R (as-specific-or-more).
+ * Surfaces precision AND recall — over-citing (recall 1, precision <1) and
+ * under-citing (recall <1) are different failures. score = F1.
+ */
+export function scoreCitationAccuracy(
+  claims: EvalClaim[],
+  requiredCitations: string[],
+  threshold: number = DEFAULT_THRESHOLDS.citationAccuracy,
+): MetricScore & {
+  detail: {
+    precision: number
+    recall: number
+    missing: string[]
+    extra: string[]
+  }
+} {
+  const required = [...new Set(requiredCitations.map(canonicalCitation))]
+  const answer = [...new Set(claims.map((c) => canonicalCitation(c.citation)))]
+  const covers = (a: string, r: string) => a === r || isCitationWithin(a, r)
+
+  const missing = required.filter((r) => !answer.some((a) => covers(a, r)))
+  const extra = answer.filter((a) => !required.some((r) => covers(a, r)))
+
+  const recall =
+    required.length === 0
+      ? 1
+      : (required.length - missing.length) / required.length
+  const precision =
+    answer.length === 0 ? 0 : (answer.length - extra.length) / answer.length
+  const score =
+    precision + recall === 0
+      ? 0
+      : (2 * precision * recall) / (precision + recall)
+
+  return {
+    pass: score >= threshold,
+    score,
+    reason: `citation precision ${precision.toFixed(2)} / recall ${recall.toFixed(2)} (F1 ${score.toFixed(2)})`,
+    detail: { precision, recall, missing, extra },
+  }
+}

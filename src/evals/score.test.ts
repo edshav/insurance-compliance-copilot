@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { canonicalCitation, isCitationWithin, scoreCitationSpan } from './score'
+import type { EvalClaim } from './score'
+import {
+  canonicalCitation,
+  isCitationWithin,
+  scoreCitationAccuracy,
+  scoreCitationSpan,
+} from './score'
 
 describe('citation helpers', () => {
   it('canonicalizes spacing/format via the citation model', () => {
@@ -56,5 +62,42 @@ describe('scoreCitationSpan', () => {
     const r = scoreCitationSpan(claims, corpusText)
     expect(r.pass).toBe(false)
     expect(r.score).toBe(0)
+  })
+})
+
+describe('scoreCitationAccuracy', () => {
+  const required = ['10 CCR § 2695.5(e)', '10 CCR § 2695.7(b)(1)']
+  const claim = (citation: string): EvalClaim => ({
+    text: 't',
+    citation,
+    quote: 'q',
+    chunkId: 'c',
+  })
+
+  it('recall 1, precision <1 when over-citing (descendant covers required)', () => {
+    const r = scoreCitationAccuracy(
+      [
+        claim('10 CCR § 2695.5(e)(1)'), // descendant of required (e) -> covers
+        claim('10 CCR § 2695.7(b)(1)'),
+        claim('10 CCR § 2695.10(a)'), // irrelevant -> hurts precision
+      ],
+      required,
+    )
+    expect(r.detail.recall).toBe(1)
+    expect(r.detail.precision).toBeCloseTo(2 / 3, 5)
+  })
+
+  it('recall <1 when a required controlling section is missing', () => {
+    const r = scoreCitationAccuracy([claim('10 CCR § 2695.5(e)')], required)
+    expect(r.detail.recall).toBe(0.5)
+  })
+
+  it('a broader/parent citation does NOT cover a specific required subsection', () => {
+    const r = scoreCitationAccuracy(
+      [claim('10 CCR § 2695.5(e)'), claim('10 CCR § 2695.7')],
+      required,
+    )
+    // 2695.7 is an ANCESTOR of required 2695.7(b)(1) -> not covered.
+    expect(r.detail.recall).toBe(0.5)
   })
 })
