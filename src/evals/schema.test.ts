@@ -11,8 +11,8 @@ const meta = {
   adapters: {
     embedder: '@cf/baai/bge-m3',
     reranker: '@cf/baai/bge-reranker-base',
-    generator: '@cf/meta/llama-3.1-8b-instruct',
-    loopReasoner: '@cf/meta/llama-3.1-8b-instruct',
+    generator: '@cf/meta/llama-3.1-8b-instruct-fast',
+    loopReasoner: '@cf/meta/llama-3.1-8b-instruct-fast',
   },
 }
 

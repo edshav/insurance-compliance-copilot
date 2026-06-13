@@ -18,7 +18,7 @@ export class BindingGenerator implements Generator {
 
   constructor(ai: AiRunner, opts: { model?: string } = {}) {
     this.ai = ai
-    this.id = opts.model ?? '@cf/meta/llama-3.1-8b-instruct'
+    this.id = opts.model ?? '@cf/meta/llama-3.1-8b-instruct-fast'
   }
 
   async generate(ctx: GenerationContext): Promise<RawGeneration> {

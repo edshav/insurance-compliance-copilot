@@ -8,7 +8,7 @@ describe('BindingLoopReasoner', () => {
     const plan = await r.plan('compare a and b')
     expect(plan).toEqual({ queries: ['a', 'b'] })
     const [model, inputs] = run.mock.calls[0]
-    expect(model).toBe('@cf/meta/llama-3.1-8b-instruct')
+    expect(model).toBe('@cf/meta/llama-3.1-8b-instruct-fast')
     expect(inputs).toMatchObject({
       response_format: { type: 'json_schema' },
       max_tokens: 512,
