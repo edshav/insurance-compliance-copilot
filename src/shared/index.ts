@@ -15,6 +15,7 @@ export type {
   Instrument,
 } from './corpus-schema'
 export { formatCitation, parseCitation } from './citation'
+export { normalize, normalizeWithMap, locateSpan } from './text-match'
 export {
   chunkSegmentSchema,
   chunkSchema,
