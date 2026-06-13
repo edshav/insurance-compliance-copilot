@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { corpusDocumentSchema } from '#/shared'
+import { corpusDocumentSchema, formatCitation, parseCitation } from '#/shared'
 import type { CorpusNode } from '#/shared'
 import { z } from 'zod'
 import {
@@ -79,6 +79,32 @@ export function loadSources(path = sourcesPath()): ReportSource[] {
   return z
     .array(reportSourceSchema)
     .parse(JSON.parse(readFileSync(path, 'utf8')))
+}
+
+/**
+ * Every section-level citation → the enacted text of that node CONCATENATED with
+ * all its descendants, so a claim that cites a section resolves to the full
+ * prose under it (a subsection quote is found even when the claim cites the
+ * parent). Keys are canonicalized through the citation model so lookups by a
+ * scorer's canonical citation always hit. Node-only (reads corpus/ca/structured).
+ */
+export function loadCorpusText(dir = structuredDir()): Map<string, string> {
+  const out = new Map<string, string>()
+  const subtreeText = (node: CorpusNode): string =>
+    [node.text, ...node.children.map(subtreeText)].join('\n')
+  const walk = (node: CorpusNode) => {
+    const key = formatCitation(parseCitation(node.citation))
+    out.set(key, subtreeText(node))
+    node.children.forEach(walk)
+  }
+  for (const file of readdirSync(dir)) {
+    if (!file.endsWith('.json') || file === 'manifest.json') continue
+    const { root } = corpusDocumentSchema.parse(
+      JSON.parse(readFileSync(join(dir, file), 'utf8')),
+    )
+    walk(root)
+  }
+  return out
 }
 
 /**
