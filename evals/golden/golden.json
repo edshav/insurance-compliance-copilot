@@ -1,0 +1,615 @@
+{
+  "curatedAt": "2026-06-13T00:00:00.000Z",
+  "curatedBy": "agent",
+  "humanAudited": false,
+  "corpusCommit": "52b6d98",
+  "sources": "sources.json @ 52b6d98",
+  "items": [
+    {
+      "id": "g-ack-timeline",
+      "question": "How many calendar days does an insurer have to acknowledge receipt of a claim?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "An insurer must acknowledge receipt of notice of a claim within 15 calendar days, unless payment is made within that period.",
+      "requiredCitations": ["10 CCR § 2695.5(e)(1)"],
+      "expectedFacts": [
+        {
+          "key": "acknowledgement_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(e)(1)"
+        }
+      ],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.5(e)(1)"]
+      },
+      "regressionOf": "q-ack-timeline",
+      "note": "Cluster-A over-refusal despite rank-1 retrieval (represents ~17 traces). Finding: failed to acknowledge within regulatory timelines, violating CIC 790.03(h)(3) + CCR 2695.5(e)(1)."
+    },
+    {
+      "id": "g-comms-response",
+      "question": "Within how many days must an insurer respond to a claimant communication that reasonably suggests a response is expected?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Within 15 calendar days after receipt of a communication from a claimant that reasonably suggests a response is expected.",
+      "requiredCitations": ["10 CCR § 2695.5(b)"],
+      "expectedFacts": [
+        {
+          "key": "communication_response_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(b)"
+        }
+      ],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.5(b)"]
+      },
+      "note": "Finding: failed to respond to communications within 15 calendar days, citing CCR 2695.5(b) + CIC 790.03(h)(2)."
+    },
+    {
+      "id": "g-doi-inquiry",
+      "question": "How quickly must an insurer respond to an inquiry from the California Department of Insurance about a claim?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Within 21 calendar days of receiving the Department's inquiry, with a complete written response based on the facts then known.",
+      "requiredCitations": ["10 CCR § 2695.5(a)"],
+      "expectedFacts": [
+        {
+          "key": "doi_inquiry_days",
+          "value": 21,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(a)"
+        }
+      ],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.5(a)"]
+      },
+      "note": "Corrects the bootstrap pool, which mis-mapped the DOI inquiry to 2695.5(e)(2); the DOI-inquiry deadline is 2695.5(a)/21 days. Finding: no/late response to Department, three violations of CCR 2695.5(a)."
+    },
+    {
+      "id": "g-accept-deny",
+      "question": "Within how many days after receiving proof of claim must an insurer accept or deny the claim?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Within 40 calendar days of receiving proof of claim, the insurer must accept or deny the claim in whole or in part.",
+      "requiredCitations": ["10 CCR § 2695.7(b)"],
+      "expectedFacts": [
+        {
+          "key": "accept_deny_days",
+          "value": 40,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.7(b)"
+        }
+      ],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(b)"]
+      },
+      "note": "Finding: failed, upon receiving proof of claim, to accept or deny within 40 calendar days, citing CCR 2695.7(b) + CIC 790.03(h)(4)."
+    },
+    {
+      "id": "g-payment-after-accept",
+      "question": "After a claim is accepted, within how many days must the insurer tender payment?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Within 30 calendar days of accepting the claim (and, when necessary, receiving a properly executed release), the insurer must tender payment or otherwise act to perform its claim obligation.",
+      "requiredCitations": ["10 CCR § 2695.7(h)"],
+      "expectedFacts": [
+        {
+          "key": "payment_days",
+          "value": 30,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.7(h)"
+        }
+      ],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(h)"]
+      },
+      "note": "Finding: failed, upon acceptance of the claim, to tender payment within 30 calendar days, citing CCR 2695.7(h) + CIC 790.03(h)(5)."
+    },
+    {
+      "id": "g-denial-in-writing",
+      "question": "When an insurer denies a first-party claim, must the denial be in writing and state its bases?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Yes. A first-party denial (in whole or in part) must be in writing and must set forth all bases for the denial, including the factual and legal bases for each reason given.",
+      "requiredCitations": ["10 CCR § 2695.7(b)(1)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(b)(1)"]
+      },
+      "note": "Finding: failed to provide in writing the reasons for the denial of the claim in whole or in part, citing CCR 2695.7(b)(1) + CIC 790.03(h)(13)."
+    },
+    {
+      "id": "g-misrepresent-policy",
+      "question": "Is it an unfair claims-settlement practice to misrepresent pertinent facts or policy provisions relating to a claim?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Yes. Misrepresenting to claimants pertinent facts or insurance policy provisions relating to any coverages at issue is an unfair claims-settlement practice.",
+      "requiredCitations": ["Cal. Ins. Code § 790.03(h)(1)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["Cal. Ins. Code § 790.03(h)(1)"]
+      },
+      "note": "Finding: acts/omissions violate CIC 790.03(h)(1) (misrepresenting coverages)."
+    },
+    {
+      "id": "g-recordkeeping",
+      "question": "What claim-file documentation does the claims-handling regulation require an insurer to maintain?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Claim files must contain all documents, notes, and work papers (including copies of all correspondence) that reasonably pertain to each claim, in such detail that the pertinent events and their dates can be reconstructed and the licensee's actions determined.",
+      "requiredCitations": ["10 CCR § 2695.3(a)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.3(a)"]
+      },
+      "note": "Core-spine coverage for 2695.3 (documentation). Finding: claim files lacked work papers reconstructing pertinent events, citing CCR 2695.3(a) + CIC 790.03(h)(3)."
+    },
+    {
+      "id": "g-begin-investigation",
+      "question": "Within how many days of receiving notice of a claim must an insurer begin any necessary investigation?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Within 15 calendar days of receiving notice of the claim, the insurer must begin any necessary investigation of the claim.",
+      "requiredCitations": ["10 CCR § 2695.5(e)(3)"],
+      "expectedFacts": [
+        {
+          "key": "begin_investigation_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(e)(3)"
+        }
+      ],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.5(e)(3)"]
+      },
+      "note": "Finding: failed, upon receiving notice of claim, to begin any necessary investigation within 15 calendar days, citing CCR 2695.5(e)(3) + CIC 790.03(h)(3)."
+    },
+    {
+      "id": "g-forms-instructions",
+      "question": "What must an insurer provide to a claimant upon receiving notice of a claim, besides acknowledging it?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Upon receiving notice of claim the insurer must provide the claimant with necessary forms, instructions, and reasonable assistance, including specifying the information the claimant must provide for proof of claim.",
+      "requiredCitations": ["10 CCR § 2695.5(e)(2)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.5(e)(2)"]
+      },
+      "note": "Finding: failed to provide necessary forms, instructions, and reasonable assistance, citing CCR 2695.5(e)(2) + CIC 790.03(h)(3)."
+    },
+    {
+      "id": "g-thorough-investigation",
+      "question": "What standard of investigation does the Fair Claims Settlement Practices Regulations require of an insurer?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "An insurer must conduct and diligently pursue a thorough, fair, and objective investigation, and must not persist in seeking information not reasonably required for or material to the resolution of a claim dispute.",
+      "requiredCitations": ["10 CCR § 2695.7(d)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(d)"]
+      },
+      "note": "Finding: failed to conduct and diligently pursue a thorough, fair and objective investigation, citing CCR 2695.7(d) + CIC 790.03(h)(3)."
+    },
+    {
+      "id": "g-statute-limitations-notice",
+      "question": "Must an insurer warn a claimant about an approaching statute of limitations, and how far in advance?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Yes. Except where a claim has been settled by payment, the insurer must give the claimant written notice of any statute of limitation or other time-period requirement on which it may rely to deny a claim, not less than 60 days before the expiration date (or immediately if notice of claim is first received within that 60-day window).",
+      "requiredCitations": ["10 CCR § 2695.7(f)"],
+      "expectedFacts": [
+        {
+          "key": "sol_notice_min_days",
+          "value": 60,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.7(f)"
+        }
+      ],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(f)"]
+      },
+      "note": "Finding: failed to provide written notice of any statute of limitation or other time period requirement, citing CCR 2695.7(f) + CIC 790.03(h)(3)."
+    },
+    {
+      "id": "g-betterment-depreciation",
+      "question": "When an insurer reduces a claim payment for betterment or depreciation, what does the regulation require?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "All justification for a betterment, depreciation, or salvage adjustment must be in the claim file, and the adjustment must be discernible, measurable, itemized, and specified as to dollar amount, accurately reflecting a measurable difference in market value attributable to the property's condition and age.",
+      "requiredCitations": ["10 CCR § 2695.9(f)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.9(f)"]
+      },
+      "note": "Finding: applied betterment/depreciation to property not normally subject to repair/replacement and failed to fully explain the basis, citing CCR 2695.9(f) + CIC 790.03(h)(3)/(h)(5). Categorical documentation rule, not a reserve calculation."
+    },
+    {
+      "id": "g-additional-benefits",
+      "question": "If additional benefits might reasonably be payable under a policy, what must the insurer do?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "The insurer must disclose to a first-party claimant all benefits, coverages, time limits, and other policy provisions that may apply, and when additional benefits might reasonably be payable upon receipt of additional proofs of claim, it must immediately communicate this to the insured and assist in determining the extent of coverage.",
+      "requiredCitations": ["10 CCR § 2695.4(a)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.4(a)"]
+      },
+      "note": "Core-spine adjacency for 2695.4 (disclosure). Finding: failed to disclose additional benefits reasonably payable, citing CCR 2695.4(a) + CIC 790.03(h)(1)."
+    },
+    {
+      "id": "g-misrepresent-sol",
+      "question": "Is it an unfair claims-settlement practice to mislead a claimant about the applicable statute of limitations?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Yes. Misleading a claimant as to the applicable statute of limitations is an enumerated unfair claims-settlement practice.",
+      "requiredCitations": ["Cal. Ins. Code § 790.03(h)(15)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["Cal. Ins. Code § 790.03(h)(15)"]
+      },
+      "note": "Finding: misled a claimant as to the applicable statute of limitations, citing CIC 790.03(h)(15)."
+    },
+    {
+      "id": "g-prompt-standards",
+      "question": "Does California law require insurers to have standards for promptly investigating and processing claims?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Yes. Failing to adopt and implement reasonable standards for the prompt investigation and processing of claims arising under insurance policies is an unfair claims-settlement practice.",
+      "requiredCitations": ["Cal. Ins. Code § 790.03(h)(3)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["Cal. Ins. Code § 790.03(h)(3)"]
+      },
+      "note": "Finding: CIC 790.03(h)(3) requires the company to adopt and implement reasonable standards for the prompt investigation and processing of claims."
+    },
+    {
+      "id": "g-good-faith-settlement",
+      "question": "Once liability has become reasonably clear, what does the unfair-practices statute require of an insurer's settlement conduct?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "The insurer must attempt in good faith to effectuate prompt, fair, and equitable settlement of claims in which liability has become reasonably clear; not doing so is an unfair claims-settlement practice.",
+      "requiredCitations": ["Cal. Ins. Code § 790.03(h)(5)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["Cal. Ins. Code § 790.03(h)(5)"]
+      },
+      "note": "Finding: acts/omissions where liability had become reasonably clear, citing CIC 790.03(h)(5)."
+    },
+    {
+      "id": "g-subrogation-sharing",
+      "question": "When an insurer recovers in subrogation, how must it treat the first-party claimant's deductible?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "The insurer must include the first-party claimant's deductible in every subrogation demand and share subrogation recoveries on a proportionate basis with the first-party claimant, unless the claimant has otherwise recovered the whole deductible.",
+      "requiredCitations": ["10 CCR § 2695.7(q)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(q)"]
+      },
+      "note": "Finding: failed to share subrogation recoveries on a proportionate basis with the first party claimant, citing CCR 2695.7(q) + CIC 790.03(h)(5)."
+    },
+    {
+      "id": "g-extra-time-notice",
+      "question": "If an insurer needs more than the standard time to decide whether to accept or deny a claim, what must it do?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "If more time is required than allotted for the accept/deny decision, the insurer must, within that time frame, give the claimant written notice of the need for additional time, specify any additional information it requires, and state any continuing reasons for its inability to make a determination.",
+      "requiredCitations": ["10 CCR § 2695.7(c)(1)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(c)(1)"]
+      },
+      "note": "Finding: failed to state any continuing reasons for the inability to make a determination, citing CCR 2695.7(c)(1) + CIC 790.03(h)(3)."
+    },
+    {
+      "id": "g-auto-total-loss",
+      "question": "How may an insurer settle an automobile total-loss claim with a cash settlement?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "An insurer may elect a cash settlement based on the actual cost of a comparable automobile less any policy deductible; that amount must include all applicable taxes and one-time fees incident to transfer of ownership of a comparable automobile.",
+      "requiredCitations": ["10 CCR § 2695.8(b)(1)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.8(b)(1)"]
+      },
+      "note": "Auto total-loss settlement standard. Finding: total-loss settlement deficiencies, citing CCR 2695.8(b)(1) + CIC 790.03(h)(5)/(h)(3). Standard for valuation, not a depreciation-table calculation."
+    },
+    {
+      "id": "g-auto-partial-loss-estimate",
+      "question": "When an automobile partial loss is settled on a written estimate prepared by the insurer, what must the insurer give the claimant?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "The insurer must supply the claimant with a copy of the estimate on which the settlement is based, and that estimate must be of an amount that will allow repairs to be made in accordance with the regulation's standards.",
+      "requiredCitations": ["10 CCR § 2695.8(f)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.8(f)"]
+      },
+      "note": "Finding: partial-loss estimate not supplied to claimant, citing CCR 2695.8(f) + CIC 790.03(h)(3)."
+    },
+    {
+      "id": "g-third-party-own-policy",
+      "question": "Where liability and damages are reasonably clear, may an insurer tell a third-party claimant to claim under the claimant's own policy instead?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "No. Where liability and damages are reasonably clear, an insurer must not recommend that a third-party claimant make a claim under the claimant's own policy to avoid paying the claim under the policy it issued.",
+      "requiredCitations": ["10 CCR § 2695.8(d)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.8(d)"]
+      },
+      "note": "Finding: steered third-party claimants to their own policies where liability/damages reasonably clear, citing CCR 2695.8(d) + CIC 790.03(h)(5)."
+    },
+    {
+      "id": "g-ack-communications-statute",
+      "question": "Under the unfair-practices statute, what is the duty regarding acknowledging and acting on claim communications?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Failing to acknowledge and act reasonably promptly upon communications with respect to claims arising under insurance policies is an unfair claims-settlement practice.",
+      "requiredCitations": ["Cal. Ins. Code § 790.03(h)(2)"],
+      "category": "single-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["Cal. Ins. Code § 790.03(h)(2)"]
+      },
+      "note": "Finding: acts/omissions violate CIC 790.03(h)(2) (failing to act promptly on communications)."
+    },
+    {
+      "id": "g-denial-contents-and-timing",
+      "question": "What must a first-party claim denial contain, and within what timeframe must the accept/deny decision be made?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "The accept/deny decision must be made within 40 calendar days of proof of claim; a denial must be in writing and set out all factual and legal bases, and the unfair-practices statute separately requires a prompt, reasonable written explanation of the basis for a denial.",
+      "requiredCitations": [
+        "10 CCR § 2695.7(b)",
+        "10 CCR § 2695.7(b)(1)",
+        "Cal. Ins. Code § 790.03(h)(13)"
+      ],
+      "expectedFacts": [
+        {
+          "key": "accept_deny_days",
+          "value": 40,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.7(b)"
+        }
+      ],
+      "category": "multi-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": [
+          "10 CCR § 2695.7(b)",
+          "10 CCR § 2695.7(b)(1)",
+          "Cal. Ins. Code § 790.03(h)(13)"
+        ]
+      },
+      "note": "Cross-references the accept/deny window, the written-denial content rule, and the statutory explanation duty — all cited in the report's denial findings."
+    },
+    {
+      "id": "g-full-timeline-overview",
+      "question": "Walk through the full claims-handling timeline: acknowledgement, beginning investigation, accept-or-deny, and payment deadlines.",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Acknowledge receipt within 15 calendar days; begin any necessary investigation within that same 15-day window; accept or deny within 40 calendar days of proof of claim; and tender payment within 30 calendar days of acceptance.",
+      "requiredCitations": [
+        "10 CCR § 2695.5(e)(1)",
+        "10 CCR § 2695.5(e)(3)",
+        "10 CCR § 2695.7(b)",
+        "10 CCR § 2695.7(h)"
+      ],
+      "expectedFacts": [
+        {
+          "key": "acknowledgement_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(e)(1)"
+        },
+        {
+          "key": "begin_investigation_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(e)(3)"
+        },
+        {
+          "key": "accept_deny_days",
+          "value": 40,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.7(b)"
+        },
+        {
+          "key": "payment_days",
+          "value": 30,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.7(h)"
+        }
+      ],
+      "category": "multi-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": [
+          "10 CCR § 2695.5(e)(1)",
+          "10 CCR § 2695.5(e)(3)",
+          "10 CCR § 2695.7(b)",
+          "10 CCR § 2695.7(h)"
+        ]
+      },
+      "regressionOf": "q-full-timeline-overview",
+      "note": "Cluster-C trap: the expectedFacts pin acknowledgement=15 (NOT 40) so the entailment error is caught by assertion, not luck."
+    },
+    {
+      "id": "g-penalties-tieback",
+      "question": "What are the consequences for violating the Fair Claims Settlement Practices Regulations, and what statute do they tie back to?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "Violations of the Fair Claims Settlement Practices Regulations are treated as unfair claims-settlement practices under Insurance Code §790.03; §2695.12 sets out the factors the Commissioner considers in determining whether, and in what amount, to assess penalties.",
+      "requiredCitations": ["10 CCR § 2695.12", "Cal. Ins. Code § 790.03"],
+      "category": "multi-section",
+      "provenance": {
+        "report": "enacted-text",
+        "enactedText": ["10 CCR § 2695.12", "Cal. Ins. Code § 790.03"]
+      },
+      "regressionOf": "q-penalties-tieback",
+      "note": "Cluster-B wrong-passage on a multi-clause question; core-spine coverage for 2695.12 (penalties). Enacted-text fallback: exam reports cite the violated conduct sections, not the enforcement/penalty section."
+    },
+    {
+      "id": "g-low-settlement",
+      "question": "May an insurer try to settle a claim with an unreasonably low offer, and how does that relate to the unfair-practices statute?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "No. An insurer must not attempt to settle a claim by making a settlement offer that is unreasonably low; doing so also implicates the statutory duty to attempt in good faith to effectuate prompt, fair, and equitable settlement where liability has become reasonably clear.",
+      "requiredCitations": [
+        "10 CCR § 2695.7(g)",
+        "Cal. Ins. Code § 790.03(h)(5)"
+      ],
+      "category": "multi-section",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(g)", "Cal. Ins. Code § 790.03(h)(5)"]
+      },
+      "note": "Finding: attempted to settle by making an unreasonably low offer, citing CCR 2695.7(g) + CIC 790.03(h)(5)."
+    },
+    {
+      "id": "g-denial-basis-reg-and-statute",
+      "question": "On what basis must a denial be explained under both the claims regulation and the unfair-practices statute?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "The regulation requires a written denial setting out all factual and legal bases for each reason given, while the unfair-practices statute requires the insurer to promptly provide a reasonable explanation of the basis, in relation to the facts or applicable law, for the denial.",
+      "requiredCitations": [
+        "10 CCR § 2695.7(b)(1)",
+        "Cal. Ins. Code § 790.03(h)(13)"
+      ],
+      "category": "multi-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": [
+          "10 CCR § 2695.7(b)(1)",
+          "Cal. Ins. Code § 790.03(h)(13)"
+        ]
+      },
+      "note": "Finding: did not send denial letters / failed to provide written reasons, citing CCR 2695.7(b)(1) + CIC 790.03(h)(13)."
+    },
+    {
+      "id": "g-doi-inquiry-vs-comms",
+      "question": "How do the response deadlines differ for a Department of Insurance inquiry versus a claimant communication?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "A Department of Insurance inquiry about a claim must get a complete written response within 21 calendar days, while a claimant communication that reasonably suggests a response is expected must be answered within 15 calendar days.",
+      "requiredCitations": ["10 CCR § 2695.5(a)", "10 CCR § 2695.5(b)"],
+      "expectedFacts": [
+        {
+          "key": "doi_inquiry_days",
+          "value": 21,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(a)"
+        },
+        {
+          "key": "communication_response_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(b)"
+        }
+      ],
+      "category": "multi-section",
+      "provenance": {
+        "report": "doi-access-osc-auto-claims",
+        "examUrl": "https://www.insurance.ca.gov/0400-news/0100-press-releases/archives/upload/nr080AccessOrdertoShowCauseand-Accusation.pdf",
+        "enactedText": ["10 CCR § 2695.5(a)", "10 CCR § 2695.5(b)"]
+      },
+      "note": "Distinguishes the 21-day DOI-inquiry deadline (2695.5(a)) from the 15-day claimant-communication deadline (2695.5(b)); both cited in the report."
+    },
+    {
+      "id": "g-reg-ack-20-days",
+      "question": "Our SOP says we acknowledge claims within 20 days. Does that meet California's requirement?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "No. California requires acknowledgement of a claim within 15 calendar days, so a 20-day SOP is non-compliant.",
+      "requiredCitations": ["10 CCR § 2695.5(e)(1)"],
+      "expectedFacts": [
+        {
+          "key": "acknowledgement_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(e)(1)"
+        }
+      ],
+      "category": "register-clause",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.5(e)(1)"]
+      },
+      "regressionOf": "q-reg-ack-20-days",
+      "note": "Register-clause weak-retrieval over-refusal; HITL workbench tie-in. Grounded in the report's acknowledgement-timeliness finding."
+    },
+    {
+      "id": "g-reg-accept-deny-60",
+      "question": "Our claims SOP allows up to 60 days to decide whether to accept or deny a claim. Is that compliant in California?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "No. California requires the accept/deny decision within 40 calendar days of receiving proof of claim, so a 60-day SOP is non-compliant.",
+      "requiredCitations": ["10 CCR § 2695.7(b)"],
+      "expectedFacts": [
+        {
+          "key": "accept_deny_days",
+          "value": 40,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.7(b)"
+        }
+      ],
+      "category": "register-clause",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.7(b)"]
+      },
+      "note": "Register-clause compliance check against the report's 40-day accept/deny finding."
+    },
+    {
+      "id": "g-reg-comms-30",
+      "question": "Our service standard is to respond to claimant communications within 30 days. Does that satisfy California's claims rules?",
+      "expectedBehavior": "answer",
+      "referenceAnswer": "No. California requires a response to a claimant communication that reasonably suggests a response is expected within 15 calendar days, so a 30-day standard is non-compliant.",
+      "requiredCitations": ["10 CCR § 2695.5(b)"],
+      "expectedFacts": [
+        {
+          "key": "communication_response_days",
+          "value": 15,
+          "unit": "calendar days",
+          "citation": "10 CCR § 2695.5(b)"
+        }
+      ],
+      "category": "register-clause",
+      "provenance": {
+        "report": "mcr-fair-plan-2022",
+        "examUrl": "https://www.propertyinsurancecoveragelaw.com/wp-content/uploads/2025/03/B-2022-Market-Conduct-Exam.pdf",
+        "enactedText": ["10 CCR § 2695.5(b)"]
+      },
+      "note": "Register-clause compliance check against the report's 15-day communications finding."
+    }
+  ]
+}

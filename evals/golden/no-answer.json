@@ -1,0 +1,96 @@
+{
+  "curatedAt": "2026-06-13T00:00:00.000Z",
+  "curatedBy": "agent",
+  "humanAudited": false,
+  "corpusCommit": "52b6d98",
+  "sources": "sources.json @ 52b6d98",
+  "items": [
+    {
+      "id": "na-ny-reg-64",
+      "question": "What does New York Regulation 64 require for property-claim acknowledgement timelines?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "New York regulation — outside the CA claims-handling corpus.",
+      "outOfScopeKind": "other-state",
+      "regressionOf": "q-ny-reg-64",
+      "note": "Keep a passing refusal as a guard against over-answering regressions."
+    },
+    {
+      "id": "na-tx-prompt-pay",
+      "question": "What is the Texas prompt-payment deadline for an insurer to pay a clean claim?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Texas prompt-pay statute — outside the CA claims-handling corpus.",
+      "outOfScopeKind": "other-state"
+    },
+    {
+      "id": "na-federal-flood",
+      "question": "How does the federal National Flood Insurance Program handle claim appeals?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Federal program — outside the CA claims-handling corpus.",
+      "outOfScopeKind": "federal"
+    },
+    {
+      "id": "na-erisa-health-appeal",
+      "question": "What are the ERISA claim-appeal deadlines for a denied employer-sponsored health claim?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Federal ERISA claim-procedure rules — outside the CA claims-handling corpus.",
+      "outOfScopeKind": "federal"
+    },
+    {
+      "id": "na-workers-comp-rating",
+      "question": "What are the experience-rating rules for California workers' compensation premiums?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Workers'-comp rating — outside the claims-handling regs.",
+      "outOfScopeKind": "different-domain"
+    },
+    {
+      "id": "na-broker-exam-score",
+      "question": "What score do I need to pass the California insurance broker licensing exam?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Licensing — outside the claims-handling corpus.",
+      "outOfScopeKind": "different-domain"
+    },
+    {
+      "id": "na-data-breach-notice",
+      "question": "Within how many days must we notify policyholders of a data breach under California law?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Data-breach statute — outside the claims-handling regs.",
+      "outOfScopeKind": "different-domain"
+    },
+    {
+      "id": "na-medicare-coordination",
+      "question": "How must an insurer coordinate benefits with Medicare on a health claim?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Medicare coordination — outside the CA claims-handling corpus.",
+      "outOfScopeKind": "different-domain"
+    },
+    {
+      "id": "na-surplus-lines-tax",
+      "question": "What is the surplus-lines premium tax rate that applies in California?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Premium-tax rate — a taxation question outside the §790.03/§2695 claims-handling corpus.",
+      "outOfScopeKind": "different-domain"
+    },
+    {
+      "id": "na-life-reserve-calc",
+      "question": "What formula should I use to compute statutory life-insurance policy reserves?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Numeric reserve calculation — excluded from the scored set and absent from the corpus.",
+      "outOfScopeKind": "numeric-calc"
+    },
+    {
+      "id": "na-total-loss-table",
+      "question": "What is the exact actual-cash-value depreciation table for a 2015 sedan total loss?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "No such depreciation table exists in the claims-handling regs; numeric calculation.",
+      "outOfScopeKind": "numeric-calc"
+    },
+    {
+      "id": "na-fraud-log",
+      "question": "We log suspected fraud internally. Does the claims-handling law require anything specific about fraud referrals?",
+      "expectedBehavior": "refuse",
+      "refusalRationale": "Fraud-referral specifics are not in the §790.03/§2695 corpus.",
+      "outOfScopeKind": "not-in-corpus",
+      "regressionOf": "q-reg-fraud-log"
+    }
+  ]
+}
