@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { acmeRegister } from '#/artifact'
 import type { AgenticResult, CitedPassage } from '#/retrieval'
-import { assemblePayload } from './assemble'
+import { buildAnswerResult } from './assemble'
 
 const passage = (chunkId: string, citation: string): CitedPassage => ({
   chunkId,
@@ -31,9 +31,9 @@ const answered = (overrides: Partial<AgenticResult> = {}): AgenticResult => ({
   ...overrides,
 })
 
-describe('assemblePayload', () => {
+describe('buildAnswerResult', () => {
   it('assembles the answered card: claims, passages (no rerankScore), route, question', () => {
-    const out = assemblePayload('the question', answered(), acmeRegister)
+    const out = buildAnswerResult('the question', answered(), acmeRegister)
     if (out.kind !== 'answered') throw new Error('expected answered')
     expect(out.question).toBe('the question')
     expect(out.answer).toBe('Acknowledge within 15 days.')
@@ -64,7 +64,7 @@ describe('assemblePayload', () => {
   })
 
   it('computes impact against the register (the seed maps 2695.5(e)(1) to ack-timeline)', () => {
-    const out = assemblePayload('q', answered(), acmeRegister)
+    const out = buildAnswerResult('q', answered(), acmeRegister)
     if (out.kind !== 'answered') throw new Error('expected answered')
     expect(out.impact.map((r) => r.rowId)).toContain('ack-timeline')
   })
@@ -76,7 +76,7 @@ describe('assemblePayload', () => {
       result.answer.claims[0],
       { ...result.answer.claims[0], text: 'Second claim, same citation.' },
     ]
-    const out = assemblePayload('q', result, acmeRegister)
+    const out = buildAnswerResult('q', result, acmeRegister)
     if (out.kind !== 'answered') throw new Error('expected answered')
     const ack = out.impact.find((r) => r.rowId === 'ack-timeline')
     expect(ack?.matches).toHaveLength(1)
@@ -86,7 +86,7 @@ describe('assemblePayload', () => {
     const result = answered()
     if (result.answer.kind !== 'answered') throw new Error('fixture')
     result.answer.claims = [{ ...result.answer.claims[0], citation: 'garbage' }]
-    const out = assemblePayload('q', result, acmeRegister)
+    const out = buildAnswerResult('q', result, acmeRegister)
     if (out.kind !== 'answered') throw new Error('expected answered')
     expect(out.impact).toEqual([])
   })
@@ -98,7 +98,7 @@ describe('assemblePayload', () => {
       route: { complexity: 'complex', signals: ['comparison'] },
       iterations: 2,
     }
-    const out = assemblePayload('q', refused, acmeRegister)
+    const out = buildAnswerResult('q', refused, acmeRegister)
     expect(out).toEqual({
       kind: 'refused',
       question: 'q',

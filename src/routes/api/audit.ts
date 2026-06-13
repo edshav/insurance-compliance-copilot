@@ -27,18 +27,9 @@ export const Route = createFileRoute('/api/audit')({
         }
         try {
           const { env } = await import('cloudflare:workers')
-          const { createPool, loadAuditTrail } = await import('#/retrieval')
-          const pool = createPool(env.HYPERDRIVE.connectionString)
-          try {
-            const records = await loadAuditTrail(
-              pool,
-              target.artifactId,
-              target.rowId,
-            )
-            return Response.json({ records })
-          } finally {
-            await pool.end()
-          }
+          const { serviceEnv, readAudit } = await import('#/server')
+          const records = await readAudit(serviceEnv(env), target)
+          return Response.json({ records })
         } catch (err) {
           console.error('GET /api/audit failed:', err)
           return Response.json(

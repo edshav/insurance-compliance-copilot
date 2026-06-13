@@ -1,7 +1,12 @@
 // src/workbench/assemble-diff.ts
 import { wordDiff } from './text-diff'
 import type { RawProposal } from './propose/types'
-import type { CardPassage, LawCitation, ProposeResponse } from './types'
+import type {
+  CardPassage,
+  LawCitation,
+  ProposalResult,
+  ProposeResponse,
+} from './types'
 import type { RegisterRow } from '#/artifact'
 
 /** Longest clause the guards accept. Generous vs. the seeded clauses (~100
@@ -22,20 +27,17 @@ function dedupeCitations(passages: CardPassage[]): LawCitation[] {
   return out
 }
 
-/**
- * Deterministic guards + view-model assembly for the propose step. The model
- * authors only the revised text and rationale; the structured diff — the
- * before-state (the decide round's concurrency token), the human-approved
- * `conforms` after-status (slice-1 invalidation rule, second arm), and the
- * grounding citations (the row's own controllingCitations) — is built here.
- * Guard failures are first-class `no_proposal` outcomes, never throws.
- */
-export function assembleDiffPayload(
+/** Deterministic guards + DOMAIN proposal assembly. The model authors only the
+ *  revised text + rationale; the structured diff (before-state, the human-approved
+ *  `conforms` after-status, the row's own citations) is built here. Guard failures
+ *  are first-class no_proposal outcomes, never throws. No textDiff here — that is
+ *  the card's concern (toDiffCard). */
+export function buildProposalResult(
   artifactId: string,
   row: RegisterRow,
   raw: RawProposal,
   lawPassages: CardPassage[],
-): ProposeResponse {
+): ProposalResult {
   // normalize() trims and collapses internal whitespace so the text the human
   // reviews in the DiffCard is byte-identical to what is written on accept.
   const revised = normalize(raw.revisedClauseText)
@@ -61,8 +63,20 @@ export function assembleDiffPayload(
       citations: row.controllingCitations,
       rationale,
     },
-    textDiff: wordDiff(row.clauseText, revised),
     citations: dedupeCitations(lawPassages),
     lawPassages,
+  }
+}
+
+/** Project a domain ProposalResult to the diff card: add the word-level diff the
+ *  card renders. Derivable from the diff (before.clauseText → after.clauseText). */
+export function toDiffCard(result: ProposalResult): ProposeResponse {
+  if (result.kind === 'no_proposal') return result
+  return {
+    ...result,
+    textDiff: wordDiff(
+      result.diff.before.clauseText,
+      result.diff.after.clauseText,
+    ),
   }
 }

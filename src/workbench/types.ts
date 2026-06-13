@@ -50,9 +50,11 @@ export type CardRoute = {
   iterations: number
 }
 
-/** The card view-model — the generative-UI contract (D23): the M3 streaming
- *  agent emits this same shape as a tool-call result. */
-export type AnswerCardPayload =
+/** The protocol-neutral DOMAIN answer contract: the grounded answer (or refusal)
+ *  plus the compliance impact (which register clauses the cited law touches).
+ *  MCP serializes this; the route projects it to AnswerCardPayload. The M3
+ *  streaming agent emits this same shape as a tool-call result. */
+export type AnswerResult =
   | {
       kind: 'answered'
       question: string
@@ -71,19 +73,30 @@ export type AnswerCardPayload =
       route: CardRoute
     }
 
+/** The answer-card view-model. For M2 the card renders the domain result verbatim,
+ *  so this is AnswerResult; when the card needs UI-only fields it becomes
+ *  `AnswerResult & { …ui }`, filled by a route-side projection then. MCP never
+ *  imports this alias — it depends on AnswerResult. */
+export type AnswerCardPayload = AnswerResult
+
 /** One controlling-law source link on the diff card (deduped by citation). */
 export type LawCitation = { citation: string; sourceUrl: string }
 
-/** The HITL diff view-model: the pure ClauseDiff the decide round-trips, plus
- *  display derivations (word diff, source links, the law passages the proposer
- *  saw) — thick-server, like AnswerCardPayload (D23). */
-export type DiffCardPayload = {
-  kind: 'proposed'
-  clauseRef: string
-  diff: ClauseDiff
+/** The protocol-neutral DOMAIN proposal contract = DiffCardPayload MINUS the UI
+ *  word-diff. MCP serializes this; the route projects it to a DiffCardPayload. */
+export type ProposalResult =
+  | {
+      kind: 'proposed'
+      clauseRef: string
+      diff: ClauseDiff // before/after (clause text + status) + citations + rationale
+      citations: LawCitation[] // deduped controlling-law source links
+      lawPassages: CardPassage[] // the law the proposer was grounded in
+    }
+  | { kind: 'no_proposal'; reason: 'unchanged' | 'invalid' }
+
+/** The HITL diff view-model: a proposed ProposalResult plus the card's word diff. */
+export type DiffCardPayload = Extract<ProposalResult, { kind: 'proposed' }> & {
   textDiff: DiffSegment[]
-  citations: LawCitation[]
-  lawPassages: CardPassage[]
 }
 
 /** A parseable-but-unusable model output is a first-class outcome (the propose

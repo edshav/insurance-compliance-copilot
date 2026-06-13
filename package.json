@@ -11,6 +11,8 @@
     "#/ingest": "./src/ingest/index.ts",
     "#/artifact": "./src/artifact/index.ts",
     "#/workbench": "./src/workbench/index.ts",
+    "#/server": "./src/server/index.ts",
+    "#/mcp": "./src/mcp/index.ts",
     "#/*": "./src/*"
   },
   "scripts": {
@@ -38,7 +40,9 @@
     "answer:query": "tsx src/retrieval/answer-query.ts"
   },
   "dependencies": {
+    "@cfworker/json-schema": "4.1.1",
     "@cloudflare/vite-plugin": "1.40.0",
+    "@modelcontextprotocol/sdk": "1.29.0",
     "@tailwindcss/vite": "4.3.0",
     "@tanstack/react-devtools": "0.10.5",
     "@tanstack/react-query": "5.101.0",

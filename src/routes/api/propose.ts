@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import type { AiRunner } from '#/retrieval'
-import type { CardPassage } from '#/workbench'
 
 // The HITL diff's propose step: load the conflicted register row, fetch the
 // controlling-law chunks BY CITATION from the indexed corpus (server-grounded
@@ -50,78 +48,14 @@ export const Route = createFileRoute('/api/propose')({
 
         try {
           const { env } = await import('cloudflare:workers')
-          const { chunksByCitation, createPool, loadRow } =
-            await import('#/retrieval')
-          const { assembleDiffPayload, BindingDiffProposer, FakeDiffProposer } =
-            await import('#/workbench')
-
-          const ai = env.AI as unknown as AiRunner
-          const fake = (env.FAKE_AI as string) === '1'
-          const proposer = fake
-            ? new FakeDiffProposer()
-            : new BindingDiffProposer(ai)
-
-          const pool = createPool(env.HYPERDRIVE.connectionString)
-          try {
-            const row = await loadRow(pool, target.artifactId, target.rowId)
-            if (row === null) {
-              return Response.json(
-                { error: 'Unknown register row.' },
-                { status: 404 },
-              )
-            }
-            if (row.status !== 'conflict') {
-              return Response.json(
-                {
-                  error:
-                    'Only a clause in conflict can receive a proposed fix.',
-                },
-                { status: 422 },
-              )
-            }
-            // Law text per controlling citation; dedupe across citations
-            // (a broad and a narrow citation can both pull the same chunk).
-            const lists = await Promise.all(
-              row.controllingCitations.map((c) => chunksByCitation(pool, c)),
-            )
-            const seen = new Set<string>()
-            const lawPassages: CardPassage[] = []
-            for (const chunk of lists.flat()) {
-              if (seen.has(chunk.chunkId)) continue
-              seen.add(chunk.chunkId)
-              lawPassages.push({
-                chunkId: chunk.chunkId,
-                citation: chunk.citation,
-                heading: chunk.heading,
-                text: chunk.body,
-                sourceUrl: chunk.source.url,
-              })
-            }
-            if (lawPassages.length === 0) {
-              return Response.json(
-                {
-                  error:
-                    'The controlling law is not in the index — run `pnpm run index:corpus`.',
-                },
-                { status: 422 },
-              )
-            }
-            const proposal = await proposer.propose({
-              clauseRef: row.clauseRef,
-              clauseText: row.clauseText,
-              passages: lawPassages,
-            })
-            return Response.json(
-              assembleDiffPayload(
-                target.artifactId,
-                row,
-                proposal,
-                lawPassages,
-              ),
-            )
-          } finally {
-            await pool.end()
+          const { serviceEnv, proposeForRow } = await import('#/server')
+          const { toDiffCard } = await import('#/workbench')
+          const outcome = await proposeForRow(serviceEnv(env), target)
+          if (!outcome.ok) {
+            const status = outcome.code === 'not_found' ? 404 : 422
+            return Response.json({ error: outcome.message }, { status })
           }
+          return Response.json(toDiffCard(outcome.result))
         } catch (err) {
           // Product surface: log the real error for `wrangler tail`, return a
           // safe generic message — no stack traces, adapter URLs, or creds.

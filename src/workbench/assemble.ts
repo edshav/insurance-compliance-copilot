@@ -4,7 +4,7 @@ import type { CitationPath } from '#/shared'
 import type { ComplianceRegister } from '#/artifact'
 import type { AgenticResult } from '#/retrieval'
 import { matchImpact } from './impact'
-import type { AnswerCardPayload, CardPassage } from './types'
+import type { AnswerResult, CardPassage } from './types'
 
 /** Claim citations, deduped and structurally parsed. An unparseable citation is
  *  skipped (defensive — verified citations round-trip formatCitation by
@@ -28,11 +28,11 @@ function claimCitationPaths(claims: { citation: string }[]): CitationPath[] {
  *  Claims and passages stay as parallel lists joined by chunkId at render time;
  *  the join is total by construction (verified claims derive chunkId from the
  *  passage set), and the UI degrades per-claim if it ever isn't. */
-export function assemblePayload(
+export function buildAnswerResult(
   question: string,
   result: AgenticResult,
   register: ComplianceRegister,
-): AnswerCardPayload {
+): AnswerResult {
   const route = {
     complexity: result.route.complexity,
     signals: result.route.signals,
