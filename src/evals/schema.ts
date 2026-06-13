@@ -276,3 +276,16 @@ export const reportSourceSchema = z.object({
   sha256: z.string().optional(), // filled by `eval:mine` after fetch
 })
 export type ReportSource = z.infer<typeof reportSourceSchema>
+
+// A captured pipeline output for a golden / no-answer item — the unit the M3
+// scorers consume. Reuses the trace's answer/passage/route shapes (real field
+// names: answer.text). Distinct from CapturedTrace: no failed/error discipline
+// (a golden capture run is expected to complete).
+export const goldenOutputSchema = z.object({
+  id: z.string().min(1),
+  question: z.string().min(1),
+  answer: answerSchema,
+  passages: z.array(passageSchema),
+  route: routeSchema.optional(),
+})
+export type GoldenOutput = z.infer<typeof goldenOutputSchema>

@@ -32,3 +32,27 @@ export type {
   TraceLabel,
 } from './schema'
 export { captureTraces } from './capture'
+export {
+  DEFAULT_THRESHOLDS,
+  canonicalCitation,
+  isCitationWithin,
+  scoreCitationSpan,
+  scoreCitationAccuracy,
+  scoreFactFaithfulness,
+  scoreSemanticFaithfulness,
+  classifyRefusal,
+  scoreRetrieval,
+  scoreGoldenSet,
+} from './score'
+export { FakeJudge } from './judge'
+export type {
+  MetricScore,
+  EvalClaim,
+  EvalPassage,
+  RefusalOutcome,
+  ItemScore,
+  Scorecard,
+  ScoreDeps,
+} from './score'
+export type { Judge } from './judge'
+export type { GoldenOutput } from './schema'

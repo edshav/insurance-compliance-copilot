@@ -20,6 +20,8 @@ Each item: `question → authoritative answer + the statute subsection it cites`
 
 **Excluded:** numeric reserve/calculation questions — sentence-level faithfulness scoring is unreliable on raw numbers. Keep them out of the scored set.
 
+These metrics are implemented as pure scorers in `src/evals/score.ts` (faithfulness via `expectedFacts` + the `Judge` seam; citation accuracy via citation-span checking against enacted corpus text in `loadCorpusText`), aggregated by `scoreGoldenSet` into a layer-grouped `Scorecard` (retrieval / generation / refusal). The Promptfoo CI gate wraps them in the next slice.
+
 ## Adversarial / no-answer set
 
 The refuse-if-unsupported guard is a centerpiece, so it gets its own scored set: questions with **no supporting passage in the corpus**, where the correct behavior is to refuse. Scored on refusal precision/recall, separate from faithfulness — a system that answers everything fails here even if its faithfulness on answerable questions looks high.

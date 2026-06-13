@@ -1,12 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { corpusDocumentSchema } from '#/shared'
+import { corpusDocumentSchema, formatCitation, parseCitation } from '#/shared'
 import type { CorpusNode } from '#/shared'
 import { z } from 'zod'
 import {
   bootstrapQuestionSchema,
   capturedTraceSchema,
   goldenItemSchema,
+  goldenOutputSchema,
   goldenSetFileSchema,
   labelsFileSchema,
   noAnswerItemSchema,
@@ -16,6 +17,7 @@ import type {
   BootstrapQuestion,
   CapturedTrace,
   GoldenItem,
+  GoldenOutput,
   GoldenSetFile,
   LabelsFile,
   NoAnswerItem,
@@ -82,6 +84,32 @@ export function loadSources(path = sourcesPath()): ReportSource[] {
 }
 
 /**
+ * Every section-level citation → the enacted text of that node CONCATENATED with
+ * all its descendants, so a claim that cites a section resolves to the full
+ * prose under it (a subsection quote is found even when the claim cites the
+ * parent). Keys are canonicalized through the citation model so lookups by a
+ * scorer's canonical citation always hit. Node-only (reads corpus/ca/structured).
+ */
+export function loadCorpusText(dir = structuredDir()): Map<string, string> {
+  const out = new Map<string, string>()
+  const subtreeText = (node: CorpusNode): string =>
+    [node.text, ...node.children.map(subtreeText)].join('\n')
+  const walk = (node: CorpusNode) => {
+    const key = formatCitation(parseCitation(node.citation))
+    out.set(key, subtreeText(node))
+    node.children.forEach(walk)
+  }
+  for (const file of readdirSync(dir)) {
+    if (!file.endsWith('.json') || file === 'manifest.json') continue
+    const { root } = corpusDocumentSchema.parse(
+      JSON.parse(readFileSync(join(dir, file), 'utf8')),
+    )
+    walk(root)
+  }
+  return out
+}
+
+/**
  * Every section-level citation string present in the committed structured tree.
  * Parses through corpusDocumentSchema (the same shape ingest validates), so a
  * malformed or non-tree .json fails loudly here instead of crashing the walk.
@@ -100,4 +128,14 @@ export function loadCorpusCitations(dir = structuredDir()): Set<string> {
     walk(root)
   }
   return out
+}
+
+const goldenOutputsPath = () =>
+  join(process.cwd(), 'evals', 'golden', 'outputs.ndjson')
+
+export function loadGoldenOutputs(path = goldenOutputsPath()): GoldenOutput[] {
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line) => line.trim().length > 0)
+    .map((line) => goldenOutputSchema.parse(JSON.parse(line)))
 }
