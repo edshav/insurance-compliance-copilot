@@ -5,6 +5,7 @@ import {
   isCitationWithin,
   scoreCitationAccuracy,
   scoreCitationSpan,
+  scoreFactFaithfulness,
 } from './score'
 
 describe('citation helpers', () => {
@@ -62,6 +63,68 @@ describe('scoreCitationSpan', () => {
     const r = scoreCitationSpan(claims, corpusText)
     expect(r.pass).toBe(false)
     expect(r.score).toBe(0)
+  })
+})
+
+describe('scoreFactFaithfulness', () => {
+  const ack = {
+    key: 'acknowledgement_days',
+    value: 15,
+    unit: 'calendar days',
+    citation: '10 CCR § 2695.5(e)(1)',
+  }
+
+  it('all facts present → score 1', () => {
+    const r = scoreFactFaithfulness(
+      'The insurer must acknowledge within 15 calendar days.',
+      [ack],
+    )
+    expect(r.pass).toBe(true)
+    expect(r.score).toBe(1)
+  })
+
+  it('single-fact contradiction (15 expected, answer says 40) → score 0', () => {
+    const r = scoreFactFaithfulness(
+      'The insurer must acknowledge within 40 calendar days.',
+      [ack],
+    )
+    expect(r.score).toBe(0)
+    expect(r.detail.contradicted).toContain('acknowledgement_days')
+  })
+
+  it('multi-fact: an omitted fact is MISSING, not a false contradiction', () => {
+    // Real g-full-timeline-overview facts (all "calendar days"). The answer
+    // states acknowledgement (15), begin-investigation (15) and accept/deny (40)
+    // and OMITS payment (30). 30 is absent, and every stated value (15, 40)
+    // belongs to ANOTHER fact — so payment is missing, NOT a false contradiction.
+    const facts = [
+      ack,
+      {
+        key: 'begin_investigation_days',
+        value: 15,
+        unit: 'calendar days',
+        citation: '10 CCR § 2695.5(e)(3)',
+      },
+      {
+        key: 'accept_deny_days',
+        value: 40,
+        unit: 'calendar days',
+        citation: '10 CCR § 2695.7(b)',
+      },
+      {
+        key: 'payment_days',
+        value: 30,
+        unit: 'calendar days',
+        citation: '10 CCR § 2695.7(h)',
+      },
+    ]
+    const r = scoreFactFaithfulness(
+      'The insurer must acknowledge within 15 calendar days, begin investigation within 15 calendar days, and accept or deny within 40 calendar days.',
+      facts,
+    )
+    expect(r.detail.contradicted).toHaveLength(0)
+    expect(r.detail.missing).toContain('payment_days')
+    expect(r.score).toBeCloseTo(3 / 4, 5)
   })
 })
 

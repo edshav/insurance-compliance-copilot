@@ -10,6 +10,7 @@ import {
   normalizeWithMap,
   parseCitation,
 } from '#/shared'
+import type { ExpectedFact } from './schema'
 
 /** The Promptfoo-shaped per-metric result. `score` is the continuous source of
  *  truth; `pass` is `score >= threshold` (threshold centralized + overridable). */
@@ -124,5 +125,77 @@ export function scoreCitationAccuracy(
     score,
     reason: `citation precision ${precision.toFixed(2)} / recall ${recall.toFixed(2)} (F1 ${score.toFixed(2)})`,
     detail: { precision, recall, missing, extra },
+  }
+}
+
+/** Numbers stated with a "days" unit in the answer (the corpus's only fact
+ *  unit). Matches "15 calendar days", "40 days", "thirty (30) days", etc. */
+function statedDayValues(answer: string): Set<number> {
+  const out = new Set<number>()
+  const re = /(\d+)\s*(?:calendar|business|working)?\s*days?\b/gi
+  for (const m of answer.matchAll(re)) out.add(Number(m[1]))
+  return out
+}
+
+function factPresent(answer: string, fact: ExpectedFact): boolean {
+  if (typeof fact.value === 'number') {
+    return statedDayValues(answer).has(fact.value)
+  }
+  return answer.toLowerCase().includes(String(fact.value).toLowerCase())
+}
+
+/**
+ * Metric C (centerpiece) — a HIGH-PRECISION contradiction detector, NOT a
+ * complete factuality evaluator. For each expectedFact: `present` when its
+ * value+unit appears; `contradicted` (bounded heuristic) when the value is
+ * ABSENT and a different same-unit value appears that is NOT another fact's
+ * value (so a legit multi-fact answer never false-positives). Graded:
+ * contradiction → 0; else present/total.
+ */
+export function scoreFactFaithfulness(
+  answer: string,
+  facts: ExpectedFact[],
+  threshold: number = DEFAULT_THRESHOLDS.factFaithfulness,
+): MetricScore & {
+  detail: { present: string[]; missing: string[]; contradicted: string[] }
+} {
+  const numericFacts = facts.filter((f) => typeof f.value === 'number')
+  const otherValues = (self: ExpectedFact) =>
+    new Set(
+      numericFacts.filter((f) => f !== self).map((f) => f.value as number),
+    )
+  const stated = statedDayValues(answer)
+
+  const present: string[] = []
+  const missing: string[] = []
+  const contradicted: string[] = []
+
+  for (const f of facts) {
+    if (factPresent(answer, f)) {
+      present.push(f.key)
+      continue
+    }
+    const others = otherValues(f)
+    const conflicting =
+      typeof f.value === 'number' &&
+      [...stated].some((n) => n !== f.value && !others.has(n))
+    if (conflicting) contradicted.push(f.key)
+    else missing.push(f.key)
+  }
+
+  const score =
+    facts.length === 0
+      ? 1
+      : contradicted.length > 0
+        ? 0
+        : present.length / facts.length
+  return {
+    pass: score >= threshold,
+    score,
+    reason:
+      contradicted.length > 0
+        ? `contradicted facts: ${contradicted.join(', ')}`
+        : `${present.length}/${facts.length} expected facts stated`,
+    detail: { present, missing, contradicted },
   }
 }
