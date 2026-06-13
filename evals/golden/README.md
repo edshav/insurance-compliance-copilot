@@ -46,3 +46,19 @@ values match the enacted text and that findings aren't fabricated, then flip `hu
   g-reg-ack-20-days (answerable) · na-ny-reg-64, na-fraud-log (no-answer)
 
 `pnpm run validate:golden` enforces these structurally (CI-safe, no DB).
+
+## Scoring
+
+`pnpm run eval:score` produces two artifacts in this directory:
+
+- `outputs.ndjson` — one JSON line per golden/no-answer item: the captured pipeline output
+  (answer text, citations, refusal flag) alongside the question and item id.
+- `scorecard.json` — layer-grouped scores: retrieval (citation recall, MRR), generation
+  (citation-span validity, citation accuracy precision/recall/F1, fact-faithfulness,
+  semantic faithfulness), refusal (precision, recall).
+
+**Metric B directional coverage rule (for annotators).** A `requiredCitation` in a golden
+item is covered only by an answer citation that is **as-specific-or-more** — equal to the
+required citation, or a subsection descendant of it. Citing a broader or parent section does
+_not_ cover a specific required subsection (e.g. citing `§2695.7` does not cover a required
+`§2695.7(b)(1)`). This mirrors the citation-span validity rule: specificity is the point.

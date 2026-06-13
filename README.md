@@ -108,7 +108,7 @@ This checklist is the **single source of truth for build progress** — slices a
 - **M3 — Evals + hardening:** error-analysis on real traces → golden set → faithfulness/citation metrics → CI gate; tracing, rate limiting, error handling.
   - [x] Error-analysis on real traces (20–50, failure-mode clustering)
   - [x] Golden Q&A set + adversarial no-answer set
-  - [ ] Faithfulness + citation-span metrics
+  - [x] Faithfulness + citation-span metrics
   - [ ] Promptfoo CI gate (before/after delta on this corpus)
   - [ ] OTel → Langfuse tracing, rate limiting, error handling
   - [ ] TanStack AI streaming surface (deferred here from M1, D17)
@@ -145,6 +145,8 @@ Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates 
 `pnpm run answer:query "<question>"` runs the full gate-aware pipeline: the query-complexity gate routes single-clause lookups to the cheap path (one hybrid retrieve → generate) and multi-section / cross-reference / comparison queries to the agentic loop (decompose → retrieve → self-check sufficiency → re-retrieve), then generates a grounded answer with section-level citations under the refuse-if-unsupported guard. It prints a route line (`path=cheap|complex`, matched signals, iteration count) then the cited answer or `REFUSED [reason]`. `EMBEDDER=fake RERANKER=fake GENERATOR=fake LOOP_REASONER=fake` runs fully offline (deterministic, no creds); set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for the real Workers AI embedder + reranker + generator + loop reasoner.
 
 `pnpm run eval:mine` fetches the CA DOI market-conduct exam documents listed in `evals/golden/sources.json` (`curl` + Ghostscript text extraction, deterministic — no LLM paraphrase) and prints their claims-handling findings for authoring the golden set. `pnpm run validate:golden` runs the self-consistency + coverage gate over the committed `evals/golden/{golden,no-answer}.json` (vitest, no DB). See [evals/golden/README.md](evals/golden/README.md).
+
+`pnpm run eval:score` runs the golden + no-answer questions through the full pipeline (real adapters, or `FAKE_AI=1` + `*=fake` offline), captures each output to `evals/golden/outputs.ndjson`, and writes a layer-grouped `evals/golden/scorecard.json` (retrieval citation recall/MRR · generation citation-validity/accuracy/fact/semantic · refusal precision/recall). The deterministic scorers are CI-tested on fixtures; the live capture is creds-gated like `eval:capture`. The semantic-faithfulness number uses `FakeJudge` until the Promptfoo slice wires the real grader.
 
 The workbench page at `/` is the M2 answer-card surface: ask a question, get a rendered card — the grounded answer, each verified claim expandable to its cited passage with the quote marked and a link to the official source text, an **impact view** of which register clauses the cited law touches, and the route badge (`path: cheap|complex`). It calls `POST /api/answer`, which runs the same gate-aware pipeline in the Worker over `env.AI` **binding** adapters and assembles the card payload server-side (the register itself is read from Postgres — seed it once with `pnpm run seed:register`). Set `FAKE_AI=1` in `.dev.vars` to run it offline on the deterministic fake adapters (pair with an `EMBEDDER=fake`-indexed store); refusals render as a first-class card, not an error.
 
