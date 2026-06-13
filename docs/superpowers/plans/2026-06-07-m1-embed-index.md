@@ -1262,11 +1262,22 @@ git commit -m "feat(retrieval): expose the retrieval public surface (#/retrieval
 
 Not TDD steps — this is ops wiring + a one-shot verification on accounts you own. Track as a checklist; split into its own micro-slice if creds aren't ready.
 
-- [ ] Create a Supabase project; enable pgvector (`CREATE EXTENSION IF NOT EXISTS vector;` or the dashboard toggle).
-- [ ] Add a Hyperdrive config in Cloudflare pointing at the Supabase pooled connection string; add the `HYPERDRIVE` binding to `wrangler.jsonc`; run `pnpm run cf-types`.
-- [ ] Apply migrations against Supabase: `DATABASE_URL=<supabase> pnpm run db:migrate`.
-- [ ] Index once against Supabase with real embeddings: `DATABASE_URL=<supabase> CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… pnpm run index:corpus`.
-- [ ] Add a tiny Worker route that builds a pool from `env.HYPERDRIVE.connectionString`, embeds a query via `env.AI`, and calls `denseSearch` — confirm sane top-k over Hyperdrive from the Worker runtime (proves `pg` + `nodejs_compat` + Hyperdrive and the in-Worker `env.AI` path the next slice needs).
+- [x] Create a Supabase project; enable pgvector (`CREATE EXTENSION IF NOT EXISTS vector;` or the dashboard toggle).
+- [x] Add a Hyperdrive config in Cloudflare pointing at the Supabase pooled connection string; add the `HYPERDRIVE` binding to `wrangler.jsonc`; run `pnpm run cf-types`.
+- [x] Apply migrations against Supabase: `DATABASE_URL=<supabase> pnpm run db:migrate`.
+- [x] Index once against Supabase with real embeddings: `DATABASE_URL=<supabase> CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… pnpm run index:corpus`.
+- [x] Add a tiny Worker route that builds a pool from `env.HYPERDRIVE.connectionString`, embeds a query via `env.AI`, and calls `denseSearch` — confirm sane top-k over Hyperdrive from the Worker runtime (proves `pg` + `nodejs_compat` + Hyperdrive and the in-Worker `env.AI` path the next slice needs).
+
+### Phase B — landed 2026-06-09 (branch `m1-embed-index-phase-b`)
+
+Supabase project stood up with pgvector; `HYPERDRIVE` + `AI` bindings added to `wrangler.jsonc`; migrations applied and **227 chunks indexed against Supabase** with the real `@cf/baai/bge-m3` embedder; `GET /api/retrieve?q=…` (`src/routes/api/retrieve.ts`) embeds the query in-Worker via `env.AI` and returns `denseSearch` top-k over Hyperdrive. **Verified live** on `insurance-compliance-copilot.edshav.workers.dev`: the proof-of-loss-deadline query ranks the **§2695.7(b) 40-day accept/deny subsections** top — confirming the REST-indexed and binding-queried `bge-m3` vectors are compatible (cosine ranking is meaningful across the two transports). `/api/retrieve` is a developer probe, not a product surface — the cited-answer route supersedes it in the generate slice.
+
+Two issues surfaced on first real contact with the live API and were fixed (each test-first):
+
+1. **Workers AI 60k-token request cap.** `index:corpus` embedded all 227 chunks in one `/ai/run` request; `@cf/baai/bge-m3` caps a request at 60k tokens (the corpus is ~162k). `WorkersAiEmbedder` now splits into token-budgeted batches via a pure `planBatches()` helper. The estimator is calibrated to the measured density — this citation-heavy statutory corpus tokenizes at **~1.14 tokens/char**, ~4.5× denser than the usual prose heuristic. Commit `82e51ba`.
+2. **Barrel must be Worker-import-safe.** `migrate.ts` resolved its migrations dir at module top-level via `fileURLToPath(import.meta.url)`; the `#/retrieval` barrel re-exports `migrate()`, so importing the public surface ran that line — fatal in the bundled Worker (`import.meta.url` is undefined → crash at module eval, before any handler/try-catch). Deferred into `migrate()`. General rule banked: **module evaluation must be free of environment-specific side effects** so the barrel stays importable at the edge. Commit `027be48`.
+
+**Operational note:** once the `HYPERDRIVE` binding exists, `pnpm dev` will not boot without a local Postgres connection string — set `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=…` (a dummy value is enough to boot if you only need routes that don't hit the DB). Definitive verification is `pnpm run deploy` + curl, which exercises the real remote Hyperdrive pooler.
 
 ---
 
