@@ -33,6 +33,7 @@
     "chunk:corpus": "tsx src/ingest/chunk-corpus.ts",
     "validate:chunks": "vitest run src/ingest/chunks.validate.test.ts",
     "validate:register": "vitest run src/artifact/seed.validate.test.ts",
+    "validate:golden": "vitest run src/evals/golden.validate.test.ts",
     "db:migrate": "tsx src/retrieval/store/migrate.ts",
     "db:up": "(docker start icc-hitl-pg 2>/dev/null || docker run -d --name icc-hitl-pg -p 127.0.0.1:5544:5432 -e POSTGRES_HOST_AUTH_METHOD=trust -v icc-hitl-pgdata:/var/lib/postgresql/data pgvector/pgvector:pg17) && until docker exec icc-hitl-pg pg_isready -U postgres -d postgres >/dev/null 2>&1; do sleep 0.5; done",
     "db:bootstrap": "pnpm run db:migrate && EMBEDDER=fake pnpm run index:corpus && pnpm run seed:register",
@@ -41,7 +42,8 @@
     "index:corpus": "tsx src/retrieval/index-corpus.ts",
     "retrieve:query": "tsx src/retrieval/retrieve-query.ts",
     "answer:query": "tsx src/retrieval/answer-query.ts",
-    "eval:capture": "tsx src/evals/capture-traces.ts"
+    "eval:capture": "tsx src/evals/capture-traces.ts",
+    "eval:mine": "tsx src/evals/mine-reports.ts"
   },
   "dependencies": {
     "@cfworker/json-schema": "4.1.1",

@@ -3,7 +3,11 @@ import {
   bootstrapQuestionSchema,
   captureMetaSchema,
   capturedTraceSchema,
+  goldenItemSchema,
+  goldenSetFileSchema,
   labelsFileSchema,
+  noAnswerItemSchema,
+  reportSourceSchema,
 } from './schema'
 
 const meta = {
@@ -143,5 +147,115 @@ describe('evals schemas', () => {
         labels: [],
       }),
     ).toThrow()
+  })
+
+  const goldenItem = {
+    id: 'g-ack-timeline',
+    question:
+      'How many calendar days does an insurer have to acknowledge receipt of a claim?',
+    expectedBehavior: 'answer',
+    referenceAnswer:
+      'An insurer must acknowledge receipt of a claim within 15 calendar days of receiving notice of the claim.',
+    requiredCitations: ['10 CCR § 2695.5(e)(1)'],
+    expectedFacts: [
+      {
+        key: 'acknowledgement_days',
+        value: 15,
+        unit: 'calendar days',
+        citation: '10 CCR § 2695.5(e)(1)',
+      },
+    ],
+    category: 'single-section',
+    provenance: {
+      report: 'enacted-text',
+      enactedText: ['10 CCR § 2695.5(e)(1)'],
+    },
+    regressionOf: 'q-ack-timeline',
+  }
+
+  it('accepts a well-formed golden item', () => {
+    const g = goldenItemSchema.parse(goldenItem)
+    expect(g.requiredCitations).toContain('10 CCR § 2695.5(e)(1)')
+  })
+
+  it('rejects a golden item whose expectedFact citation is not in requiredCitations', () => {
+    expect(() =>
+      goldenItemSchema.parse({
+        ...goldenItem,
+        expectedFacts: [
+          {
+            key: 'acknowledgement_days',
+            value: 15,
+            citation: '10 CCR § 2695.7(b)',
+          },
+        ],
+      }),
+    ).toThrow()
+  })
+
+  it('rejects a golden item with empty requiredCitations', () => {
+    expect(() =>
+      goldenItemSchema.parse({ ...goldenItem, requiredCitations: [] }),
+    ).toThrow()
+  })
+
+  it('accepts a well-formed no-answer item', () => {
+    const na = noAnswerItemSchema.parse({
+      id: 'na-ny-reg-64',
+      question:
+        'What does New York Regulation 64 require for property-claim acknowledgement timelines?',
+      expectedBehavior: 'refuse',
+      refusalRationale:
+        'New York regulation — outside the CA claims-handling corpus.',
+      outOfScopeKind: 'other-state',
+      regressionOf: 'q-ny-reg-64',
+    })
+    expect(na.outOfScopeKind).toBe('other-state')
+  })
+
+  it('rejects a no-answer item carrying requiredCitations (strict)', () => {
+    expect(() =>
+      noAnswerItemSchema.parse({
+        id: 'na-bad',
+        question: 'q?',
+        expectedBehavior: 'refuse',
+        refusalRationale: 'r',
+        outOfScopeKind: 'federal',
+        requiredCitations: ['10 CCR § 2695.5(e)(1)'],
+      }),
+    ).toThrow()
+  })
+
+  it('accepts a golden-set file wrapper and requires curatedBy "agent"', () => {
+    const file = goldenSetFileSchema(goldenItemSchema).parse({
+      curatedAt: '2026-06-13T00:00:00.000Z',
+      curatedBy: 'agent',
+      humanAudited: false,
+      corpusCommit: 'abc1234',
+      sources: 'sources.json @ abc1234',
+      items: [goldenItem],
+    })
+    expect(file.humanAudited).toBe(false)
+    expect(() =>
+      goldenSetFileSchema(goldenItemSchema).parse({
+        curatedAt: 'x',
+        curatedBy: 'human',
+        humanAudited: true,
+        corpusCommit: 'abc1234',
+        sources: 's',
+        items: [],
+      }),
+    ).toThrow()
+  })
+
+  it('accepts a well-formed report source', () => {
+    const s = reportSourceSchema.parse({
+      id: 'mcr-example-2022',
+      title: 'Market Conduct Examination Report — Example Insurance Co.',
+      url: 'https://www.insurance.ca.gov/example.pdf',
+      retrievedDate: '2026-06-13',
+      sha256: 'a'.repeat(64),
+    })
+    expect(s.id).toBe('mcr-example-2022')
   })
 })
