@@ -67,8 +67,8 @@ compatibility").
   workflow). The deterministic eval gate stays secret-free and offline.
 - **No `otelMiddleware` adoption.** That arrives with the TanStack AI streaming slice (the
   next roadmap line). This slice's spans are forward-compatible with it (see below).
-- **No trace-based sampling beyond 100%.** v1 exports every trace (head sampler =
-  AlwaysOn); sampling is deferred until traffic justifies it (see "Sampling").
+- **No trace-based sampling beyond 100%.** v1 exports every trace (the library's default
+  export-all behavior); sampling is deferred until traffic justifies it (see "Sampling").
 - **No auth on the routes.** Inherits D24's demo-tier caveat; bearer-token auth is separate
   hardening. Rate limiting is the only abuse control in this slice.
 - **No guardrail spans / online eval tier / semantic caching** — explicitly deferred,
