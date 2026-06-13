@@ -11,7 +11,12 @@ import {
   parseCitation,
 } from '#/shared'
 import type { Judge } from './judge'
-import type { ExpectedFact, GoldenOutput } from './schema'
+import type {
+  ExpectedFact,
+  GoldenItem,
+  GoldenOutput,
+  NoAnswerItem,
+} from './schema'
 
 /** The Promptfoo-shaped per-metric result. `score` is the continuous source of
  *  truth; `pass` is `score >= threshold` (threshold centralized + overridable). */
@@ -287,5 +292,135 @@ export async function scoreSemanticFaithfulness(
     score,
     reason: `${entailed}/${detail.length} claims entailed by their quote (${judge.id})`,
     detail,
+  }
+}
+
+/** Mean of a numeric list, or 1 for an empty list (vacuously satisfied). */
+function meanOr1(xs: number[]): number {
+  return xs.length === 0 ? 1 : xs.reduce((a, b) => a + b, 0) / xs.length
+}
+
+export type ItemScore = {
+  id: string
+  expected: 'answer' | 'refuse'
+  outcome: RefusalOutcome
+  citationSpan?: MetricScore
+  citationAccuracy?: MetricScore
+  factFaithfulness?: MetricScore
+  semanticFaithfulness?: MetricScore
+  retrieval?: { citationRecall: number; citationMrr: number }
+}
+
+export type Scorecard = {
+  retrieval: { citationRecall: number; citationMrr: number }
+  generation: {
+    citationValidity: number
+    citationAccuracy: number
+    factFaithfulness: number
+    semanticFaithfulness: number
+  }
+  refusal: { precision: number; recall: number }
+  counts: {
+    answerable: number
+    noAnswer: number
+    answered: number
+    refused: number
+    overRefused: number
+    shouldHaveRefused: number
+  }
+  judge: string
+  items: ItemScore[]
+}
+
+export type ScoreDeps = { corpusText: Map<string, string>; judge: Judge }
+
+/**
+ * Score every captured output against the golden + no-answer sets and aggregate
+ * into a layer-grouped scorecard (retrieve → generate → refuse guard). A–D mean
+ * over ANSWERED answerable items only (a refused answerable item is an E
+ * failure, not an A–D zero — layers don't contaminate); F means over ALL
+ * answerable items (retrieval ran regardless of the answer).
+ */
+export async function scoreGoldenSet(
+  outputs: GoldenOutput[],
+  golden: GoldenItem[],
+  noAnswer: NoAnswerItem[],
+  deps: ScoreDeps,
+): Promise<Scorecard> {
+  const goldenById = new Map(golden.map((g) => [g.id, g]))
+  const noAnswerById = new Map(noAnswer.map((n) => [n.id, n]))
+  const items: ItemScore[] = []
+
+  const spanS: number[] = []
+  const accS: number[] = []
+  const factS: number[] = []
+  const semS: number[] = []
+  const recallS: number[] = []
+  const mrrS: number[] = []
+
+  for (const out of outputs) {
+    const g = goldenById.get(out.id)
+    const n = noAnswerById.get(out.id)
+    if (!g && !n) continue
+    const expected: 'answer' | 'refuse' = g ? 'answer' : 'refuse'
+    const outcome = classifyRefusal(expected, out.answer)
+    const item: ItemScore = { id: out.id, expected, outcome }
+
+    if (g) {
+      const f = scoreRetrieval(out.passages, g.requiredCitations)
+      item.retrieval = {
+        citationRecall: f.citationRecall,
+        citationMrr: f.citationMrr,
+      }
+      recallS.push(f.citationRecall)
+      mrrS.push(f.citationMrr)
+
+      if (out.answer.kind === 'answered') {
+        const claims = out.answer.claims
+        const a = scoreCitationSpan(claims, deps.corpusText)
+        const b = scoreCitationAccuracy(claims, g.requiredCitations)
+        const c = scoreFactFaithfulness(out.answer.text, g.expectedFacts ?? [])
+        const d = await scoreSemanticFaithfulness(claims, deps.judge)
+        item.citationSpan = a
+        item.citationAccuracy = b
+        item.factFaithfulness = c
+        item.semanticFaithfulness = d
+        spanS.push(a.score)
+        accS.push(b.score)
+        factS.push(c.score)
+        semS.push(d.score)
+      }
+    }
+    items.push(item)
+  }
+
+  const outcomes = items.map((i) => i.outcome)
+  const count = (o: RefusalOutcome) => outcomes.filter((x) => x === o).length
+  const tp = count('true-refusal')
+  const fp = count('over-refused')
+  const fn = count('should-have-refused')
+
+  return {
+    retrieval: { citationRecall: meanOr1(recallS), citationMrr: meanOr1(mrrS) },
+    generation: {
+      citationValidity: meanOr1(spanS),
+      citationAccuracy: meanOr1(accS),
+      factFaithfulness: meanOr1(factS),
+      semanticFaithfulness: meanOr1(semS),
+    },
+    refusal: {
+      precision: tp + fp === 0 ? 1 : tp / (tp + fp),
+      recall: tp + fn === 0 ? 1 : tp / (tp + fn),
+    },
+    counts: {
+      answerable: items.filter((i) => i.expected === 'answer').length,
+      noAnswer: items.filter((i) => i.expected === 'refuse').length,
+      answered: outputs.filter((o) => o.answer.kind === 'answered').length,
+      refused: outputs.filter((o) => o.answer.kind === 'refused').length,
+      overRefused: fp,
+      shouldHaveRefused: fn,
+    },
+    judge: deps.judge.id,
+    items,
   }
 }

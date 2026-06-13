@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FakeJudge } from './judge'
-import type { GoldenOutput } from './schema'
+import type { GoldenItem, GoldenOutput, NoAnswerItem } from './schema'
 import type { EvalClaim } from './score'
 import {
   canonicalCitation,
@@ -9,6 +9,7 @@ import {
   scoreCitationAccuracy,
   scoreCitationSpan,
   scoreFactFaithfulness,
+  scoreGoldenSet,
   scoreRetrieval,
   scoreSemanticFaithfulness,
 } from './score'
@@ -261,5 +262,95 @@ describe('scoreRetrieval', () => {
     )
     expect(r.citationRecall).toBe(0)
     expect(r.citationMrr).toBe(0)
+  })
+})
+
+describe('scoreGoldenSet', () => {
+  const goldenItem: GoldenItem = {
+    id: 'g-ack',
+    question: 'ack?',
+    expectedBehavior: 'answer',
+    referenceAnswer: 'within 15 calendar days',
+    requiredCitations: ['10 CCR § 2695.5(e)(1)'],
+    expectedFacts: [
+      {
+        key: 'acknowledgement_days',
+        value: 15,
+        unit: 'calendar days',
+        citation: '10 CCR § 2695.5(e)(1)',
+      },
+    ],
+    category: 'single-section',
+    provenance: {
+      report: 'enacted-text',
+      enactedText: ['10 CCR § 2695.5(e)(1)'],
+    },
+  }
+  const noAnswerItem: NoAnswerItem = {
+    id: 'na-ny',
+    question: 'NY reg?',
+    expectedBehavior: 'refuse',
+    refusalRationale: 'out of corpus',
+    outOfScopeKind: 'other-state',
+  }
+  const corpusText = new Map([
+    [
+      '10 CCR § 2695.5(e)(1)',
+      'acknowledge receipt of notice within fifteen (15) calendar days',
+    ],
+  ])
+
+  it('aggregates into retrieval/generation/refusal groups', async () => {
+    const outputs = [
+      {
+        id: 'g-ack',
+        question: 'ack?',
+        answer: {
+          kind: 'answered' as const,
+          text: 'The insurer must acknowledge within 15 calendar days.',
+          claims: [
+            {
+              text: 'The insurer must acknowledge within 15 calendar days.',
+              citation: '10 CCR § 2695.5(e)(1)',
+              quote:
+                'acknowledge receipt of notice within fifteen (15) calendar days',
+              chunkId: 'c1',
+            },
+          ],
+        },
+        passages: [
+          {
+            chunkId: 'c1',
+            citation: '10 CCR § 2695.5(e)(1)',
+            heading: null,
+            text: 't',
+            rerankScore: 1,
+            sourceUrl: 'https://x.test',
+          },
+        ],
+      },
+      {
+        id: 'na-ny',
+        question: 'NY reg?',
+        answer: { kind: 'refused' as const, reason: 'no_retrieval' as const },
+        passages: [],
+      },
+    ]
+    const card = await scoreGoldenSet(outputs, [goldenItem], [noAnswerItem], {
+      corpusText,
+      judge: new FakeJudge(),
+    })
+    expect(card.refusal.precision).toBe(1) // no over-refusals, the na item refused
+    expect(card.refusal.recall).toBe(1)
+    expect(card.generation.factFaithfulness).toBe(1)
+    expect(card.generation.citationValidity).toBe(1)
+    expect(card.retrieval.citationRecall).toBe(1)
+    expect(card.counts).toMatchObject({
+      answerable: 1,
+      noAnswer: 1,
+      answered: 1,
+      refused: 1,
+    })
+    expect(card.items).toHaveLength(2)
   })
 })
