@@ -321,8 +321,12 @@ export type Scorecard = {
   }
   refusal: { precision: number; recall: number }
   counts: {
-    answerable: number
-    noAnswer: number
+    answerable: number // golden items (expected: answer)
+    noAnswer: number // no-answer items (expected: refuse)
+    // answered/refused = what the pipeline DID, not whether it was right:
+    // `answered` includes should-have-refused items, `refused` includes
+    // over-refused items. For correctness use overRefused/shouldHaveRefused
+    // (the error cells) or the refusal precision/recall above.
     answered: number
     refused: number
     overRefused: number
@@ -339,7 +343,7 @@ export type ScoreDeps = { corpusText: Map<string, string>; judge: Judge }
  * into a layer-grouped scorecard (retrieve → generate → refuse guard). A–D mean
  * over ANSWERED answerable items only (a refused answerable item is an E
  * failure, not an A–D zero — layers don't contaminate); F means over ALL
- * answerable items (retrieval ran regardless of the answer).
+ * answerable (golden-set) items (retrieval ran regardless of the answer).
  */
 export async function scoreGoldenSet(
   outputs: GoldenOutput[],
