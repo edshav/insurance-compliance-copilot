@@ -125,6 +125,8 @@ The app is built on a verified-green **TanStack Start (React)** scaffold on Clou
 ```sh
 pnpm install        # also installs the Lefthook git hooks (pre-commit + pre-push)
 
+pnpm run db:setup   # start the local Postgres (icc-hitl-pg, pgvector :5544) + migrate + fake-index + seed
+
 pnpm dev            # local dev server on :3000 (Vite + Cloudflare plugin → workerd, SSR)
 pnpm run build      # client + SSR worker bundle → dist/
 pnpm run deploy     # build + wrangler deploy to Cloudflare Workers
@@ -136,7 +138,7 @@ pnpm run format     # oxlint --fix, then oxfmt
 
 `pnpm check` is the single validation command — the Lefthook pre-push hook and CI both run it verbatim (see below), so a clean local push is a clean CI run.
 
-Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates Hyperdrive against a local Postgres and **won't start without one configured**. [wrangler.jsonc](wrangler.jsonc) ships a `localConnectionString` default of `postgres://postgres:postgres@localhost:5432/postgres`; that's all the dev server needs to boot (Hyperdrive connects lazily, only when a route uses the binding). The [`/api/retrieve`](src/routes/api/retrieve.ts) verification route additionally needs a real pgvector listening there — bring one up, then `DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm run db:migrate`, `pnpm run index:corpus` (use `EMBEDDER=fake` for an offline index), and `pnpm run seed:register` (loads the bundled compliance register — idempotent, never clobbers an accepted edit). Point dev at a different local DB with `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`.
+Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates Hyperdrive against a local Postgres. `pnpm run db:setup` brings that up end-to-end: `db:up` start-or-creates the `icc-hitl-pg` pgvector container (`127.0.0.1:5544`, plain `docker` — no Compose plugin needed) and waits for it, then `db:bootstrap` migrates, fake-indexes the 227 CA chunks, and seeds the bundled register — all idempotent, so re-running never clobbers an accepted edit. [wrangler.jsonc](wrangler.jsonc)'s `localConnectionString` **and** the offline CLIs both default to that same `127.0.0.1:5544`, so the everyday path needs no `DATABASE_URL` or `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` override (Hyperdrive connects lazily — only when a route uses the binding — so `pnpm dev` boots even before the container is up). Point dev or the CLIs at a different DB (e.g. Supabase) with `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` / `DATABASE_URL`. See [docs/local-dev.md](docs/local-dev.md) for the full four-context data topology.
 
 `pnpm run retrieve:query "<question>"` runs the cheap-path hybrid retrieve (embed query → dense+sparse → RRF fuse → rerank) over the already-indexed store and prints ranked hits with their source citation. `EMBEDDER=fake RERANKER=fake` runs fully offline (deterministic, no creds), or set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` for the real Workers AI embedder + `@cf/baai/bge-reranker-base` reranker.
 

@@ -1,6 +1,6 @@
 // src/retrieval/answer-query.ts
 import { pathToFileURL } from 'node:url'
-import { createPool } from './store/client'
+import { nodePool } from './store/client'
 import {
   selectEmbedder,
   selectGenerator,
@@ -42,7 +42,7 @@ if (
     console.error('usage: pnpm run answer:query "<question>"')
     process.exit(1)
   }
-  const pool = createPool()
+  const pool = nodePool()
   try {
     // Inside the try so a creds-missing throw from any selector still runs the
     // finally and ends the pool, instead of leaking the connection.

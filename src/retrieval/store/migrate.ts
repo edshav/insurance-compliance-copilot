@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Pool } from 'pg'
-import { createPool } from './client'
+import { nodePool } from './client'
 
 /** Apply unapplied `.sql` files in filename order; returns the names applied. */
 export async function migrate(pool: Pool): Promise<string[]> {
@@ -56,7 +56,7 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const pool = createPool()
+  const pool = nodePool()
   try {
     const applied = await migrate(pool)
     console.log(
