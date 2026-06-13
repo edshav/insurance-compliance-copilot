@@ -11,7 +11,7 @@ import {
   parseCitation,
 } from '#/shared'
 import type { Judge } from './judge'
-import type { ExpectedFact } from './schema'
+import type { ExpectedFact, GoldenOutput } from './schema'
 
 /** The Promptfoo-shaped per-metric result. `score` is the continuous source of
  *  truth; `pass` is `score >= threshold` (threshold centralized + overridable). */
@@ -200,6 +200,65 @@ export function scoreFactFaithfulness(
         : `${present.length}/${facts.length} expected facts stated`,
     detail: { present, missing, contradicted },
   }
+}
+
+/** A captured passage (the shape `passageSchema` validates). */
+export type EvalPassage = {
+  chunkId: string
+  citation: string
+  heading: string | null
+  text: string
+  rerankScore: number
+  sourceUrl: string
+}
+
+export type RefusalOutcome =
+  | 'true-answer'
+  | 'over-refused'
+  | 'true-refusal'
+  | 'should-have-refused'
+
+/** Metric E (per item) — expected behavior vs. actual, refuse as the positive
+ *  class (so over-refusal — the dominant cluster — surfaces as low precision). */
+export function classifyRefusal(
+  expected: 'answer' | 'refuse',
+  answer: GoldenOutput['answer'],
+): RefusalOutcome {
+  const refused = answer.kind === 'refused'
+  if (expected === 'refuse')
+    return refused ? 'true-refusal' : 'should-have-refused'
+  return refused ? 'over-refused' : 'true-answer'
+}
+
+/**
+ * Metric F (diagnostic; separable retrieval signal) — were the required
+ * citations retrieved, and at what rank? A passage covers R when its citation is
+ * R or a subsection-descendant of R. Likely to graduate to a headline metric.
+ */
+export function scoreRetrieval(
+  passages: EvalPassage[],
+  requiredCitations: string[],
+): {
+  citationRecall: number
+  citationMrr: number
+  ranks: Record<string, number | null>
+} {
+  const required = [...new Set(requiredCitations.map(canonicalCitation))]
+  const cites = passages.map((p) => canonicalCitation(p.citation))
+  const ranks: Record<string, number | null> = {}
+  for (const r of required) {
+    const idx = cites.findIndex((a) => a === r || isCitationWithin(a, r))
+    ranks[r] = idx < 0 ? null : idx + 1
+  }
+  const found = required.filter((r) => ranks[r] !== null)
+  const citationRecall =
+    required.length === 0 ? 1 : found.length / required.length
+  const citationMrr =
+    required.length === 0
+      ? 1
+      : required.reduce((s, r) => s + (ranks[r] ? 1 / ranks[r]! : 0), 0) /
+        required.length
+  return { citationRecall, citationMrr, ranks }
 }
 
 /**

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { FakeJudge } from './judge'
+import type { GoldenOutput } from './schema'
 import type { EvalClaim } from './score'
 import {
   canonicalCitation,
+  classifyRefusal,
   isCitationWithin,
   scoreCitationAccuracy,
   scoreCitationSpan,
   scoreFactFaithfulness,
+  scoreRetrieval,
   scoreSemanticFaithfulness,
 } from './score'
 
@@ -208,5 +211,55 @@ describe('scoreSemanticFaithfulness', () => {
     )
     expect(r.pass).toBe(false)
     expect(r.score).toBe(0)
+  })
+})
+
+const answered: GoldenOutput['answer'] = {
+  kind: 'answered',
+  text: 'a',
+  claims: [
+    { text: 'a', citation: '10 CCR § 2695.5(e)(1)', quote: 'q', chunkId: 'c' },
+  ],
+}
+const refused: GoldenOutput['answer'] = {
+  kind: 'refused',
+  reason: 'no_verified_claims',
+}
+
+describe('classifyRefusal', () => {
+  it('labels the four cells', () => {
+    expect(classifyRefusal('answer', answered)).toBe('true-answer')
+    expect(classifyRefusal('answer', refused)).toBe('over-refused')
+    expect(classifyRefusal('refuse', refused)).toBe('true-refusal')
+    expect(classifyRefusal('refuse', answered)).toBe('should-have-refused')
+  })
+})
+
+describe('scoreRetrieval', () => {
+  const passage = (citation: string) => ({
+    chunkId: 'c',
+    citation,
+    heading: null,
+    text: 't',
+    rerankScore: 0,
+    sourceUrl: 'https://example.test',
+  })
+
+  it('citationRecall + MRR over required citations (rank-1 hit)', () => {
+    const r = scoreRetrieval(
+      [passage('10 CCR § 2695.5(e)(1)'), passage('10 CCR § 2695.10(a)')],
+      ['10 CCR § 2695.5(e)'], // covered by the descendant at rank 1
+    )
+    expect(r.citationRecall).toBe(1)
+    expect(r.citationMrr).toBe(1)
+  })
+
+  it('records a miss as recall 0 / MRR 0', () => {
+    const r = scoreRetrieval(
+      [passage('10 CCR § 2695.10(a)')],
+      ['10 CCR § 2695.7(b)'],
+    )
+    expect(r.citationRecall).toBe(0)
+    expect(r.citationMrr).toBe(0)
   })
 })
