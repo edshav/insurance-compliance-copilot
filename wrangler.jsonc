@@ -37,8 +37,10 @@
   // FAKE_AI=1 (set it in .dev.vars) runs /api/answer on the deterministic fake
   // adapters — offline, no billing; pair with an EMBEDDER=fake-indexed store.
   // Deployed value stays "" (real binding adapters).
-  // OTEL_SEMCONV_STABILITY_OPT_IN opts into the stable GenAI semantic conventions
-  // so otel-cf-workers emits gen_ai.* attributes rather than the legacy llm.* set.
+  // OTEL_SEMCONV_STABILITY_OPT_IN is the standard-OTel opt-in token for experimental
+  // GenAI semconv. This Worker pins gen_ai.* names directly in src/observability/semconv.ts;
+  // @microlabs/otel-cf-workers does not read this var — it is set defensively to align with
+  // standard OTel tooling (and any future otel-cf-workers support), not as a runtime switch.
   "vars": {
     "FAKE_AI": "",
     "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
