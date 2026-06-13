@@ -14,50 +14,51 @@ export const Route = createFileRoute('/api/retrieve')({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        try {
-          const q = new URL(request.url).searchParams.get('q')?.trim()
-          if (!q) {
-            return Response.json(
-              { error: 'pass ?q=<question>' },
-              { status: 400 },
-            )
-          }
-
-          const { env } = await import('cloudflare:workers')
-          const { createPool, denseSearch } = await import('#/retrieval')
-
-          // In-Worker query embedding (binding, not the REST embedder used to index).
-          const out = await env.AI.run(EMBEDDER_ID, { text: [q] })
-          const queryVec = (out as { data?: number[][] }).data?.[0]
-          if (!queryVec) {
-            return Response.json(
-              { error: 'AI binding returned no embedding' },
-              { status: 502 },
-            )
-          }
-
-          // Read the pgvector store over Hyperdrive; one pool per request.
-          const pool = createPool(env.HYPERDRIVE.connectionString)
-          try {
-            const hits = await denseSearch(pool, queryVec, 5, EMBEDDER_ID)
-            return Response.json({
-              query: q,
-              count: hits.length,
-              hits: hits.map((h) => ({
-                rank: h.rank,
-                score: Number(h.score.toFixed(4)),
-                citation: h.chunk.citation,
-                heading: h.chunk.heading,
-                snippet: h.chunk.body.slice(0, 200),
-              })),
-            })
-          } finally {
-            await pool.end()
-          }
-        } catch (err) {
-          // Developer probe: surface the real error (h3 otherwise hides it as a bare 500).
-          return Response.json({ error: String(err) }, { status: 500 })
+        const q = new URL(request.url).searchParams.get('q')?.trim()
+        if (!q) {
+          return Response.json({ error: 'pass ?q=<question>' }, { status: 400 })
         }
+
+        const { runApiRoute, serviceEnv } = await import('#/server')
+        const { createPool, denseSearch } = await import('#/retrieval')
+        return runApiRoute({
+          route: '/api/retrieve',
+          request,
+          failureMessage: 'Retrieval failed. Please try again.',
+          limiter: (env) => env.API_RATE_LIMITER,
+          work: async (env) => {
+            const cfg = serviceEnv(env)
+
+            // In-Worker query embedding (binding, not the REST embedder used to index).
+            const out = await cfg.ai.run(EMBEDDER_ID, { text: [q] })
+            const queryVec = (out as { data?: number[][] }).data?.[0]
+            if (!queryVec) {
+              return Response.json(
+                { error: 'AI binding returned no embedding' },
+                { status: 502 },
+              )
+            }
+
+            // Read the pgvector store over Hyperdrive; one pool per request.
+            const pool = createPool(cfg.connectionString)
+            try {
+              const hits = await denseSearch(pool, queryVec, 5, EMBEDDER_ID)
+              return Response.json({
+                query: q,
+                count: hits.length,
+                hits: hits.map((h) => ({
+                  rank: h.rank,
+                  score: Number(h.score.toFixed(4)),
+                  citation: h.chunk.citation,
+                  heading: h.chunk.heading,
+                  snippet: h.chunk.body.slice(0, 200),
+                })),
+              })
+            } finally {
+              await pool.end()
+            }
+          },
+        })
       },
     },
   },

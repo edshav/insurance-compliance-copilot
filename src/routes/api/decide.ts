@@ -32,83 +32,76 @@ export const Route = createFileRoute('/api/decide')({
           )
         }
 
-        try {
-          const { clauseDiffSchema } = await import('#/artifact')
-          const parsed = clauseDiffSchema.safeParse(
-            (raw as { diff?: unknown }).diff,
-          )
-          if (!parsed.success) {
-            return Response.json(
-              { error: 'diff is not a valid clause diff.' },
-              { status: 400 },
-            )
-          }
-          const diff = parsed.data
-
-          // Enforce the one sanctioned transition (conflict → conforms) for
-          // both accept and reject: any other before/after pair is a
-          // schema-valid diff the propose path can never produce.
-          if (
-            diff.before.status !== 'conflict' ||
-            diff.after.status !== 'conforms'
-          ) {
-            return Response.json(
-              {
-                error:
-                  'A proposed fix can only move a conflict row to conforms.',
-              },
-              { status: 422 },
-            )
-          }
-
-          const { env } = await import('cloudflare:workers')
-          const { createPool, recordDecision } = await import('#/retrieval')
-          const pool = createPool(env.HYPERDRIVE.connectionString)
-          try {
-            const result = await recordDecision(pool, { decision, diff })
-            if (result.outcome === 'missing') {
-              return Response.json(
-                { error: 'Unknown register row.' },
-                { status: 404 },
-              )
-            }
-            if (result.outcome === 'stale') {
-              return Response.json(
-                {
-                  error:
-                    'The clause changed since this proposal was drafted — nothing was written. Propose a fresh fix.',
-                },
-                { status: 409 },
-              )
-            }
-            if (result.outcome === 'recorded') {
-              return Response.json({
-                decision: 'reject',
-                applied: false,
-                audit: result.audit,
-              })
-            }
-            return Response.json({
-              decision: 'accept',
-              applied: true,
-              row: {
-                rowId: result.row.id,
-                clauseRef: result.row.clauseRef,
-                clauseText: result.row.clauseText,
-                status: result.row.status,
-              },
-              audit: result.audit,
-            })
-          } finally {
-            await pool.end()
-          }
-        } catch (err) {
-          console.error('POST /api/decide failed:', err)
+        const { clauseDiffSchema } = await import('#/artifact')
+        const parsed = clauseDiffSchema.safeParse(
+          (raw as { diff?: unknown }).diff,
+        )
+        if (!parsed.success) {
           return Response.json(
-            { error: 'Recording the decision failed. Please try again.' },
-            { status: 500 },
+            { error: 'diff is not a valid clause diff.' },
+            { status: 400 },
           )
         }
+        const diff = parsed.data
+
+        // Enforce the one sanctioned transition (conflict → conforms) for
+        // both accept and reject: any other before/after pair is a
+        // schema-valid diff the propose path can never produce.
+        if (
+          diff.before.status !== 'conflict' ||
+          diff.after.status !== 'conforms'
+        ) {
+          return Response.json(
+            {
+              error: 'A proposed fix can only move a conflict row to conforms.',
+            },
+            { status: 422 },
+          )
+        }
+
+        const { runApiRoute, serviceEnv, jsonError } = await import('#/server')
+        const { createPool, recordDecision } = await import('#/retrieval')
+        return runApiRoute({
+          route: '/api/decide',
+          request,
+          failureMessage: 'Recording the decision failed. Please try again.',
+          limiter: (env) => env.API_RATE_LIMITER,
+          work: async (env) => {
+            const pool = createPool(serviceEnv(env).connectionString)
+            try {
+              const result = await recordDecision(pool, { decision, diff })
+              if (result.outcome === 'missing') {
+                return jsonError('not_found', 'Unknown register row.')
+              }
+              if (result.outcome === 'stale') {
+                return jsonError(
+                  'conflict',
+                  'The clause changed since this proposal was drafted — nothing was written. Propose a fresh fix.',
+                )
+              }
+              if (result.outcome === 'recorded') {
+                return Response.json({
+                  decision: 'reject',
+                  applied: false,
+                  audit: result.audit,
+                })
+              }
+              return Response.json({
+                decision: 'accept',
+                applied: true,
+                row: {
+                  rowId: result.row.id,
+                  clauseRef: result.row.clauseRef,
+                  clauseText: result.row.clauseText,
+                  status: result.row.status,
+                },
+                audit: result.audit,
+              })
+            } finally {
+              await pool.end()
+            }
+          },
+        })
       },
     },
   },
