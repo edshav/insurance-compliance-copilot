@@ -3,7 +3,13 @@
 // outputs vs. the golden ground truth, aggregated into a layer-grouped
 // Scorecard. node:fs-free + barrel-exported — the unit Promptfoo wraps as custom
 // JS assertions next slice. See the spec for the metric set (A–F).
-import { formatCitation, parseCitation } from '#/shared'
+import {
+  formatCitation,
+  locateSpan,
+  normalize,
+  normalizeWithMap,
+  parseCitation,
+} from '#/shared'
 
 /** The Promptfoo-shaped per-metric result. `score` is the continuous source of
  *  truth; `pass` is `score >= threshold` (threshold centralized + overridable). */
@@ -44,4 +50,31 @@ export function isCitationWithin(a: string, r: string): boolean {
   if (pa.instrument !== pr.instrument || pa.section !== pr.section) return false
   if (pa.subsectionPath.length < pr.subsectionPath.length) return false
   return pr.subsectionPath.every((seg, i) => pa.subsectionPath[i] === seg)
+}
+
+/**
+ * Metric A — each claim's quote must be verbatim-present in the ENACTED TEXT of
+ * the section it cites (the source of truth, not retrieved passages). Uses the
+ * shared fold, so it agrees exactly with the pipeline guard.
+ */
+export function scoreCitationSpan(
+  claims: EvalClaim[],
+  corpusText: Map<string, string>,
+  threshold: number = DEFAULT_THRESHOLDS.citationSpan,
+): MetricScore & { detail: { citation: string; located: boolean }[] } {
+  const detail = claims.map((c) => {
+    const src = corpusText.get(canonicalCitation(c.citation))
+    const located =
+      src !== undefined &&
+      locateSpan(normalizeWithMap(src), normalize(c.quote)) !== null
+    return { citation: c.citation, located }
+  })
+  const located = detail.filter((d) => d.located).length
+  const score = detail.length === 0 ? 1 : located / detail.length
+  return {
+    pass: score >= threshold,
+    score,
+    reason: `${located}/${detail.length} claim quotes present in cited enacted text`,
+    detail,
+  }
 }
