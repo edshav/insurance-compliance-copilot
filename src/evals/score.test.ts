@@ -126,6 +126,15 @@ describe('scoreFactFaithfulness', () => {
     expect(r.detail.missing).toContain('payment_days')
     expect(r.score).toBeCloseTo(3 / 4, 5)
   })
+
+  it('reads the statute parenthetical form "fifteen (15) calendar days"', () => {
+    const r = scoreFactFaithfulness(
+      'The insurer must acknowledge receipt within fifteen (15) calendar days.',
+      [ack],
+    )
+    expect(r.score).toBe(1)
+    expect(r.detail.present).toContain('acknowledgement_days')
+  })
 })
 
 describe('scoreCitationAccuracy', () => {

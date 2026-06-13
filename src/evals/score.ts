@@ -129,10 +129,11 @@ export function scoreCitationAccuracy(
 }
 
 /** Numbers stated with a "days" unit in the answer (the corpus's only fact
- *  unit). Matches "15 calendar days", "40 days", "thirty (30) days", etc. */
+ *  unit). Matches "15 calendar days", "40 days", and the statute's parenthetical
+ *  form "fifteen (15) calendar days" (the digits inside the parens are read). */
 function statedDayValues(answer: string): Set<number> {
   const out = new Set<number>()
-  const re = /(\d+)\s*(?:calendar|business|working)?\s*days?\b/gi
+  const re = /(\d+)\)?\s*(?:calendar|business|working)?\s*days?\b/gi
   for (const m of answer.matchAll(re)) out.add(Number(m[1]))
   return out
 }
