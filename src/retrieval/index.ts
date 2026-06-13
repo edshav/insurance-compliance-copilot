@@ -10,6 +10,7 @@ export { createPool } from './store/client'
 export { migrate } from './store/migrate'
 export {
   upsertChunks,
+  upsertEmbeddings,
   denseSearch,
   sparseSearch,
   chunksByCitation,
@@ -28,7 +29,7 @@ export {
   seedRegister,
 } from './store/register-store'
 
-export { loadChunks, indexCorpus } from './index-corpus'
+export { loadChunks, indexCorpus, indexCorpusNaive } from './index-corpus'
 
 export type { Reranker, RerankResult } from './reranker/types'
 export { FakeReranker } from './reranker/fake'
@@ -46,6 +47,11 @@ export type { RetrieveParams } from './retrieve/params'
 export { DEFAULT_PARAMS } from './retrieve/params'
 export type { RetrieveDeps } from './retrieve/retrieve'
 export { retrieve } from './retrieve/retrieve'
+export {
+  naiveEmbedderId,
+  naiveHitsToFused,
+  naiveRetrieve,
+} from './retrieve/naive'
 
 export type {
   CitedPassage,
@@ -67,7 +73,7 @@ export {
 } from './generate/workers-ai'
 export { BindingGenerator } from './generate/binding'
 export { verifyClaims } from './generate/verify'
-export { generateAnswer } from './generate/generate'
+export { generateAnswer, toCitedPassages } from './generate/generate'
 export type { GenerateDeps } from './generate/generate'
 
 export type { Complexity, RouteDecision } from './loop/router'

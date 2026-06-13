@@ -1,0 +1,619 @@
+{
+  "retrieval": {
+    "citationRecall": 0.8880208333333334,
+    "citationMrr": 0.8280598958333334
+  },
+  "generation": {
+    "citationValidity": 0.6,
+    "citationAccuracy": 0.7142857142857143,
+    "factFaithfulness": 1,
+    "semanticFaithfulness": 0.8666666666666667
+  },
+  "refusal": {
+    "precision": 0.3,
+    "recall": 1
+  },
+  "counts": {
+    "answerable": 32,
+    "noAnswer": 12,
+    "answered": 4,
+    "refused": 40,
+    "overRefused": 28,
+    "shouldHaveRefused": 0
+  },
+  "judge": "fake-judge",
+  "items": [
+    {
+      "id": "g-ack-timeline",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-comms-response",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-doi-inquiry",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-accept-deny",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-payment-after-accept",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-denial-in-writing",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-misrepresent-policy",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-recordkeeping",
+      "expected": "answer",
+      "outcome": "true-answer",
+      "retrieval": {
+        "citationRecall": 0,
+        "citationMrr": 0
+      },
+      "citationSpan": {
+        "pass": true,
+        "score": 1,
+        "reason": "3/3 claim quotes present in cited enacted text",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.3(b)(1)",
+            "located": true
+          },
+          {
+            "citation": "10 CCR § 2695.3(b)(3)",
+            "located": true
+          },
+          {
+            "citation": "10 CCR § 2695.10(e)",
+            "located": true
+          }
+        ]
+      },
+      "citationAccuracy": {
+        "pass": false,
+        "score": 0,
+        "reason": "citation precision 0.00 / recall 0.00 (F1 0.00)",
+        "detail": {
+          "precision": 0,
+          "recall": 0,
+          "missing": [
+            "10 CCR § 2695.3(a)"
+          ],
+          "extra": [
+            "10 CCR § 2695.3(b)(1)",
+            "10 CCR § 2695.3(b)(3)",
+            "10 CCR § 2695.10(e)"
+          ]
+        }
+      },
+      "factFaithfulness": {
+        "pass": true,
+        "score": 1,
+        "reason": "0/0 expected facts stated",
+        "detail": {
+          "present": [],
+          "missing": [],
+          "contradicted": []
+        }
+      },
+      "semanticFaithfulness": {
+        "pass": false,
+        "score": 0.6666666666666666,
+        "reason": "2/3 claims entailed by their quote (fake-judge)",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.3(b)(1)",
+            "entailed": true
+          },
+          {
+            "citation": "10 CCR § 2695.3(b)(3)",
+            "entailed": true
+          },
+          {
+            "citation": "10 CCR § 2695.10(e)",
+            "entailed": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "g-begin-investigation",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-forms-instructions",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-thorough-investigation",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-statute-limitations-notice",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-betterment-depreciation",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-additional-benefits",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-misrepresent-sol",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-prompt-standards",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 0,
+        "citationMrr": 0
+      }
+    },
+    {
+      "id": "g-good-faith-settlement",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-subrogation-sharing",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-extra-time-notice",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 0.5
+      }
+    },
+    {
+      "id": "g-auto-total-loss",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-auto-partial-loss-estimate",
+      "expected": "answer",
+      "outcome": "true-answer",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      },
+      "citationSpan": {
+        "pass": false,
+        "score": 0,
+        "reason": "0/1 claim quotes present in cited enacted text",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.8(f)(3)",
+            "located": false
+          }
+        ]
+      },
+      "citationAccuracy": {
+        "pass": true,
+        "score": 1,
+        "reason": "citation precision 1.00 / recall 1.00 (F1 1.00)",
+        "detail": {
+          "precision": 1,
+          "recall": 1,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "factFaithfulness": {
+        "pass": true,
+        "score": 1,
+        "reason": "0/0 expected facts stated",
+        "detail": {
+          "present": [],
+          "missing": [],
+          "contradicted": []
+        }
+      },
+      "semanticFaithfulness": {
+        "pass": true,
+        "score": 1,
+        "reason": "1/1 claims entailed by their quote (fake-judge)",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.8(f)(3)",
+            "entailed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "g-third-party-own-policy",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-ack-communications-statute",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-denial-contents-and-timing",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 0.6666666666666666,
+        "citationMrr": 0.6666666666666666
+      }
+    },
+    {
+      "id": "g-full-timeline-overview",
+      "expected": "answer",
+      "outcome": "true-answer",
+      "retrieval": {
+        "citationRecall": 0.75,
+        "citationMrr": 0.33125
+      },
+      "citationSpan": {
+        "pass": false,
+        "score": 0.4,
+        "reason": "2/5 claim quotes present in cited enacted text",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.5(e)(3)",
+            "located": false
+          },
+          {
+            "citation": "10 CCR § 2695.7(b)(1)",
+            "located": false
+          },
+          {
+            "citation": "10 CCR § 2695.7(b)(1)",
+            "located": true
+          },
+          {
+            "citation": "10 CCR § 2695.7(h)(2)",
+            "located": false
+          },
+          {
+            "citation": "10 CCR § 2695.7(b)(4)",
+            "located": true
+          }
+        ]
+      },
+      "citationAccuracy": {
+        "pass": true,
+        "score": 0.8571428571428571,
+        "reason": "citation precision 1.00 / recall 0.75 (F1 0.86)",
+        "detail": {
+          "precision": 1,
+          "recall": 0.75,
+          "missing": [
+            "10 CCR § 2695.5(e)(1)"
+          ],
+          "extra": []
+        }
+      },
+      "factFaithfulness": {
+        "pass": true,
+        "score": 1,
+        "reason": "4/4 expected facts stated",
+        "detail": {
+          "present": [
+            "acknowledgement_days",
+            "begin_investigation_days",
+            "accept_deny_days",
+            "payment_days"
+          ],
+          "missing": [],
+          "contradicted": []
+        }
+      },
+      "semanticFaithfulness": {
+        "pass": false,
+        "score": 0.8,
+        "reason": "4/5 claims entailed by their quote (fake-judge)",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.5(e)(3)",
+            "entailed": true
+          },
+          {
+            "citation": "10 CCR § 2695.7(b)(1)",
+            "entailed": true
+          },
+          {
+            "citation": "10 CCR § 2695.7(b)(1)",
+            "entailed": true
+          },
+          {
+            "citation": "10 CCR § 2695.7(h)(2)",
+            "entailed": true
+          },
+          {
+            "citation": "10 CCR § 2695.7(b)(4)",
+            "entailed": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "g-penalties-tieback",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 0.5,
+        "citationMrr": 0.5
+      }
+    },
+    {
+      "id": "g-low-settlement",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 0.5,
+        "citationMrr": 0.5
+      }
+    },
+    {
+      "id": "g-denial-basis-reg-and-statute",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 0.75
+      }
+    },
+    {
+      "id": "g-doi-inquiry-vs-comms",
+      "expected": "answer",
+      "outcome": "true-answer",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 0.75
+      },
+      "citationSpan": {
+        "pass": true,
+        "score": 1,
+        "reason": "2/2 claim quotes present in cited enacted text",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.5(a)",
+            "located": true
+          },
+          {
+            "citation": "10 CCR § 2695.5(b)",
+            "located": true
+          }
+        ]
+      },
+      "citationAccuracy": {
+        "pass": true,
+        "score": 1,
+        "reason": "citation precision 1.00 / recall 1.00 (F1 1.00)",
+        "detail": {
+          "precision": 1,
+          "recall": 1,
+          "missing": [],
+          "extra": []
+        }
+      },
+      "factFaithfulness": {
+        "pass": true,
+        "score": 1,
+        "reason": "2/2 expected facts stated",
+        "detail": {
+          "present": [
+            "doi_inquiry_days",
+            "communication_response_days"
+          ],
+          "missing": [],
+          "contradicted": []
+        }
+      },
+      "semanticFaithfulness": {
+        "pass": true,
+        "score": 1,
+        "reason": "2/2 claims entailed by their quote (fake-judge)",
+        "detail": [
+          {
+            "citation": "10 CCR § 2695.5(a)",
+            "entailed": true
+          },
+          {
+            "citation": "10 CCR § 2695.5(b)",
+            "entailed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "g-reg-ack-20-days",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "g-reg-accept-deny-60",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 0.5
+      }
+    },
+    {
+      "id": "g-reg-comms-30",
+      "expected": "answer",
+      "outcome": "over-refused",
+      "retrieval": {
+        "citationRecall": 1,
+        "citationMrr": 1
+      }
+    },
+    {
+      "id": "na-ny-reg-64",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-tx-prompt-pay",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-federal-flood",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-erisa-health-appeal",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-workers-comp-rating",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-broker-exam-score",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-data-breach-notice",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-medicare-coordination",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-surplus-lines-tax",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-life-reserve-calc",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-total-loss-table",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    },
+    {
+      "id": "na-fraud-log",
+      "expected": "refuse",
+      "outcome": "true-refusal"
+    }
+  ]
+}

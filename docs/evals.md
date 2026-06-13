@@ -20,7 +20,7 @@ Each item: `question → authoritative answer + the statute subsection it cites`
 
 **Excluded:** numeric reserve/calculation questions — sentence-level faithfulness scoring is unreliable on raw numbers. Keep them out of the scored set.
 
-These metrics are implemented as pure scorers in `src/evals/score.ts` (faithfulness via `expectedFacts` + the `Judge` seam; citation accuracy via citation-span checking against enacted corpus text in `loadCorpusText`), aggregated by `scoreGoldenSet` into a layer-grouped `Scorecard` (retrieval / generation / refusal). The Promptfoo CI gate wraps them in the next slice.
+These metrics are implemented as pure scorers in `src/evals/score.ts` (faithfulness via `expectedFacts` + the `Judge` seam; citation accuracy via citation-span checking against enacted corpus text in `loadCorpusText`), aggregated by `scoreGoldenSet` into a layer-grouped `Scorecard` (retrieval / generation / refusal). The Promptfoo CI gate wraps them — see the CI gate section below.
 
 ## Adversarial / no-answer set
 
@@ -38,7 +38,7 @@ A _measured_ before/after on this corpus — naive retrieval → the full pipeli
 
 ## CI gate
 
-A GitHub Action runs the eval suite and **blocks merges below a quality threshold.** Results published in the README. This is what turns "the demo has evals" into "the demo can't regress without the gate catching it."
+A GitHub Action (`evals` job) runs the golden set on every PR and **blocks merges below the regression floor.** The pipeline wires into Promptfoo as a **replay provider** over a committed capture, and the faithfulness + citation-span scorers (`src/evals/score.ts`) are **custom JS assertions** — the same pure functions `scoreGoldenSet` aggregates, so the gate and the scorecard never disagree. The gate is deterministic and secret-free (frozen capture + `FakeJudge`); a separate `eval-refresh` workflow re-runs the real pipeline (Cloudflare secrets) to refresh the capture and recompute the **measured naive→full delta** — the headline number. A staleness guard in `pnpm check` fails if the capture drifts from the golden data or the `src/retrieval` source that produced it. Per-metric _visibility_ is on now (assertion `metric:` tags + the layered diagnostic scorecard); per-metric _hard floors_ are deferred future work.
 
 ## Deferred — online / production tier (additive)
 

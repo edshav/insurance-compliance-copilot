@@ -57,6 +57,8 @@ Four layers — see [docs/architecture.md](docs/architecture.md) for detail.
 - Wired into CI via **Promptfoo**: a GitHub Action runs the golden set on every PR (the real pipeline as a custom provider; faithfulness + citation-span checks as custom JS assertions), blocks merges below the quality threshold, and posts the before/after comparison. Traces land in **Langfuse** (OTel-native), which doubles as the score/dataset store for error-analysis.
 - See [docs/evals.md](docs/evals.md).
 
+The CI gate is a **regression floor**, not a quality target — three numbers, kept distinct: `gateFloor` (the CI cutoff, `EVAL_GATE_FLOOR`), `current` (the measured pass rate at the last capture), and `target` (the aspirational goal we ratchet toward). The floor only ever moves up as the pipeline improves; it is never set to the target and "hoped into." As of the 2026-06-13 capture (real Workers AI pipeline): `current` ≈ **30%** (13/44 gate pass rate), `gateFloor` = **25%** (`EVAL_GATE_FLOOR`, current − a small margin for refresh variance), `target` = **70%**. The measured naive→full delta on this corpus is retrieval recall **+0.09**, fact-faithfulness **+0.33**, refusal-precision **+0.01**, citation-span **−0.07** — retrieval recall already sits at **0.89**, so the binding constraint is over-refusal (28 of 32 answerable items over-refuse), the D5-deferred refuse-guard fix that will ratchet the floor up.
+
 ## Corpus & licensing
 
 **California's enacted claims-handling law** — Insurance Code **§790.03** (Unfair Insurance Practices Act; §790.03(h) enumerates the unfair claims-settlement practices) plus the Fair Claims Settlement Practices Regulations (**10 CCR §2695**) — **public domain as government edicts**. The golden set is mined from **California DOI market-conduct examination reports**, which cite the exact §790.03 / §2695 sections an insurer allegedly violated — regulator-authored ground-truth citations, not reverse-engineered. Sourced from official state text, **not** the NAIC's branded Model Laws compilation (which is copyrighted). New York is the designated, deferred second state. See [docs/corpus.md](docs/corpus.md) and [DECISIONS.md](DECISIONS.md) D12.
@@ -109,7 +111,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Error-analysis on real traces (20–50, failure-mode clustering)
   - [x] Golden Q&A set + adversarial no-answer set
   - [x] Faithfulness + citation-span metrics
-  - [ ] Promptfoo CI gate (before/after delta on this corpus)
+  - [x] Promptfoo CI gate (before/after delta on this corpus)
   - [ ] OTel → Langfuse tracing, rate limiting, error handling
   - [ ] TanStack AI streaming surface (deferred here from M1, D17)
 - **M4 — Deploy + writeup:** live URL, `DECISIONS.md`, architecture diagram, eval results, demo walkthrough.
@@ -146,7 +148,7 @@ Because the Worker has a `HYPERDRIVE` binding (M1 Phase B), `pnpm dev` emulates 
 
 `pnpm run eval:mine` fetches the CA DOI market-conduct exam documents listed in `evals/golden/sources.json` (`curl` + Ghostscript text extraction, deterministic — no LLM paraphrase) and prints their claims-handling findings for authoring the golden set. `pnpm run validate:golden` runs the self-consistency + coverage gate over the committed `evals/golden/{golden,no-answer}.json` (vitest, no DB). See [evals/golden/README.md](evals/golden/README.md).
 
-`pnpm run eval:score` runs the golden + no-answer questions through the full pipeline (real adapters, or `FAKE_AI=1` + `*=fake` offline), captures each output to `evals/golden/outputs.ndjson`, and writes a layer-grouped `evals/golden/scorecard.json` (retrieval citation recall/MRR · generation citation-validity/accuracy/fact/semantic · refusal precision/recall). The deterministic scorers are CI-tested on fixtures; the live capture is creds-gated like `eval:capture`. The semantic-faithfulness number uses `FakeJudge` until the Promptfoo slice wires the real grader.
+`pnpm run eval:score` runs the golden + no-answer questions through the full pipeline (real adapters, or `FAKE_AI=1` + `*=fake` offline), captures each output to `evals/golden/outputs.ndjson`, and writes a layer-grouped `evals/golden/scorecard.json` (retrieval citation recall/MRR · generation citation-validity/accuracy/fact/semantic · refusal precision/recall). The deterministic scorers are CI-tested on fixtures; the live capture is creds-gated like `eval:capture`. The semantic-faithfulness number uses `FakeJudge` (Gemini grader deferred — see DECISIONS.md D5).
 
 The workbench page at `/` is the M2 answer-card surface: ask a question, get a rendered card — the grounded answer, each verified claim expandable to its cited passage with the quote marked and a link to the official source text, an **impact view** of which register clauses the cited law touches, and the route badge (`path: cheap|complex`). It calls `POST /api/answer`, which runs the same gate-aware pipeline in the Worker over `env.AI` **binding** adapters and assembles the card payload server-side (the register itself is read from Postgres — seed it once with `pnpm run seed:register`). Set `FAKE_AI=1` in `.dev.vars` to run it offline on the deterministic fake adapters (pair with an `EMBEDDER=fake`-indexed store); refusals render as a first-class card, not an error.
 
@@ -168,5 +170,6 @@ pnpm run validate:chunks  # validate the chunk artifact
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`, in a single `checks` job:
 
 - **`checks`** — runs `pnpm check` (the _same_ command the Lefthook pre-push hook runs locally) plus a production `build` to confirm the Worker bundle compiles. The validation pipeline lives in [package.json](package.json), never duplicated in YAML — change it there, not here.
+- **`evals`** — replays the committed golden-set capture through Promptfoo (`promptfooconfig.yaml`), scoring each item with the `src/evals/score.ts` scorers as custom assertions, and **fails the PR below the regression floor** (`EVAL_GATE_FLOOR`). Deterministic and secret-free (replay provider + `FakeJudge`), so it runs on fork PRs too. A diagnostic step posts the layered `retrieval`/`generation`/`refusal` scorecard to the job summary. The headline **naive→full delta** and the capture itself are refreshed by the manual **`eval-refresh`** workflow (real pipeline, Cloudflare secrets).
 
-The Promptfoo eval gate (golden-set faithfulness + citation-span checks, M3) layers onto this workflow later — see the [Roadmap](#roadmap).
+The Promptfoo eval gate (golden-set faithfulness + citation-span checks) is the `evals` job above — see the [Roadmap](#roadmap).

@@ -9,6 +9,12 @@
     "package-lock.json",
     "pnpm-lock.yaml",
     "yarn.lock",
-    "evals/error-analysis/traces.ndjson"
+    "evals/error-analysis/traces.ndjson",
+    "evals/golden/outputs.ndjson",
+    "evals/golden/outputs.naive.ndjson",
+    "evals/golden/scorecard.json",
+    "evals/golden/scorecard.naive.json",
+    "evals/golden/delta.json",
+    "evals/golden/scorecard.gate.json"
   ]
 }

@@ -46,6 +46,10 @@ coverage/
 # Mined DOI exam-report PDFs + extracted text (provenance is sources.json URLs + sha256)
 /evals/golden/sources/
 
+# Local diagnostic re-score of the frozen capture (CI uploads it as an artifact;
+# never committed, unlike the frozen capture's outputs/scorecard/delta).
+/evals/golden/scorecard.gate.json
+
 # Claude Code worktrees (never commit; backed by the shared .git store)
 .claude/worktrees/
 

@@ -1,0 +1,9 @@
+# The frozen-capture CI gate. The replay provider returns committed pipeline
+# outputs; the single javascript assertion scores each item with the same
+# src/evals/score.ts scorers scoreGoldenSet uses. Deterministic, no secrets.
+description: ICC golden-set gate (replay frozen capture; scorer assertions)
+providers:
+  - file://src/evals/promptfoo/provider.ts
+prompts:
+  - '{{question}}'
+tests: file://src/evals/promptfoo/tests.ts
