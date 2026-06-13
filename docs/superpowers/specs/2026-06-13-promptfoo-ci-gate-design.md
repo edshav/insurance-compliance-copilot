@@ -68,12 +68,13 @@ The naive index runs only in the refresh job (it needs the real embedder for a m
 ## 5. The Promptfoo gate
 
 - **`promptfooconfig.yaml`** (repo root, Promptfoo convention) referencing the provider, the test generator, and `defaultTest` thresholds.
-- **Replay provider** — `src/evals/promptfoo/provider.ts`: a custom provider that loads the committed `outputs.ndjson` once and returns the captured output for the test's item, **keyed by `context.vars.id`** (not question text). Deterministic, no LLM, no secrets. An `EVAL_LIVE=1` env flag may switch the same provider to call live `answerQuestion` (honors D14's "real pipeline as a custom provider" for ad-hoc/refresh use); the gate never sets it.
+- **Replay provider** — `src/evals/promptfoo/provider.ts`: a custom provider that loads the committed `outputs.ndjson` once and returns the captured output for the test's item, **keyed by `context.vars.id`** (not question text). Deterministic, no LLM, no secrets. **Replay-only (no live mode):** the real pipeline runs through the `eval:delta` Node CLI, not Promptfoo, so a live Promptfoo provider has no caller in this slice — it's omitted (YAGNI), to be added as a separate `provider.live.ts` file (not an env branch) if a future slice needs Promptfoo to drive the live pipeline. This is a conscious narrowing of D14's "pipeline as a custom provider": the frozen-capture gate (the user's chosen CI model) replays rather than runs live, and `eval:delta` is where the real pipeline executes (recorded in the DECISIONS note, §8).
 - **Test generator** — `src/evals/promptfoo/tests.ts`: emits one Promptfoo test per golden item (`vars`: `id`, `question`, `requiredCitations`, `expectedFacts`, `referenceAnswer`, `expectedBehavior: 'answer'`) and per no-answer item (`vars`: `id`, `question`, `expectedBehavior: 'refuse'`).
 - **Assertions** — `src/evals/promptfoo/assert.ts`: thin `type: javascript` wrappers that call the `score.ts` scorers and return the `MetricScore` verbatim as a `GradingResult`.
   - Answerable items: citation-span, citation-accuracy, fact-faithfulness, semantic-faithfulness (FakeJudge), and a "did not over-refuse" check (`classifyRefusal` → must not be a wrong refusal).
   - No-answer items: "refused correctly" (`classifyRefusal`).
   - Corpus text for span checking comes from `loadCorpusText()`; the judge is `FakeJudge` (deterministic).
+  - Each assertion carries a Promptfoo `metric:` tag (`citation-span` / `citation-accuracy` / `fact-faithfulness` / `semantic-faithfulness` / `refusal`) so the report shows **per-metric pass rates**, not just one global number. This is visibility only — gating is still the single `fail-on-threshold` (see §10 for why per-metric _floors_ are deferred).
   - **Module resolution:** these files live under `src/evals/promptfoo/` and import the scorers via **relative** paths (`../score`), sidestepping any `#/*`-alias resolution question under Promptfoo's loader. A 10-line smoke run validates Promptfoo executes the TS files before the rest is built (§9).
 - **Threshold = a regression floor, three numbers recorded.** Per D5 ("set from error-analysis, not guessed"), `fail-on-threshold` is seeded from the **measured current pass rate minus a small margin** — not an aspirational absolute (the known over-refusal failure mode means today's pipeline fails many answerable assertions; an absolute target would red-wall the gate from day one). The spec and the delta artifact record three explicitly labeled values:
   - `gateFloor` — the CI cutoff (what `fail-on-threshold` uses).
@@ -87,7 +88,7 @@ The naive index runs only in the refresh job (it needs the real embedder for a m
 Three additions, each matched to determinism/secret constraints:
 
 1. **`evals` gate job** (new, in `ci.yml`, separate from the hermetic `checks` job): runs `promptfoo/promptfoo-action@v1` with `config: promptfooconfig.yaml`, `fail-on-threshold: <gateFloor>`, `force-run: true`, `github-token` (best-effort PR comment). **No provider API keys** (replay + FakeJudge) → deterministic and **fork-safe**; on fork PRs only the cosmetic PR comment degrades, never the pass/fail.
-2. **`eval:scorecard` diagnostic step** (in the `evals` job, deterministic, no secrets): re-scores the **frozen** `outputs.ndjson` via `scoreGoldenSet(loadGoldenOutputs(), golden, noAnswer, { corpusText, judge: FakeJudge })` → a layered `retrieval`/`generation`/`refusal` card written to the **GitHub job summary** and uploaded as a `scorecard.gate.json` artifact. So a red PR shows _which layer dropped_, not just "threshold failed." (Both `eval:delta` and `eval:scorecard` use `FakeJudge`, so this card equals the committed `scorecard.json` by construction — same scorers, same frozen outputs, same judge.)
+2. **`eval:scorecard` diagnostic step** (in the `evals` job, deterministic, no secrets): re-scores the **frozen** `outputs.ndjson` via `scoreGoldenSet(loadGoldenOutputs(), golden, noAnswer, { corpusText, judge: FakeJudge })` → a layered `retrieval`/`generation`/`refusal` card written to the **GitHub job summary** and uploaded as a `scorecard.gate.json` artifact. So a red PR shows _which layer dropped_, not just "threshold failed." Under normal operation this card **matches** the committed `scorecard.json` — same frozen outputs, same `FakeJudge`, same scorers. A **divergence is itself a signal**: it means the scoring code (`score.ts` logic, `DEFAULT_THRESHOLDS`, or the aggregation in `scoreGoldenSet`) has evolved since the last refresh, which is the "scoring changed → re-baseline `gateFloor`" case in §7.1, not a capture-staleness case. The diagnostic step is the cheapest place to notice it.
 3. **Refresh workflow** (`.github/workflows/eval-refresh.yml`, `workflow_dispatch` + optional schedule): carries Cloudflare secrets, brings up Postgres (service container), indexes **full + naive** (`index:corpus`, `index:corpus:naive`), runs `eval:delta`, and commits the refreshed `outputs.*.ndjson` / `scorecard.*.json` / `delta.json`. This is the only place real LLMs run. (Real Gemini judge, when wired later, plugs in here.)
 
 The `checks` job and the validation pipeline in `package.json` are unchanged except for the new staleness vitest (§7), which runs inside `pnpm check`. The README "CI" section's "pipeline lives in package.json, never duplicated in YAML" rule is preserved — the gate's logic is the Promptfoo config + assertions (code), not YAML.
@@ -97,12 +98,21 @@ The `checks` job and the validation pipeline in `package.json` are unchanged exc
 The frozen capture must not silently drift from the code/data that defines its meaning. The refresh run writes a sidecar `evals/golden/capture-meta.json` (NDJSON has no meta slot of its own) recording:
 
 - `goldenHash` — content hash of `golden.json` + `no-answer.json`.
-- `pipelineHash` — content hash of the pipeline source that determines outputs (`src/retrieval`, `src/server`).
+- `pipelineHash` — content hash of `src/retrieval/**/*.ts` **excluding `*.test.ts`**. Scoped precisely to the capture's call graph: `eval:delta` produces the outputs through `#/retrieval` only (`answerQuestion` / `retrieve` / `naiveRetrieve` / `generateAnswer` / `providers.ts` / the store), never through `#/server` — so **`src/server` is excluded** (it can't change the capture). Test files are excluded (they don't affect outputs). This is a deliberate **superset** of the exact transitive closure (the whole `src/retrieval` source, not a curated function list): a curated list risks a **false negative** — a helper edit that silently changes outputs but isn't in the list — whereas the cost of a **false positive** (a comment/log/refactor that trips the guard) is only a no-op refresh that re-confirms identical outputs. Safety bias toward over-triggering is intentional and documented.
 - `capturedAtSha` + `capturedAt` (ISO) — the git SHA and timestamp of the refresh run (human-readable provenance).
 
 A vitest in `pnpm check` recomputes `goldenHash` and `pipelineHash` from the working tree and **fails** if either differs from `capture-meta.json`, with: _"the frozen capture is stale vs {golden data | pipeline code}; run the refresh job (`eval-refresh`) and commit the updated captures."_
 
 **Deliberately not fingerprinted:** scorer-version. Scorers run **live** at gate time, so a scorer change re-scores the frozen outputs immediately and correctly; fingerprinting them would force needless refreshes and falsely imply the capture encodes verdicts. (Capture shape is separately guarded by `GoldenOutput`-schema validation on load.)
+
+### 7.1 Maintaining the gate — two distinct remedies
+
+A red gate has **two causes with two different fixes**, and conflating them produces the "refresh doesn't help, still red" loop:
+
+- **Outputs changed** (a pipeline edit under `src/retrieval`, or a golden-data edit). `pipelineHash`/`goldenHash` drift → the staleness vitest fails first. **Remedy: refresh the capture** (the `eval-refresh` workflow), then commit the new `outputs.*`/`scorecard.*`/`delta.json`/`capture-meta.json`. Re-baseline `gateFloor` if the new measured pass rate moved.
+- **Scoring changed** (a scorer-logic edit, a `DEFAULT_THRESHOLDS` change, or intentionally raising the bar). Outputs are **unchanged**, so `pipelineHash` does **not** drift and the staleness guard stays green — but the live scorers now judge the same frozen outputs differently, so the gate's pass rate can drop below `gateFloor`. **Remedy: re-baseline `gateFloor` in the _same_ PR** (a capture refresh would regenerate identical outputs and not help — this is exactly the reviewer's loop, and re-baselining, not refresh, is the correct break). Lowering `gateFloor` to the new measured rate is an explicit, reviewable acknowledgement that the bar moved; raising the bar deliberately means the floor moves up with it.
+
+**Ownership / fork PRs.** Refresh needs Cloudflare secrets, so it runs only via the `eval-refresh` workflow a maintainer can dispatch. A pipeline-changing PR from a fork (no secrets) will trip the staleness guard with no way to refresh itself; the guard's failure message says so, and a **maintainer runs `eval-refresh` against the PR branch** (or re-captures and pushes) to green it. This is acceptable for the project's scale; it is called out so the workflow isn't a surprise.
 
 ## 8. Files
 
@@ -130,7 +140,7 @@ A vitest in `pnpm check` recomputes `goldenHash` and `pipelineHash` from the wor
 - `.github/workflows/ci.yml` — the `evals` gate job + diagnostic step.
 - `README.md` — check the roadmap box; add the measured before/after number + a "regression floor vs target" note; document `eval:gate`/`eval:delta`.
 - `docs/evals.md` — the gate mechanics, the frozen-capture/refresh split, the three-number threshold, the measured delta.
-- `DECISIONS.md` — status note under D5/D14 recording the slice (naming on the index axis; frozen-capture gate; floor≠target; FakeJudge retained, Gemini deferred).
+- `DECISIONS.md` — status note under D5/D14 recording the slice: naming on the index axis (`-body`); the **frozen-capture replay gate as a conscious narrowing of D14's "pipeline as a custom provider"** (the gate replays; the real pipeline runs in `eval:delta`; a live Promptfoo provider is deferred YAGNI); floor≠target triad; staleness via golden+pipeline hashing (not scorer-version); FakeJudge retained, Gemini deferred; per-metric hard floors deferred.
 - `CLAUDE.md` — M3 status line.
 
 ## 9. Testing & rollout order
@@ -148,7 +158,7 @@ All per-PR-path tests are deterministic and run inside `pnpm check` / the secret
 ## 10. Risks
 
 - **Promptfoo TS loading / `#/*` alias** — mitigated by relative imports + the §9.1 spike + a JS-shim fallback.
-- **`fail-on-threshold` is pass-rate, not per-metric** — set-level metrics live in the scorecard artifact + job summary; the gate uses per-item assertions. Documented, not worked around.
+- **`fail-on-threshold` is a _global_ pass-rate, not per-metric** — a single axis can collapse (e.g. every refusal check failing) while the overall rate stays above the floor, hiding a real regression. Mitigated, not yet fully closed: per-metric `metric:` tags (§5) and the layered diagnostic scorecard (§6.2) make axis-level degradation **visible** on every run; per-metric **hard floors** (a separate `fail-on-threshold` per metric group) are deliberate **future work**, not built now — the corpus is small and the current single floor is honest about that. Tracked as a follow-up once the numbers stabilize.
 - **Capture staleness** — guarded (§7); the failure message points at the refresh job.
 - **Fork-PR secrets (future public repo)** — the gate is secret-free by design; only the cosmetic PR comment degrades.
 - **Threshold mis-set as a target** — the explicit `gateFloor`/`current`/`target` triad (§5) prevents conflating the floor with the goal.
