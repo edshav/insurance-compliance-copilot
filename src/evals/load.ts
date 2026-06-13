@@ -7,6 +7,7 @@ import {
   bootstrapQuestionSchema,
   capturedTraceSchema,
   goldenItemSchema,
+  goldenOutputSchema,
   goldenSetFileSchema,
   labelsFileSchema,
   noAnswerItemSchema,
@@ -16,6 +17,7 @@ import type {
   BootstrapQuestion,
   CapturedTrace,
   GoldenItem,
+  GoldenOutput,
   GoldenSetFile,
   LabelsFile,
   NoAnswerItem,
@@ -126,4 +128,14 @@ export function loadCorpusCitations(dir = structuredDir()): Set<string> {
     walk(root)
   }
   return out
+}
+
+const goldenOutputsPath = () =>
+  join(process.cwd(), 'evals', 'golden', 'outputs.ndjson')
+
+export function loadGoldenOutputs(path = goldenOutputsPath()): GoldenOutput[] {
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line) => line.trim().length > 0)
+    .map((line) => goldenOutputSchema.parse(JSON.parse(line)))
 }
