@@ -21,3 +21,12 @@ allowBuilds:
   protobufjs: false
   sharp: false
   ssh2: false
+  # promptfoo's optional native deps. The frozen-capture gate uses promptfoo's
+  # JS eval + our custom TS provider/assertions (no browser provider, no SWC
+  # native transpile, no ONNX model-graded assertions), so these stay blocked.
+  # Listed explicitly because pnpm v11 ERRORS (ERR_PNPM_IGNORED_BUILDS) on a
+  # build script that is neither allowed nor declined — a bare omission is not
+  # "blocked by default" on a fresh install, it's a hard failure.
+  '@playwright/browser-chromium': false
+  '@swc/core': false
+  onnxruntime-node: false
