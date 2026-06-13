@@ -46,7 +46,9 @@
     "eval:capture": "tsx src/evals/capture-traces.ts",
     "eval:mine": "tsx src/evals/mine-reports.ts",
     "eval:score": "tsx src/evals/eval-score.ts",
-    "eval:delta": "tsx src/evals/eval-delta.ts"
+    "eval:delta": "tsx src/evals/eval-delta.ts",
+    "eval:gate": "promptfoo eval -c promptfooconfig.yaml --no-cache",
+    "eval:scorecard": "tsx src/evals/eval-scorecard.ts"
   },
   "dependencies": {
     "@cfworker/json-schema": "4.1.1",
