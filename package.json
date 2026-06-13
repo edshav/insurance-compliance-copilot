@@ -45,7 +45,8 @@
     "answer:query": "tsx src/retrieval/answer-query.ts",
     "eval:capture": "tsx src/evals/capture-traces.ts",
     "eval:mine": "tsx src/evals/mine-reports.ts",
-    "eval:score": "tsx src/evals/eval-score.ts"
+    "eval:score": "tsx src/evals/eval-score.ts",
+    "eval:delta": "tsx src/evals/eval-delta.ts"
   },
   "dependencies": {
     "@cfworker/json-schema": "4.1.1",
