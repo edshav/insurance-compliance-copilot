@@ -1,4 +1,5 @@
 // src/retrieval/generate/generate.ts
+import { withSpan } from '#/observability'
 import type { FusedHit } from '../retrieve/rrf'
 import { verifyClaims } from './verify'
 import { DEFAULT_GENERATE_PARAMS } from './types'
@@ -67,7 +68,13 @@ export async function generateAnswer(
     return { kind: 'refused', reason: 'model_refused', detail: raw.reason }
 
   // Layer 3 — deterministic verification + drop-and-keep.
-  const claims = verifyClaims(raw.claims, passages, p.minQuoteChars)
+  const claims = await withSpan('verify_claims', async (span) => {
+    const kept = verifyClaims(raw.claims, passages, p.minQuoteChars)
+    span.setAttribute('verify.claims_in', raw.claims.length)
+    span.setAttribute('verify.claims_kept', kept.length)
+    span.setAttribute('verify.claims_dropped', raw.claims.length - kept.length)
+    return kept
+  })
   if (claims.length === 0)
     return { kind: 'refused', reason: 'no_verified_claims' }
 
