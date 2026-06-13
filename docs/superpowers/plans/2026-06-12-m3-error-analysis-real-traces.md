@@ -6,7 +6,7 @@
 
 **Architecture:** A new `src/evals` domain (code) paired with `evals/error-analysis` (data), mirroring the `src/ingest` ↔ `corpus/` split. A pure `captureTraces(questions, run, meta)` orchestrator (injectable pipeline `run`, unit-testable offline) is driven by a thin `eval:capture` CLI that wires the real adapters via `#/retrieval`. Traces land in `traces.ndjson` (NDJSON execution log); a human labeling pass produces `labels.json`; the synthesis lands in `report.md`. Approach B from the spec (structured labels + report).
 
-**Tech Stack:** TypeScript, Zod 4, Vitest, tsx (CLI runner), Cloudflare Workers AI (`@cf/baai/bge-m3` + `@cf/baai/bge-reranker-base` + `@cf/meta/llama-3.1-8b-instruct`) over Supabase pgvector via a direct `DATABASE_URL`.
+**Tech Stack:** TypeScript, Zod 4, Vitest, tsx (CLI runner), Cloudflare Workers AI (`@cf/baai/bge-m3` + `@cf/baai/bge-reranker-base` + `@cf/meta/llama-3.1-8b-instruct`) over the local `icc-hitl-pg` pgvector container (real-indexed once) via a direct `DATABASE_URL`.
 
 **Spec:** [docs/superpowers/specs/2026-06-12-m3-error-analysis-real-traces-design.md](../specs/2026-06-12-m3-error-analysis-real-traces-design.md)
 
@@ -17,7 +17,7 @@
 - **Barrel module-eval-safety (D11).** Any module reachable from a `#/…` barrel must have **no top-level side effects** (no `process.cwd()`, `import.meta.url`, env reads, or I/O at module scope) — barrels are bundled into the edge Worker. Therefore `src/evals/index.ts` exports **only** the pure surface (`schema.ts` + `captureTraces`); `load.ts` (uses `node:fs`) and `capture-traces.ts` (uses `node:child_process`) are **not** re-exported and are imported relatively by the CLI/tests. `load.ts` computes paths in lazy default params, never a top-level const.
 - **Import boundary (D8).** `src/evals/*.ts` consumes other domains through their public surface only — `#/retrieval` (the bare barrel), never `#/retrieval/loop/orchestrate`. The lint regex already lists `evals`.
 - **oxfmt fixed-point.** `questions.json` + `labels.json` are oxfmt-gated JSON (run `pnpm run format` after authoring). `traces.ndjson` is an execution log, **excluded** from oxfmt.
-- **Real adapters for the real run, over Supabase only.** `eval:capture` is an **offline CLI** (plain Node + `pg`, no Worker): it points `DATABASE_URL` at **Supabase** — the only store with real `bge-m3` semantics (local Docker + Testcontainers hold _fake embeddings over the real corpus_, which would cluster nothing real). The Supabase index is **verified current** (227 chunks = the committed corpus). The run is **read-only** on the store (retrieve + generate only; output goes to the local `traces.ndjson`). The index was REST-built (`WorkersAiEmbedder`) and the CLI REST-queries with the same embedder, so query/index vectors are directly comparable. Fakes/stubs are for the offline harness test only.
+- **Real adapters for the real run, over a real-indexed _local_ container.** `eval:capture` is an **offline CLI** (plain Node + `pg`, no Worker): it points `DATABASE_URL` at the local `icc-hitl-pg` pgvector container (`127.0.0.1:5544`). That container currently holds **`fake (227)` embeddings only**, so Task 7 first adds a **real `@cf/baai/bge-m3` index** to it (the 227 committed chunks, embedded via the REST `WorkersAiEmbedder`). `denseSearch` filters `WHERE embedder = $2`, so the real index (`embedder='@cf/baai/bge-m3'`) and the fake index (`embedder='fake'`) **coexist without interference** — `pnpm dev` (FAKE_AI=1 → `'fake'`) and `eval:capture` (→ `'@cf/baai/bge-m3'`) each match only their own rows. No Supabase, no remote/prod creds: the only secret is the Workers AI token (needed for the query-embedding + generation either way). Fakes/stubs are for the offline harness test only.
 - **60k-token `/ai/run` cap** is already handled by `WorkersAiEmbedder` batching; the capture only ever embeds one short query at a time, so it is unaffected.
 
 ## File structure
@@ -1007,18 +1007,20 @@ git commit -m "feat(evals): eval:capture CLI, pure barrel, and oxfmt ndjson igno
 
 ---
 
-## Phase B — The real run (gated on Supabase `DATABASE_URL`; manual session steps)
+## Phase B — The real run (gated on the Workers AI token; manual session steps)
 
-> These steps require the real Supabase connection string + the Workers AI token. They produce the committed `traces.ndjson`, `labels.json`, and `report.md`. The harness from Phase A is independently mergeable; this phase is the error-analysis itself.
+> These steps real-index the local `icc-hitl-pg` pgvector container (`127.0.0.1:5544`) and run the capture against it. They require only the **Workers AI token** (for the query-embedding + generation) — the DB is local, so no remote/prod creds. They produce the committed `traces.ndjson`, `labels.json`, and `report.md`. The harness from Phase A is independently mergeable; this phase is the error-analysis itself.
 
-### Task 7: Wire secrets + verify the real index
+### Task 7: Wire creds + real-index the local container
 
 **Files:**
 
 - Modify: `.gitignore`
 - Create (gitignored): `.env.evals.local`
 
-- [ ] **Step 1: Gitignore the secrets file**
+The local `icc-hitl-pg` container (`127.0.0.1:5544`, trust auth) currently holds `fake (227)` embeddings only. We add a real `@cf/baai/bge-m3` index alongside them. Because `denseSearch` filters `WHERE embedder = $2`, the real index (`embedder='@cf/baai/bge-m3'`) and the fake index (`embedder='fake'`) coexist without interference: `pnpm dev` (FAKE_AI=1) keeps using the fake rows; `eval:capture` (real adapters) uses the real rows.
+
+- [ ] **Step 1: Gitignore the creds file**
 
 Append to `.gitignore`:
 
@@ -1026,44 +1028,52 @@ Append to `.gitignore`:
 .env.evals.local
 ```
 
-- [ ] **Step 2: Create the secrets file (values pasted by the user; never echoed)**
+- [ ] **Step 2: Create the creds file (Workers AI token pasted by the user; never echoed)**
 
-Create `.env.evals.local` with the Supabase **Session pooler** string (port 5432) + the Workers AI token:
+The DB is the local container (non-secret); only the Workers AI token is secret. Create `.env.evals.local`:
 
 ```text
-DATABASE_URL=postgres://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5544/postgres
 CLOUDFLARE_ACCOUNT_ID=701f35013fe1ce7a57f3eabdaa48d1bc
 CLOUDFLARE_API_TOKEN=<workers-ai-read-write-token>
 ```
 
-- [ ] **Step 3: Confirm the secrets file is untracked**
+- [ ] **Step 3: Confirm the creds file is untracked**
 
 Run: `git status --short .env.evals.local`
 Expected: no output (ignored).
 
-- [ ] **Step 4: Sanity-check the real index over Supabase**
+- [ ] **Step 4: Real-index the local container**
 
-Supabase holds the real `bge-m3` index, verified current (227 chunks = committed corpus), so a re-index is not expected. Confirm it answers on-topic over a direct `DATABASE_URL` with real Workers AI:
+Embeds the 227 committed chunks with the REAL `@cf/baai/bge-m3` embedder and upserts them under `embedder='@cf/baai/bge-m3'` (idempotent; leaves the `fake` rows untouched). `db:migrate` + `seed:register` are idempotent no-ops if already applied.
+
+```bash
+set -a; . ./.env.evals.local; set +a
+pnpm run db:migrate
+pnpm run index:corpus      # REAL embedder (NO EMBEDDER=fake)
+pnpm run seed:register
+```
+
+Expected: `indexed 227 chunks with embedder @cf/baai/bge-m3`.
+
+- [ ] **Step 5: Verify the real index returns on-topic hits**
+
+Query with the REAL embedder/reranker (no fake env), which `denseSearch` scopes to the real rows:
 
 ```bash
 set -a; . ./.env.evals.local; set +a
 pnpm run retrieve:query "How many days to acknowledge a claim?"
 ```
 
-Expected: ranked hits with `10 CCR § 2695.5(...)` at/near the top (not noise). If it errors on SSL, append `?sslmode=require` to `DATABASE_URL` and retry.
+Expected: `10 CCR § 2695.5(...)` ranks at/near the top — semantically correct, unlike the fake index (which ranked §2695.2 file-maintenance for the same query).
 
-- [ ] **Step 5: (Only if the sanity check returns noise or empty) re-index real**
-
-The corpus may have changed since the 227-chunk index. Re-index idempotently (upsert; a no-op if already current):
+- [ ] **Step 6: Confirm both indexes coexist (sanity)**
 
 ```bash
-set -a; . ./.env.evals.local; set +a
-pnpm run db:migrate
-pnpm run index:corpus
-pnpm run seed:register
+docker exec icc-hitl-pg psql -U postgres -d postgres -tAc "SELECT embedder, count(*) FROM embeddings GROUP BY embedder;"
 ```
 
-Then re-run Step 4 and confirm on-topic hits.
+Expected: two rows — `fake|227` and `@cf/baai/bge-m3|227`.
 
 ---
 
