@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { corpusDocumentSchema } from '#/shared'
+import type { CorpusNode } from '#/shared'
 import { z } from 'zod'
 import {
   bootstrapQuestionSchema,
@@ -52,18 +54,25 @@ const noAnswerPath = () =>
 const sourcesPath = () => join(process.cwd(), 'evals', 'golden', 'sources.json')
 const structuredDir = () => join(process.cwd(), 'corpus', 'ca', 'structured')
 
-export function loadGolden(path = goldenPath()): GoldenSetFile<GoldenItem> {
-  return goldenSetFileSchema(goldenItemSchema).parse(
+// One parse+cast site for both golden-set files — the cast re-labels an
+// already-validated value (Zod's generic factory loses the precise item type).
+function loadGoldenSetFile<T extends z.ZodTypeAny>(
+  item: T,
+  path: string,
+): GoldenSetFile<z.infer<T>> {
+  return goldenSetFileSchema(item).parse(
     JSON.parse(readFileSync(path, 'utf8')),
-  ) as GoldenSetFile<GoldenItem>
+  ) as GoldenSetFile<z.infer<T>>
+}
+
+export function loadGolden(path = goldenPath()): GoldenSetFile<GoldenItem> {
+  return loadGoldenSetFile(goldenItemSchema, path)
 }
 
 export function loadNoAnswer(
   path = noAnswerPath(),
 ): GoldenSetFile<NoAnswerItem> {
-  return goldenSetFileSchema(noAnswerItemSchema).parse(
-    JSON.parse(readFileSync(path, 'utf8')),
-  ) as GoldenSetFile<NoAnswerItem>
+  return loadGoldenSetFile(noAnswerItemSchema, path)
 }
 
 export function loadSources(path = sourcesPath()): ReportSource[] {
@@ -72,22 +81,23 @@ export function loadSources(path = sourcesPath()): ReportSource[] {
     .parse(JSON.parse(readFileSync(path, 'utf8')))
 }
 
-// Minimal shape of a structured citation-tree node (we only need citation + children).
-type CitationNode = { citation?: string; children?: CitationNode[] }
-
-/** Every section-level citation string present in the committed structured tree. */
+/**
+ * Every section-level citation string present in the committed structured tree.
+ * Parses through corpusDocumentSchema (the same shape ingest validates), so a
+ * malformed or non-tree .json fails loudly here instead of crashing the walk.
+ */
 export function loadCorpusCitations(dir = structuredDir()): Set<string> {
   const out = new Set<string>()
-  const walk = (node: CitationNode) => {
-    if (node.citation) out.add(node.citation)
-    node.children?.forEach(walk)
+  const walk = (node: CorpusNode) => {
+    out.add(node.citation)
+    node.children.forEach(walk)
   }
   for (const file of readdirSync(dir)) {
     if (!file.endsWith('.json') || file === 'manifest.json') continue
-    const parsed = JSON.parse(readFileSync(join(dir, file), 'utf8')) as {
-      root: CitationNode
-    }
-    walk(parsed.root)
+    const { root } = corpusDocumentSchema.parse(
+      JSON.parse(readFileSync(join(dir, file), 'utf8')),
+    )
+    walk(root)
   }
   return out
 }

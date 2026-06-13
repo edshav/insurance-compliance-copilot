@@ -96,12 +96,14 @@ describe('provenanceRefViolations', () => {
     expect(
       provenanceRefViolations(
         [g({ provenance: { report: 'mcr-1', enactedText: ['x'] } })],
+        [],
         sourceIds,
       ),
     ).toEqual([])
     expect(
       provenanceRefViolations(
         [g({ provenance: { report: 'enacted-text', enactedText: ['x'] } })],
+        [],
         sourceIds,
       ),
     ).toEqual([])
@@ -110,9 +112,28 @@ describe('provenanceRefViolations', () => {
     expect(
       provenanceRefViolations(
         [g({ provenance: { report: 'ghost', enactedText: ['x'] } })],
+        [],
         sourceIds,
       ),
     ).toHaveLength(1)
+  })
+  it('flags a no-answer item whose provenance.report is a ghost source', () => {
+    expect(
+      provenanceRefViolations(
+        [],
+        [na({ provenance: { report: 'ghost' } })],
+        sourceIds,
+      ),
+    ).toHaveLength(1)
+  })
+  it('passes a no-answer item with a known report id or no provenance', () => {
+    expect(
+      provenanceRefViolations(
+        [],
+        [na({ provenance: { report: 'mcr-1' } }), na()],
+        sourceIds,
+      ),
+    ).toEqual([])
   })
 })
 

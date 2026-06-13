@@ -1,3 +1,5 @@
+import { formatCitation, parseCitation } from '#/shared'
+import { ENACTED_TEXT } from './schema'
 import type { GoldenItem, NoAnswerItem } from './schema'
 
 // Coverage-policy thresholds (spec §"Coverage policy"). Sized for ~28–30 items;
@@ -16,10 +18,14 @@ export const COVERAGE = {
   ] as const,
 } as const
 
-/** A citation reduced to its section level — everything before the first '('. */
+/**
+ * A citation reduced to its section level (subsections stripped), via the
+ * canonical citation model so the eval gate and the corpus agree on what a
+ * "section" is. Throws (fail-loud) on a citation that doesn't parse, rather
+ * than silently bucketing a malformed string into a phantom section.
+ */
 export function sectionKey(citation: string): string {
-  const i = citation.indexOf('(')
-  return (i === -1 ? citation : citation.slice(0, i)).trim()
+  return formatCitation({ ...parseCitation(citation), subsectionPath: [] })
 }
 
 /** The distinct top-level sections an item touches (via its requiredCitations). */
@@ -87,16 +93,25 @@ export function regressionRefViolations(
   return out
 }
 
-/** Every provenance.report is a known source id (or the 'enacted-text' literal). */
+/**
+ * Every provenance.report is a known source id (or the ENACTED_TEXT literal),
+ * across BOTH sets — a no-answer item may cite an exam source for its refusal
+ * rationale, and a dangling ref there must be caught too (the report field is
+ * optional on the no-answer schema, so it's only checked when present).
+ */
 export function provenanceRefViolations(
   golden: GoldenItem[],
+  noAnswer: NoAnswerItem[],
   sourceIds: Set<string>,
 ): string[] {
   const out: string[] = []
-  for (const item of golden) {
-    const r = item.provenance.report
-    if (r !== 'enacted-text' && !sourceIds.has(r)) {
-      out.push(`${item.id}: provenance.report "${r}" is not in sources.json`)
+  const reports: Array<{ id: string; report: string | undefined }> = [
+    ...golden.map((g) => ({ id: g.id, report: g.provenance.report })),
+    ...noAnswer.map((na) => ({ id: na.id, report: na.provenance?.report })),
+  ]
+  for (const { id, report } of reports) {
+    if (report && report !== ENACTED_TEXT && !sourceIds.has(report)) {
+      out.push(`${id}: provenance.report "${report}" is not in sources.json`)
     }
   }
   return out
@@ -146,7 +161,7 @@ export function coveragePolicyViolations(golden: GoldenItem[]): string[] {
 
   // Report-backed floor.
   const reportBacked = golden.filter(
-    (g) => g.provenance.report !== 'enacted-text',
+    (g) => g.provenance.report !== ENACTED_TEXT,
   ).length
   if (total > 0 && reportBacked / total < COVERAGE.minReportBackedShare) {
     out.push(

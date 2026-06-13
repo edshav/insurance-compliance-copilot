@@ -35,7 +35,7 @@ describe('golden-set integrity + coverage (committed data)', () => {
     expect(regressionRefViolations(golden, noAnswer, traceIds)).toEqual([])
   })
   it('every provenance.report is a known source or enacted-text', () => {
-    expect(provenanceRefViolations(golden, sourceIds)).toEqual([])
+    expect(provenanceRefViolations(golden, noAnswer, sourceIds)).toEqual([])
   })
   it('satisfies the coverage policy', () => {
     expect(coveragePolicyViolations(golden)).toEqual([])

@@ -164,15 +164,22 @@ export const goldenCategorySchema = z.enum([
 ])
 export type GoldenCategory = z.infer<typeof goldenCategorySchema>
 
+// The provenance.report sentinel for items read straight from the enacted reg
+// text (no external exam report). A shared const so the schema and the
+// golden-checks gate compare against one spelling, not three hand-typed literals.
+export const ENACTED_TEXT = 'enacted-text'
+
 // A checkable regulatory fact the answer must state — the error-analysis payload
 // made structural (e.g. acknowledgement = 15 days). Lets the NEXT slice's scorer
 // assert "15 days" and reject "40 days" deterministically.
-export const expectedFactSchema = z.object({
-  key: z.string().min(1), // e.g. 'acknowledgement_days'
-  value: z.union([z.number(), z.string().min(1)]),
-  unit: z.string().min(1).optional(), // e.g. 'calendar days'
-  citation: z.string().min(1), // MUST be one of the item's requiredCitations (enforced below)
-})
+export const expectedFactSchema = z
+  .object({
+    key: z.string().min(1), // e.g. 'acknowledgement_days'
+    value: z.union([z.number(), z.string().min(1)]),
+    unit: z.string().min(1).optional(), // e.g. 'calendar days'
+    citation: z.string().min(1), // MUST be one of the item's requiredCitations (enforced below)
+  })
+  .strict()
 export type ExpectedFact = z.infer<typeof expectedFactSchema>
 
 export const goldenItemSchema = z
@@ -187,15 +194,18 @@ export const goldenItemSchema = z
     requiredCitations: z.array(z.string().min(1)).min(1),
     expectedFacts: z.array(expectedFactSchema).optional(),
     category: goldenCategorySchema,
-    provenance: z.object({
-      report: z.string().min(1), // a sources.json id, or 'enacted-text' when reg-text-only
-      examUrl: z.url().optional(),
-      page: z.number().int().positive().optional(),
-      enactedText: z.array(z.string().min(1)).min(1), // corpus citation(s) the value was read from
-    }),
+    provenance: z
+      .object({
+        report: z.string().min(1), // a sources.json id, or ENACTED_TEXT when reg-text-only
+        examUrl: z.url().optional(),
+        page: z.number().int().positive().optional(),
+        enactedText: z.array(z.string().min(1)).min(1), // corpus citation(s) the value was read from
+      })
+      .strict(),
     regressionOf: z.string().min(1).optional(), // FK to an error-analysis traceId
     note: z.string().optional(),
   })
+  .strict()
   .superRefine((item, ctx) => {
     const req = new Set(item.requiredCitations)
     item.expectedFacts?.forEach((f, i) => {
@@ -230,6 +240,7 @@ export const noAnswerItemSchema = z
         report: z.string().min(1).optional(),
         examUrl: z.url().optional(),
       })
+      .strict()
       .optional(),
     regressionOf: z.string().min(1).optional(),
     note: z.string().optional(),
@@ -237,24 +248,23 @@ export const noAnswerItemSchema = z
   .strict()
 export type NoAnswerItem = z.infer<typeof noAnswerItemSchema>
 
-// Zod generics need a factory. The wrapper mirrors labels.json's provenance
+// The non-item envelope, defined once so the factory schema and the GoldenSetFile
+// type share a single source for these fields (only `items` stays hand-typed —
+// a Zod-generics limitation). The wrapper mirrors labels.json's provenance
 // discipline, but HONESTLY: curatedBy is the literal 'agent' (deterministic
 // extraction), and humanAudited stays false until the deferred spot-check.
+const goldenSetEnvelopeSchema = z.object({
+  curatedAt: z.string().min(1),
+  curatedBy: z.literal('agent'),
+  humanAudited: z.boolean(),
+  corpusCommit: z.string().min(1),
+  sources: z.string().min(1), // pointer to sources.json (filename + corpusCommit)
+})
+// .strict() so a typo'd wrapper key (curatedby, humanAuited) is REJECTED, not
+// silently dropped — matching noAnswerItemSchema's discipline.
 export const goldenSetFileSchema = <T extends z.ZodTypeAny>(item: T) =>
-  z.object({
-    curatedAt: z.string().min(1),
-    curatedBy: z.literal('agent'),
-    humanAudited: z.boolean(),
-    corpusCommit: z.string().min(1),
-    sources: z.string().min(1), // pointer to sources.json (filename + corpusCommit)
-    items: z.array(item),
-  })
-export type GoldenSetFile<T> = {
-  curatedAt: string
-  curatedBy: 'agent'
-  humanAudited: boolean
-  corpusCommit: string
-  sources: string
+  goldenSetEnvelopeSchema.extend({ items: z.array(item) }).strict()
+export type GoldenSetFile<T> = z.infer<typeof goldenSetEnvelopeSchema> & {
   items: T[]
 }
 

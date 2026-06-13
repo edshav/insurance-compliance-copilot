@@ -1,7 +1,7 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import {
   loadCorpusCitations,
   loadGolden,
@@ -48,6 +48,7 @@ describe('error-analysis data artifacts', () => {
 
 describe('golden-set loaders', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'golden-'))
+  afterAll(() => rmSync(tmp, { recursive: true, force: true }))
 
   it('loadGolden parses a well-formed file', () => {
     const p = join(tmp, 'golden.json')
