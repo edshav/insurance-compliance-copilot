@@ -1,7 +1,11 @@
 // src/retrieval/generate/workers-ai.test.ts
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GenerationContext } from './types'
-import { WorkersAiGenerator, parseGeneration } from './workers-ai'
+import {
+  WorkersAiGenerator,
+  buildMessages,
+  parseGeneration,
+} from './workers-ai'
 
 const ctx: GenerationContext = {
   query: 'When must an insurer acknowledge a claim?',
@@ -112,6 +116,28 @@ describe('parseGeneration', () => {
     expect(() =>
       parseGeneration({ result: { response: 'not json {{' } }),
     ).toThrow(/workers ai generation response was not valid json/i)
+  })
+})
+
+describe('buildMessages', () => {
+  it('includes a two-shot answer + refusal exemplar before the real turn', () => {
+    const msgs = buildMessages(ctx)
+    const assistantTurns = msgs.filter((m) => m.role === 'assistant')
+    expect(assistantTurns).toHaveLength(2)
+    // answer exemplar demonstrates the real {text, citation, quote} claim shape
+    expect(
+      assistantTurns.some(
+        (m) =>
+          m.content.includes('"quote"') && m.content.includes('"citation"'),
+      ),
+    ).toBe(true)
+    // refusal exemplar demonstrates the refuse shape
+    expect(
+      assistantTurns.some((m) => m.content.includes('"refused":true')),
+    ).toBe(true)
+    // the caller's real question is the final turn
+    expect(msgs.at(-1)?.role).toBe('user')
+    expect(msgs.at(-1)?.content).toContain('When must an insurer acknowledge')
   })
 })
 

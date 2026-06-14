@@ -41,7 +41,12 @@ const RawSchema = z.object({
  *
  *  max_tokens headroom: a truncated JSON object fails the parse, the single
  *  repair retry truncates again, and generateAnswer throws instead of answering.
- *  D5 can tune this against measured answer lengths. */
+ *  D5 can tune this against measured answer lengths.
+ *
+ *  No repetition_penalty: a 1.1 trial to curb the model's occasional repetitive/
+ *  garbled output (Cluster C) measurably DROPPED citation-span validity — a
+ *  repetition penalty pushes the model off the verbatim quotes the verify guard
+ *  requires. Quote fidelity wins; repetition stays a tracked Cluster-C residual. */
 export const GENERATION_REQUEST_OPTS = {
   response_format: { type: 'json_object' as const },
   max_tokens: 2048,
@@ -52,25 +57,83 @@ const SYSTEM = [
   'You answer questions about California insurance claims-handling law using ONLY the numbered passages provided.',
   'For each assertion, emit a claim object: a standalone sentence (text), the exact citation string of the passage it comes from (citation), and a verbatim quote copied from that passage (quote).',
   'Quote text must be copied exactly from a passage — never paraphrase the quote.',
-  'If the passages do not answer the question, set refused=true with a brief reason and return no claims.',
+  'Only answer if a passage DIRECTLY addresses the specific question asked. If the passages cover related but different topics, or do not directly answer the question, set refused=true with a brief reason and return no claims — do not stretch a tangential passage into an answer.',
   'Return ONLY a JSON object matching the schema. No prose outside the JSON.',
 ].join(' ')
 
-/** D5-tunable wording; kept deliberately strict for the cheap path. */
-export function buildMessages(
-  ctx: GenerationContext,
-): { role: 'system' | 'user'; content: string }[] {
-  const passages = ctx.passages
+/** One passage block, formatted identically for the real turn and the exemplars. */
+function formatPassages(passages: GenerationContext['passages']): string {
+  return passages
     .map(
       (p, i) =>
         `[${i + 1}] citation: ${p.citation}\n${p.heading ? `heading: ${p.heading}\n` : ''}text: ${p.text}`,
     )
     .join('\n\n')
+}
+
+function userTurn(query: string, passagesBlock: string): string {
+  return `Question: ${query}\n\nPassages:\n${passagesBlock}`
+}
+
+// Two-shot exemplars (D5 Phase 2): a positive answer + a refusal, so the "emit a
+// grounded claim" signal is balanced by a "refuse when the passages are only
+// tangential" signal — the failure mode the json_object switch surfaced on the
+// no-answer set (verbatim-quotable but off-topic passages were stretched into
+// answers). Both use a non-numeric, non-golden provision (10 CCR § 2695.10(a))
+// so the exemplar can never leak a scored fact into a real answer (and the verify
+// guard drops any parroted quote that isn't in the caller's real passages).
+const ANTI_DISCRIMINATION =
+  "No insurer shall base or vary its claims settlement practices, or its standard of scrutiny and review, upon the claimant's age, gender, income, religion, language, sexual orientation, ancestry, national origin, or physical disability, or upon the territory of the property or person insured."
+
+const EXEMPLAR_TURNS: { role: 'user' | 'assistant'; content: string }[] = [
+  {
+    role: 'user',
+    content: userTurn(
+      "May an insurer vary its claims settlement practices based on the claimant's age?",
+      `[1] citation: 10 CCR § 2695.10(a)\ntext: ${ANTI_DISCRIMINATION}`,
+    ),
+  },
+  {
+    role: 'assistant',
+    content: JSON.stringify({
+      refused: false,
+      claims: [
+        {
+          text: "An insurer may not base or vary its claims settlement practices on the claimant's age.",
+          citation: '10 CCR § 2695.10(a)',
+          quote:
+            "No insurer shall base or vary its claims settlement practices, or its standard of scrutiny and review, upon the claimant's age",
+        },
+      ],
+    }),
+  },
+  {
+    role: 'user',
+    content: userTurn(
+      'What are the federal Medicare appeal deadlines for a denied health claim?',
+      `[1] citation: 10 CCR § 2695.10(a)\ntext: ${ANTI_DISCRIMINATION}`,
+    ),
+  },
+  {
+    role: 'assistant',
+    content: JSON.stringify({
+      refused: true,
+      reason:
+        'The passages cover California claims-handling practices but do not address federal Medicare appeal deadlines.',
+    }),
+  },
+]
+
+/** D5-tunable wording; kept deliberately strict for the cheap path. */
+export function buildMessages(
+  ctx: GenerationContext,
+): { role: 'system' | 'user' | 'assistant'; content: string }[] {
   return [
     { role: 'system', content: SYSTEM },
+    ...EXEMPLAR_TURNS,
     {
       role: 'user',
-      content: `Question: ${ctx.query}\n\nPassages:\n${passages}`,
+      content: userTurn(ctx.query, formatPassages(ctx.passages)),
     },
   ]
 }
