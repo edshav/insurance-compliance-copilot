@@ -1,7 +1,7 @@
 // src/workbench/types.ts
 // Type-only imports from #/retrieval — its index re-exports pg-backed runtime;
 // type imports erase, keeping this domain client-bundle-safe.
-import type { RefusalReason } from '#/retrieval'
+import type { PipelineStep, RefusalReason } from '#/retrieval'
 import type { AuditRecord, ClauseDiff, ConformanceStatus } from '#/artifact'
 import type { DiffSegment } from './text-diff'
 
@@ -78,6 +78,17 @@ export type AnswerResult =
  *  `AnswerResult & { …ui }`, filled by a route-side projection then. MCP never
  *  imports this alias — it depends on AnswerResult. */
 export type AnswerCardPayload = AnswerResult
+
+/** The streaming wire envelope: the pipeline step events plus the three terminal
+ *  events. The server serializes this over SSE; the client parses it. `card`
+ *  carries the whole VERIFIED AnswerResult; the stream ends with exactly one of
+ *  `done` (success, always after `card`) or `error` (failure, always before
+ *  `card`). Consumers MUST ignore unknown event types (forward compatibility). */
+export type StreamEvent =
+  | PipelineStep
+  | { type: 'card'; result: AnswerResult }
+  | { type: 'done' }
+  | { type: 'error'; message: string }
 
 /** One controlling-law source link on the diff card (deduped by citation). */
 export type LawCitation = { citation: string; sourceUrl: string }

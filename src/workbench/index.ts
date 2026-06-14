@@ -14,6 +14,7 @@ export type {
   LawCitation,
   ProposalResult,
   ProposeResponse,
+  StreamEvent,
 } from './types'
 // Re-exported so components import one domain for all card-rendering types.
 export type { AuditRecord, ClauseDiff, ConformanceStatus } from '#/artifact'
