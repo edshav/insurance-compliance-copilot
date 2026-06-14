@@ -84,10 +84,12 @@ composes _under_ the `Traced*` decorators, so the span hierarchy is unchanged. W
 offline eval gate, CI).
 
 The gateway is created in the Cloudflare dashboard (there is no `wrangler ai-gateway`
-command) and **must have "Authenticated Gateway" disabled** — the Workers AI binding cannot
-attach the `cf-aig-authorization` header an authenticated gateway requires. The deployed
-slug is `icc`. Gemini routing through AI Gateway (D10/D11's original framing) is deferred
-with Gemini itself.
+command) with **"Authenticated Gateway" ON**: the `env.AI` binding authenticates implicitly
+(it runs inside the account), so it works token-free while the public REST endpoint stays
+locked — the `cf-aig-authorization` header only gates the REST/HTTP path the binding never
+uses. The deployed slug is `icc`. Note Hyperdrive must reach Supabase over **IPv4** (the
+Session Pooler on `:5432`, not the IPv6-only Transaction pooler on `:6543`). Gemini routing
+through AI Gateway (D10/D11's original framing) is deferred with Gemini itself.
 
 ## Rate limiting
 

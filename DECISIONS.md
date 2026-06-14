@@ -472,16 +472,25 @@ the decorator is not applied and the binding is called directly — matching the
 exporter and the rate limiter: every hardening seam degrades to a no-op when its config is
 absent.
 
-**Verification.** The gateway-**enabled** path is verified live (real `POST /api/answer` →
-200 cited answer against prod Supabase, request visible in the AI Gateway dashboard). The
-gateway-**disabled** (no-op) path is the long-running prior production behavior and is
-unit-tested — a second prod deploy with `AI_GATEWAY_ID=""` was judged low-value ceremony (a
-follow-up design review concurred).
+**Verification.** The gateway-**enabled** path is verified live: `POST /api/answer` → 200
+against the current prod Supabase (reached over an **IPv4 Session-Pooler** Hyperdrive config —
+the Transaction pooler on `:6543` is IPv6-only and Hyperdrive is IPv4-only, which surfaced as
+origin-connection hangs until the config was repointed to `:5432`), with the binding's
+embed/rerank/generate calls visible in the `icc` AI Gateway dashboard. The live answers
+currently come back as first-class _refusals_ (still 200) — the generator over-refuses
+(returns zero claims); that is a separate generation-quality issue tracked for M3, not a
+routing/deploy failure. The gateway-**disabled** (no-op) path is the long-running prior
+production behavior, unit-tested, and was additionally deployed once as a live diagnostic —
+it behaved identically, confirming the gateway is orthogonal to the request path.
 
 **Mechanics (verified 2026-06-14).** Binding routing is the third arg to `env.AI.run`. There
 is **no `wrangler ai-gateway` command** — the gateway is created in the dashboard (or the
-REST API); it must have **"Authenticated Gateway" off** because the binding cannot set the
-`cf-aig-authorization` header. The gateway slug is `icc`.
+REST API). **"Authenticated Gateway" is ON** (an earlier draft of this decision wrongly said
+it must be off): the `env.AI` binding authenticates **implicitly** — it runs inside the
+account, so the gateway verifies ownership without a `cf-aig-authorization` header — so binding
+calls work token-free _while the public REST endpoint stays locked_ (confirmed live, and per
+Cloudflare support). The `cf-aig-authorization` token only gates the REST/HTTP path, which the
+binding never uses. The gateway slug is `icc`.
 
 **Rejected / deferred.** Routing Gemini (Gemini itself deferred); per-call
 `skipCache`/`cacheTtl`/`metadata` tuning (the seam type ships as `{ id }` only — widening is
