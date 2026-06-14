@@ -1,13 +1,19 @@
 import { describe, expect, it, vi } from 'vitest'
 import { buildPipelineAdapters, buildProposer } from './adapters'
 import type { ServiceEnv } from './env'
+import type { AiRunner } from '#/retrieval'
 import type { ProposeContext } from '#/workbench'
 
 function cfgWith(
   run: ReturnType<typeof vi.fn>,
   gatewayId?: string,
 ): ServiceEnv {
-  return { ai: { run }, connectionString: '', fake: false, gatewayId }
+  return {
+    ai: { run } as AiRunner,
+    connectionString: '',
+    fake: false,
+    gatewayId,
+  }
 }
 
 describe('buildPipelineAdapters gateway routing', () => {
