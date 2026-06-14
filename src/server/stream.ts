@@ -66,7 +66,6 @@ export function sseResponse(
     headers: {
       'content-type': 'text/event-stream',
       'cache-control': 'no-cache',
-      connection: 'keep-alive',
     },
   })
 }
