@@ -18,6 +18,7 @@ export type {
 } from './types'
 // Re-exported so components import one domain for all card-rendering types.
 export type { AuditRecord, ClauseDiff, ConformanceStatus } from '#/artifact'
+export type { PipelineStep } from '#/retrieval'
 export type { DiffSegment } from './text-diff'
 export { matchImpact } from './impact'
 export { buildAnswerResult } from './assemble'
