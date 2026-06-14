@@ -1,6 +1,7 @@
 import type { Pool, QueryResultRow } from 'pg'
 import type { Chunk, CitationPath } from '#/shared'
 import type { EmbeddedVectors, RetrievedChunk, SearchHit } from './types'
+import { queryWithRetry } from './client'
 
 const vecToSql = (v: number[]): string => `[${v.join(',')}]`
 
@@ -169,7 +170,8 @@ export async function denseSearch(
   k: number,
   embedder: string,
 ): Promise<SearchHit[]> {
-  const { rows } = await pool.query<ChunkRow & { distance: number }>(
+  const { rows } = await queryWithRetry<ChunkRow & { distance: number }>(
+    pool,
     `SELECT ${SELECT_COLS}, e.vec <=> $1::vector AS distance
        FROM embeddings e JOIN chunks c ON c.chunk_id = e.chunk_id
       WHERE e.embedder = $2
@@ -208,7 +210,8 @@ export async function chunksByCitation(
   path: CitationPath,
   cap = 6,
 ): Promise<RetrievedChunk[]> {
-  const { rows } = await pool.query<ChunkRow>(
+  const { rows } = await queryWithRetry<ChunkRow>(
+    pool,
     `SELECT ${SELECT_COLS} FROM chunks c
       WHERE c.corpus = $1 AND c.instrument = $2 AND c.section = $3
       ORDER BY c.subsection_path, c.chunk_id`,
@@ -231,7 +234,8 @@ export async function sparseSearch(
   query: string,
   k: number,
 ): Promise<SearchHit[]> {
-  const { rows } = await pool.query<ChunkRow & { score: number }>(
+  const { rows } = await queryWithRetry<ChunkRow & { score: number }>(
+    pool,
     `SELECT ${SELECT_COLS},
             ts_rank(c.fts, websearch_to_tsquery('english', $1)) AS score
        FROM chunks c
