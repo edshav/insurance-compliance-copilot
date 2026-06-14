@@ -86,6 +86,42 @@ route?) so the deceptive signals get ruled out in order instead of guessed at.
 
 ---
 
+## 2026-06-14 — The plan said to disable AI Gateway auth; the binding never needed it off
+
+**Area:** Infra · Deploy · Security (Cloudflare AI Gateway)
+
+**Symptom.** The M4 design spec and plan both said to create the AI Gateway with **"Authenticated
+Gateway" OFF**, on the stated rationale that the Workers AI binding "cannot set the
+`cf-aig-authorization` header" an authenticated gateway requires. Followed literally, that leaves the
+gateway's REST endpoint callable by anyone who knows the account id + gateway slug — both of which
+live in this repo, which is slated to go public.
+
+**Why it was tricky.** The claim was plausible and internally consistent, which is what made it
+dangerous. The binding's gateway option really is just `{ id }` (no auth field), and Cloudflare's docs
+really do show `cf-aig-authorization` only on the REST/SDK/WebSocket paths — so "the binding can't
+authenticate, therefore auth must be off" reads as a sound deduction. It surfaced not as a functional
+failure (the deploy would have worked) but as a **security** objection: disabling auth exposes a
+public proxy endpoint. That reframing — "this works, but _should_ it?" — is what forced the
+re-examination.
+
+**Root cause.** A conflation of two distinct auth surfaces. **"Authenticated Gateway" gates only the
+public REST endpoint** (`gateway.ai.cloudflare.com/v1/...`). The `env.AI` binding never uses that
+endpoint — it runs _inside_ the account and is authenticated **implicitly** (account-scoped), so it
+bypasses the `cf-aig-authorization` requirement entirely. Auth-ON and the binding were never in
+conflict; the binding simply isn't on the path the header protects.
+
+**Fix.** Keep **Authenticated Gateway ON** and route through the binding — the public REST endpoint
+stays locked while binding calls work token-free. Verified live (the binding's embed/rerank/generate
+calls are logged by the authenticated `icc` gateway), and corrected the now-wrong claim in DECISIONS
+D29 + the observability doc.
+
+**Lesson.** Before disabling a security control to make something "work," check whether the control is
+even in your call path — the thing you're tempted to turn off may guard a surface you never touch. And
+treat a spec that says "turn off protection X to enable Y" as a hypothesis to verify, not an
+instruction to follow — most of all when the artifact is going public.
+
+---
+
 ## 2026-06-13 — Green locally, broken in CI: pnpm v11's silent build-script gate
 
 **Area:** CI · Tooling (pnpm 11)
