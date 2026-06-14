@@ -41,8 +41,15 @@
   // GenAI semconv. This Worker pins gen_ai.* names directly in src/observability/semconv.ts;
   // @microlabs/otel-cf-workers does not read this var — it is set defensively to align with
   // standard OTel tooling (and any future otel-cf-workers support), not as a runtime switch.
+  // AI_GATEWAY_ID routes the env.AI binding calls through a Cloudflare AI
+  // Gateway (D29) — caching / analytics / retries over the live Workers AI
+  // calls. Empty → the binding is called directly (no-op routing); set to the
+  // gateway slug to enable. It is an account-scoped label, not a secret (like
+  // the Hyperdrive config id above). Set to "icc" at deploy time (Task 6) once
+  // the gateway is created in the dashboard.
   "vars": {
     "FAKE_AI": "",
+    "AI_GATEWAY_ID": "",
     "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
   },
 
