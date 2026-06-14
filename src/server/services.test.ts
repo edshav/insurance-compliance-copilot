@@ -1,3 +1,9 @@
+import { trace } from '@opentelemetry/api'
+import {
+  BasicTracerProvider,
+  InMemorySpanExporter,
+  SimpleSpanProcessor,
+} from '@opentelemetry/sdk-trace-base'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Chunk } from '#/shared'
 import { acmeRegister } from '#/artifact'
@@ -49,11 +55,20 @@ const ackLaw: Chunk = {
   },
 }
 
+// Capture the span tree emitted by the services under test. The global provider
+// makes withSpan(...) emit real spans; without one it is behaviorally inert.
+const spanExporter = new InMemorySpanExporter()
+
 describe('src/server services (integration)', () => {
   let db: TestDb
   let cfg: ServiceEnv
 
   beforeAll(async () => {
+    trace.setGlobalTracerProvider(
+      new BasicTracerProvider({
+        spanProcessors: [new SimpleSpanProcessor(spanExporter)],
+      }),
+    )
     db = await startTestDb()
     cfg = { ai: {} as never, connectionString: db.connectionString, fake: true }
     await seedRegister(db.pool, acmeRegister)
@@ -67,6 +82,7 @@ describe('src/server services (integration)', () => {
   }, 120_000)
   afterAll(async () => {
     await db?.stop()
+    trace.disable()
   })
 
   it('readRegister returns the seeded register; not_found for an unknown id', async () => {
@@ -135,6 +151,20 @@ describe('src/server services (integration)', () => {
       expect(result.artifactId).toBe(acmeRegister.artifactId)
       expect(Array.isArray(result.impact)).toBe(true)
     }
+  })
+
+  it('runAnswer emits the invoke_agent span tree (classify_complexity, retrieve, generate)', async () => {
+    spanExporter.reset()
+    await runAnswer(cfg, 'How many days to acknowledge a claim?')
+    const names = spanExporter.getFinishedSpans().map((s) => s.name)
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'invoke_agent',
+        'classify_complexity',
+        'retrieve',
+        'generate',
+      ]),
+    )
   })
 
   it('readAudit is empty before a decision and records after', async () => {

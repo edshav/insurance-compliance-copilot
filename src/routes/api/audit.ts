@@ -25,18 +25,17 @@ export const Route = createFileRoute('/api/audit')({
             { status: 400 },
           )
         }
-        try {
-          const { env } = await import('cloudflare:workers')
-          const { serviceEnv, readAudit } = await import('#/server')
-          const records = await readAudit(serviceEnv(env), target)
-          return Response.json({ records })
-        } catch (err) {
-          console.error('GET /api/audit failed:', err)
-          return Response.json(
-            { error: 'Loading the audit trail failed. Please try again.' },
-            { status: 500 },
-          )
-        }
+        const { runApiRoute, serviceEnv, readAudit } = await import('#/server')
+        return runApiRoute({
+          route: '/api/audit',
+          request,
+          failureMessage: 'Loading the audit trail failed. Please try again.',
+          limiter: (env) => env.API_RATE_LIMITER,
+          work: async (env) =>
+            Response.json({
+              records: await readAudit(serviceEnv(env), target),
+            }),
+        })
       },
     },
   },

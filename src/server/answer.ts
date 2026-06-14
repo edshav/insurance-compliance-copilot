@@ -6,6 +6,7 @@ import {
   retrieve,
 } from '#/retrieval'
 import { acmeRegister } from '#/artifact'
+import { GEN_AI, OP, withSpan } from '#/observability'
 import { buildAnswerResult } from '#/workbench'
 import type { AnswerResult } from '#/workbench'
 import { buildPipelineAdapters } from './adapters'
@@ -18,24 +19,31 @@ export async function runAnswer(
   cfg: ServiceEnv,
   question: string,
 ): Promise<AnswerResult> {
-  const { embedder, reranker, generator, reasoner } = buildPipelineAdapters(cfg)
-  const pool = createPool(cfg.connectionString)
-  try {
-    const [register, result] = await Promise.all([
-      loadRegister(pool, acmeRegister.artifactId),
-      answerQuestion(question, {
-        retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
-        generate: (q, hits) => generateAnswer(q, hits, { generator }),
-        reasoner,
-      }),
-    ])
-    if (register === null) {
-      throw new Error(
-        `register "${acmeRegister.artifactId}" is not seeded — run \`pnpm run db:migrate\` then \`pnpm run seed:register\``,
-      )
+  return withSpan('invoke_agent', async (span) => {
+    span.setAttribute(GEN_AI.OPERATION_NAME, OP.INVOKE_AGENT)
+    const { embedder, reranker, generator, reasoner } =
+      buildPipelineAdapters(cfg)
+    const pool = createPool(cfg.connectionString)
+    try {
+      const [register, result] = await Promise.all([
+        loadRegister(pool, acmeRegister.artifactId),
+        answerQuestion(question, {
+          retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
+          generate: (q, hits) => generateAnswer(q, hits, { generator }),
+          reasoner,
+        }),
+      ])
+      if (register === null) {
+        throw new Error(
+          `register "${acmeRegister.artifactId}" is not seeded — run \`pnpm run db:migrate\` then \`pnpm run seed:register\``,
+        )
+      }
+      const card = buildAnswerResult(question, result, register)
+      span.setAttribute('answer.kind', card.kind)
+      span.setAttribute('answer.route', result.route.complexity)
+      return card
+    } finally {
+      await pool.end()
     }
-    return buildAnswerResult(question, result, register)
-  } finally {
-    await pool.end()
-  }
+  })
 }

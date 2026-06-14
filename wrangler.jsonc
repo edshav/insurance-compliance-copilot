@@ -3,7 +3,13 @@
   "name": "insurance-compliance-copilot",
   "compatibility_date": "2026-06-05",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  // The custom Worker server entry (src/observability/worker-entry.ts) wraps
+  // TanStack Start's default handler with otel-cf-workers' instrument(). The
+  // @cloudflare/vite-plugin drives the Worker entry from this `main` field (its
+  // virtual user-entry resolves `main`), so the override lands here — not via the
+  // tanstackStart() `server.entry` plugin option, which the cloudflare-plugin build
+  // path bypasses. The bare default would be "@tanstack/react-start/server-entry".
+  "main": "./src/observability/worker-entry.ts",
   "observability": { "enabled": true },
 
   // Supabase Postgres + pgvector, reached from the Worker via Hyperdrive (D10; M1 Phase B).
@@ -31,7 +37,30 @@
   // FAKE_AI=1 (set it in .dev.vars) runs /api/answer on the deterministic fake
   // adapters — offline, no billing; pair with an EMBEDDER=fake-indexed store.
   // Deployed value stays "" (real binding adapters).
-  "vars": { "FAKE_AI": "" },
+  // OTEL_SEMCONV_STABILITY_OPT_IN is the standard-OTel opt-in token for experimental
+  // GenAI semconv. This Worker pins gen_ai.* names directly in src/observability/semconv.ts;
+  // @microlabs/otel-cf-workers does not read this var — it is set defensively to align with
+  // standard OTel tooling (and any future otel-cf-workers support), not as a runtime switch.
+  "vars": {
+    "FAKE_AI": "",
+    "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
+  },
+
+  // Rate-limit bindings (M3 hardening). Two limiters: a tighter one for the
+  // Workers AI path (expensive per-request) and a looser one for the general
+  // API surface. namespace_id is an arbitrary unique-per-account string.
+  "ratelimits": [
+    {
+      "name": "AI_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 },
+    },
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 120, "period": 60 },
+    },
+  ],
 
   // After editing bindings, run `pnpm run cf-types` to regenerate the typed env.
 }

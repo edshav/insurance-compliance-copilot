@@ -11,6 +11,13 @@ import {
 import type { Embedder, Generator, LoopReasoner, Reranker } from '#/retrieval'
 import { BindingDiffProposer, FakeDiffProposer } from '#/workbench'
 import type { DiffProposer } from '#/workbench'
+import {
+  TracedDiffProposer,
+  TracedEmbedder,
+  TracedGenerator,
+  TracedLoopReasoner,
+  TracedReranker,
+} from '#/observability'
 import type { ServiceEnv } from './env'
 
 export type PipelineAdapters = {
@@ -21,22 +28,30 @@ export type PipelineAdapters = {
 }
 
 export function buildPipelineAdapters(cfg: ServiceEnv): PipelineAdapters {
-  if (cfg.fake) {
-    return {
-      embedder: new FakeEmbedder(),
-      reranker: new FakeReranker(),
-      generator: new FakeGenerator(),
-      reasoner: new FakeLoopReasoner(),
-    }
-  }
+  const base: PipelineAdapters = cfg.fake
+    ? {
+        embedder: new FakeEmbedder(),
+        reranker: new FakeReranker(),
+        generator: new FakeGenerator(),
+        reasoner: new FakeLoopReasoner(),
+      }
+    : {
+        embedder: new BindingEmbedder(cfg.ai),
+        reranker: new BindingReranker(cfg.ai),
+        generator: new BindingGenerator(cfg.ai),
+        reasoner: new BindingLoopReasoner(cfg.ai),
+      }
   return {
-    embedder: new BindingEmbedder(cfg.ai),
-    reranker: new BindingReranker(cfg.ai),
-    generator: new BindingGenerator(cfg.ai),
-    reasoner: new BindingLoopReasoner(cfg.ai),
+    embedder: new TracedEmbedder(base.embedder),
+    reranker: new TracedReranker(base.reranker),
+    generator: new TracedGenerator(base.generator),
+    reasoner: new TracedLoopReasoner(base.reasoner),
   }
 }
 
 export function buildProposer(cfg: ServiceEnv): DiffProposer {
-  return cfg.fake ? new FakeDiffProposer() : new BindingDiffProposer(cfg.ai)
+  const base = cfg.fake
+    ? new FakeDiffProposer()
+    : new BindingDiffProposer(cfg.ai)
+  return new TracedDiffProposer(base)
 }

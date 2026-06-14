@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D26), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is complete** — the compliance-artifact schema, the generative-UI answer cards, the **HITL diff propose + accept/reject surface**, an **append-only audit trail of each decision**, and **MCP tool exposure** (four read+propose tools at `POST /api/mcp`) have all landed; M3 (evals + hardening) is next. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D26), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is complete** — the compliance-artifact schema, the generative-UI answer cards, the **HITL diff propose + accept/reject surface**, an **append-only audit trail of each decision**, and **MCP tool exposure** (four read+propose tools at `POST /api/mcp`) have all landed; M3 (evals + hardening) is underway — error-analysis, the golden set, the faithfulness/citation metrics, the Promptfoo CI gate, and the **observability + hardening** slice (hand-instrumented OTel GenAI spans → Langfuse OTLP behind config, a centralized `runApiRoute` error contract, and Cloudflare-native rate limiting, all no-op when unconfigured) have landed. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
 
 ## The core workflow
 
@@ -112,7 +112,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Golden Q&A set + adversarial no-answer set
   - [x] Faithfulness + citation-span metrics
   - [x] Promptfoo CI gate (before/after delta on this corpus)
-  - [ ] OTel → Langfuse tracing, rate limiting, error handling
+  - [x] OTel → Langfuse tracing, rate limiting, error handling
   - [ ] TanStack AI streaming surface (deferred here from M1, D17)
 - **M4 — Deploy + writeup:** live URL, `DECISIONS.md`, architecture diagram, eval results, demo walkthrough.
   - [ ] Live Cloudflare Workers URL (+ AI Gateway)
