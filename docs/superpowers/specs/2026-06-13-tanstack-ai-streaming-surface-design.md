@@ -3,8 +3,9 @@
 **Status:** design recorded, pre-implementation. The four scoping forks were resolved
 with the user this session (stream **pipeline step events**, preserving verify-then-emit ·
 **hand-built lean SSE** transport, no new deps · **answer surface only**, propose deferred ·
-**step timeline → verified card** rendering). Six refinements were settled in an external
-design-review round and are folded in below ("Review refinements folded in").
+**step timeline → verified card** rendering). Nine refinements were settled across two
+external design-review rounds (round 2 landed "Approve with minor comments") and are folded
+in below ("Review refinements folded in").
 **Date:** 2026-06-13
 **Roadmap slice:** M3 → "TanStack AI streaming surface (deferred here from M1, D17)"
 ([README roadmap](../../../README.md#roadmap)) — the last unchecked M3 line.
@@ -85,6 +86,13 @@ retrieve rounds, and `verify_claims` are already OpenTelemetry span boundaries (
 slice tees a user-facing view off the same points; it adds emits, not control flow. The
 `withSpan('invoke_agent')` wrapper around `runAnswer` is unchanged.
 
+**The dependency is strictly one-way: span → step event (review refinement #8).** Spans
+remain the source of observability truth; step events are a **user-facing projection** and
+must never become instrumentation primitives. A span boundary may emit a step event; an
+`onStep` call must never replace, drive, or stand in for a `withSpan(...)` — that would let
+UX concerns leak into the observability layer and breed hidden coupling between the two.
+Concretely: `onStep` is always emitted _inside_ an existing span scope, never instead of one.
+
 ## The wire — typed envelope + dumb framing
 
 A single discriminated union over a `type` field, split across two domains to respect the
@@ -117,11 +125,25 @@ wait that needs feedback. `generate` therefore fires as a **start** marker (lets
 The raw claims count is dropped as noise, but `verify.dropped` stays — "4 claims grounded,
 **1 unsupported dropped**" is the refuse-guard's signature trust signal, not noise.
 
-**Refusal paths.** `generate` is emitted _after_ `generateAnswer`'s pre-gate (no
-retrieval / below floor short-circuits with no LLM spend), so "Generating…" shows only when
-the LLM actually runs. A model-instructed refusal emits `generate` but no `verify` (no
-claims to verify); the `card` carries the refusal. The timeline renders whatever steps
-arrive — the `card` is authoritative regardless.
+**Refusal paths + the step-completion rule (review refinement #9).** Three refusal shapes,
+and how the timeline stays honest _and_ structurally complete on each:
+
+- **Pre-gate refusal** (no retrieval / below floor): short-circuits with **no LLM spend**, so
+  `generate` is emitted only _after_ the pre-gate — neither `generate` nor `verify` fires.
+- **Model-instructed refusal**: the LLM **did run** and chose to refuse, so `generate`
+  fires (those seconds were real work — "Generating…" is truthful, not false progress); no
+  `verify` follows (there are no claims to verify). The `card` carries the refusal.
+- **All-claims-dropped refusal**: the LLM produced claims, verification dropped every one, so
+  `generate` → `verify{kept:0, dropped:N}` → refusal `card` (a genuine, honest verify ran).
+
+To keep the timeline complete without fabricating events, the renderer follows **one general
+rule: a step shown active is marked complete the moment any later event arrives** (the next
+step, `verify`, or a terminal `card`/`error`). So "Generating…" resolves the instant the
+refusal `card` arrives — no perpetual spinner. This rule is required _anyway_ (the pre-gate
+path emits no `generate`/`verify` at all, yet must still resolve via the `card`), which is
+exactly why a fabricated `verify{kept:0,dropped:0}` on the model-refusal path is rejected as
+redundant **and** dishonest (it would assert a verification that never ran). The `card` is
+authoritative regardless of which steps preceded it.
 
 **Framing is dumb and single-sourced.** `src/shared/sse.ts` (exported from `#/shared`,
 pure, no deps) provides generic `encodeSseFrame(name: string, data: unknown): string` and a
@@ -163,6 +185,11 @@ The stream's end is **explicit**, not inferred from EOF:
   error** (e.g. a dropped connection mid-stream). This is _why_ `done` is kept rather than
   relying on bare EOF: with an `error` channel in play, bare EOF is otherwise ambiguous
   between clean success and a severed connection after `card`.
+- **Forward compatibility (review refinement #7):** **consumers must ignore unknown event
+  types.** SSE is effectively an external protocol, so a later event (e.g. a future
+  `{ type: 'rerank' }`) must never break an existing client — the decoder skips frames whose
+  `type` it doesn't recognize rather than throwing. Only the terminal events (`done`/`error`)
+  and the absence-of-terminal rule above drive control flow; every other event is advisory.
 
 ## Server — streaming route + error contract
 
@@ -239,7 +266,10 @@ only case where the callback's marginal awkwardness would compound).
   migration cost, but no compatibility claim is made until verified against AG-UI
   documentation."_ No "~zero/low cost" claim; no AG-UI verification is done in-slice (we do
   not adopt `@tanstack/ai` here — verifying an unused mapping is gold-plating). It is flagged
-  as a prerequisite _if_ that adoption is ever taken up.
+  as a prerequisite _if_ that adoption is ever taken up. D28 also records two invariants: the
+  wire is **forward-compatible** (consumers ignore unknown event types), and the
+  span↔step-event coupling is **one-way** (spans are observability truth; step events are a
+  user-facing projection, never instrumentation primitives).
 - **README roadmap:** check the box `TanStack AI streaming surface`; update the D17-era
   "M2 runs non-streamed" phrasing.
 - **`docs/architecture.md`** (Layer 3): a note that the agent↔user surface now streams
@@ -254,10 +284,14 @@ only case where the callback's marginal awkwardness would compound).
   - `answerQuestion` emits the expected step sequence for cheap (`route` → `retrieve` →
     `generate` → `verify`) vs. complex (`route` → `plan` → `retrieve`×N → `assess`×N →
     `generate` → `verify`) via fake deps + a recording emitter.
-  - `generateAnswer` emits `generate` then `verify{kept,dropped}` on the answered path, and
-    `generate` with no `verify` on a model refusal; no `generate` before the pre-gate refusal.
+  - `generateAnswer` emits, across the three refusal shapes: `generate` → `verify{kept,dropped}`
+    on the answered path; `generate` with **no** `verify` on a model-instructed refusal;
+    `generate` → `verify{kept:0,dropped:N}` on the all-claims-dropped refusal; and **no**
+    `generate` at all before a pre-gate refusal.
   - `#/shared/sse` `encodeSseFrame`/`createSseDecoder` round-trip, **including a frame split
-    across two decoder chunks** (the realistic streaming case).
+    across two decoder chunks** (the realistic streaming case) **and a frame whose `type` is
+    unknown to the consumer** (decoder passes it through; the client state machine ignores it —
+    forward compatibility).
 - **Server:**
   - `runStreamRoute` returns `429` pre-stream under rate limit; sets `text/event-stream`;
     emits an in-band `error` event (not a thrown 500) on a post-start failure; emits the
@@ -265,13 +299,18 @@ only case where the callback's marginal awkwardness would compound).
   - `runAnswer(onStep)` wiring forwards both orchestrator and generate-level steps (fakes).
 - **Component (jsdom):**
   - `<AssemblyTimeline>` renders the rounds collapsed and the per-step lines; collapses to
-    the provenance `<details>` on `done`.
+    the provenance `<details>` on `done`; and marks the **active step complete when a later
+    event arrives** — in particular a refusal `card` following `generate` resolves
+    "Generating…" rather than leaving it spinning (the step-completion rule).
   - The workbench page, given a **mocked streaming `fetch`** (a `Response` whose body is a
     canned-SSE `ReadableStream`), shows the timeline then the `AnswerCard` on `card`/`done`,
-    and the retryable error state on an `error` frame / truncated stream. Updates the existing
-    `workbench-page.test.tsx`.
+    and the retryable error state on an `error` frame / truncated stream; an injected
+    **unknown event type does not throw** and the card still renders (forward compatibility).
+    Updates the existing `workbench-page.test.tsx`.
 
 ## Review refinements folded in
+
+**Round 1:**
 
 1. **Round noise →** `retrieve`/`assess` events stay granular; `<AssemblyTimeline>`
    aggregates them under one "Researching sources (N rounds)" line.
@@ -288,3 +327,21 @@ only case where the callback's marginal awkwardness would compound).
    consumers, callback-shaped leaves, wire-is-the-bridge); one sub-claim corrected (the
    useChat benefit does not favor AsyncIterable). AsyncIterable deferred to a second
    in-process consumer.
+
+**Round 2 (Approve with minor comments):**
+
+7. **Forward compatibility →** an explicit wire guarantee added to the terminal contract:
+   **consumers must ignore unknown event types** (the decoder passes unknown frames through;
+   the client state machine skips them), so a future event can never break an old client.
+   Covered by a `#/shared/sse` test and a workbench-page test.
+8. **Dependency direction →** made explicit that the coupling is one-way **span → step
+   event**: spans stay the observability source of truth, step events are a user-facing
+   projection that must never become instrumentation primitives (`onStep` always fires
+   _inside_ a span scope, never instead of one).
+9. **`generate → refusal` without `verify` →** the reviewer's structural goal (no hanging
+   "Generating…") is met by a general **step-completion rule** (an active step completes the
+   moment any later event — including the terminal `card` — arrives) rather than by emitting a
+   fabricated `verify{kept:0}`. Pushback rationale: on a model refusal the LLM genuinely ran,
+   so `generate` is honest; a fabricated `verify` would assert a verification that never
+   happened. The completion rule is needed anyway (the pre-gate path emits no
+   `generate`/`verify`), making the fabricated event redundant.
