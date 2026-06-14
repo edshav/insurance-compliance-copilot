@@ -11,8 +11,20 @@ export const Route = createFileRoute('/api/mcp')({
 
 async function handle({ request }: { request: Request }): Promise<Response> {
   const { env } = await import('cloudflare:workers')
-  const { serviceEnv, runAnswer, proposeForRow, readRegister, readAudit } =
-    await import('#/server')
+
+  // Endpoint-scoped rate limit — not per-tool (per-tool budgets deferred, §4).
+  const {
+    enforceRateLimit,
+    serviceEnv,
+    runAnswer,
+    proposeForRow,
+    readRegister,
+    readAudit,
+  } = await import('#/server')
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+  const limited = await enforceRateLimit(env.AI_RATE_LIMITER, '/api/mcp', ip)
+  if (limited) return limited
+
   const { buildMcpServer } = await import('#/mcp')
   const { WebStandardStreamableHTTPServerTransport } =
     await import('@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js')
