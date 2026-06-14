@@ -95,6 +95,7 @@ export {
 export { BindingLoopReasoner } from './loop/reasoner/binding'
 export type { AgenticDeps, AgenticResult } from './loop/orchestrate'
 export { answerQuestion } from './loop/orchestrate'
+export type { PipelineStep, StepEmitter } from './events'
 
 export { nodePool } from './store/client'
 export {

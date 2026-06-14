@@ -16,6 +16,7 @@ export type {
 } from './corpus-schema'
 export { formatCitation, parseCitation } from './citation'
 export { normalize, normalizeWithMap, locateSpan } from './text-match'
+export { encodeSseFrame, createSseDecoder } from './sse'
 export {
   chunkSegmentSchema,
   chunkSchema,

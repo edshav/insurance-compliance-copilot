@@ -8,6 +8,7 @@ import { RETRIEVAL, withSpan } from '#/observability'
 import { DEFAULT_LOOP_PARAMS } from './params'
 import type { LoopParams } from './params'
 import type { LoopReasoner } from './reasoner/types'
+import type { StepEmitter } from '../events'
 
 /** Injected callables — the orchestrator never touches a DB pool itself, so its
  *  control flow is unit-testable offline — plus the LLM loop reasoner. */
@@ -54,6 +55,7 @@ export async function answerQuestion(
   query: string,
   deps: AgenticDeps,
   params?: Partial<LoopParams>,
+  onStep?: StepEmitter,
 ): Promise<AgenticResult> {
   const p = { ...DEFAULT_LOOP_PARAMS, ...params }
   const route = await withSpan('classify_complexity', async (span) => {
@@ -62,9 +64,20 @@ export async function answerQuestion(
     span.setAttribute(RETRIEVAL.SIGNALS, r.signals)
     return r
   })
+  onStep?.({
+    type: 'route',
+    complexity: route.complexity,
+    signals: route.signals,
+  })
 
   if (route.complexity === 'cheap') {
     const hits = await deps.retrieve(query)
+    onStep?.({
+      type: 'retrieve',
+      round: 1,
+      found: hits.length,
+      total: hits.length,
+    })
     return {
       answer: await deps.generate(query, hits),
       passages: toCitedPassages(hits),
@@ -93,12 +106,20 @@ export async function answerQuestion(
   // operational failure, and the original query is always a safe input.
   const plan = await deps.reasoner.plan(query)
   const planned = plan.queries.length > 0 ? plan.queries : [query]
+  onStep?.({ type: 'plan', queries: planned.length })
   // Independent retrievals — fire concurrently (like the cheap path's dense +
   // sparse fan-out), then absorb in plan order so dedup tie-breaks stay
   // deterministic regardless of which request resolves first.
+  let round1Added = 0
   for (const hits of await Promise.all(planned.map((q) => deps.retrieve(q))))
-    absorb(hits)
+    round1Added += absorb(hits)
   let iterations = 1
+  onStep?.({
+    type: 'retrieve',
+    round: 1,
+    found: round1Added,
+    total: accumulated.size,
+  })
 
   // Self-check / re-retrieve rounds, bounded three ways.
   while (iterations < p.maxIterations) {
@@ -106,6 +127,11 @@ export async function answerQuestion(
       query,
       toCitedPassages(topHits(accumulated, p.contextCap)),
     )
+    onStep?.({
+      type: 'assess',
+      sufficient: verdict.sufficient,
+      followups: verdict.followups.length,
+    })
     if (verdict.sufficient || verdict.followups.length === 0) break
     let added = 0
     for (const hits of await Promise.all(
@@ -113,6 +139,12 @@ export async function answerQuestion(
     ))
       added += absorb(hits)
     iterations += 1
+    onStep?.({
+      type: 'retrieve',
+      round: iterations,
+      found: added,
+      total: accumulated.size,
+    })
     if (added === 0) break // no-progress guard
   }
 

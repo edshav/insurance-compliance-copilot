@@ -54,7 +54,7 @@ See [evals.md](evals.md). Offline golden-set + faithfulness/citation + CI gate, 
 
 - Generative-UI answer cards (cited passage + source links + impact view).
 - HITL: the agent proposes a diff to a structured artifact; a human accepts/rejects before any write.
-- **Protocol altitude is explicit:** tools/data exposed via **MCP**; the agent↔user surface via **TanStack AI's typed SSE streaming** (AG-UI deferred as a future drop-in — TanStack AI is AG-UI-compliant, so CopilotKit can drop in later at zero wire cost; see [DECISIONS.md](../DECISIONS.md) D9, revisited in D16/D17). A **single tool-calling agent** is the right altitude — multi-_protocol_ (MCP remains the one standardized protocol), not multi-_agent_.
+- **Protocol altitude is explicit:** tools/data exposed via **MCP**; the agent↔user surface streams pipeline step events (route → plan → retrieve → assess → generate → verify) over a hand-built fetch-native SSE endpoint (`POST /api/answer/stream`), delivering the verified card whole on completion — **no `@tanstack/ai` dependency** (verify-then-emit, not token streaming; see [DECISIONS.md](../DECISIONS.md) D28, refining D17). `@tanstack/ai` + `useChat()` remain the deferred path (AG-UI-compliant drop-in; see D9/D16/D17). A **single tool-calling agent** is the right altitude — multi-_protocol_ (MCP remains the one standardized protocol), not multi-_agent_.
 
 ## Layer 4 — Observability
 

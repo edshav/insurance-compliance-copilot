@@ -5,6 +5,7 @@ import {
   loadRegister,
   retrieve,
 } from '#/retrieval'
+import type { StepEmitter } from '#/retrieval'
 import { acmeRegister } from '#/artifact'
 import { GEN_AI, OP, withSpan } from '#/observability'
 import { buildAnswerResult } from '#/workbench'
@@ -18,6 +19,7 @@ import type { ServiceEnv } from './env'
 export async function runAnswer(
   cfg: ServiceEnv,
   question: string,
+  onStep?: StepEmitter,
 ): Promise<AnswerResult> {
   return withSpan('invoke_agent', async (span) => {
     span.setAttribute(GEN_AI.OPERATION_NAME, OP.INVOKE_AGENT)
@@ -27,11 +29,17 @@ export async function runAnswer(
     try {
       const [register, result] = await Promise.all([
         loadRegister(pool, acmeRegister.artifactId),
-        answerQuestion(question, {
-          retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
-          generate: (q, hits) => generateAnswer(q, hits, { generator }),
-          reasoner,
-        }),
+        answerQuestion(
+          question,
+          {
+            retrieve: (q) => retrieve(pool, { embedder, reranker }, q),
+            generate: (q, hits) =>
+              generateAnswer(q, hits, { generator }, undefined, onStep),
+            reasoner,
+          },
+          undefined,
+          onStep,
+        ),
       ])
       if (register === null) {
         throw new Error(
