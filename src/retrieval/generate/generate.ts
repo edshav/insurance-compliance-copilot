@@ -1,6 +1,7 @@
 // src/retrieval/generate/generate.ts
 import { withSpan } from '#/observability'
 import type { FusedHit } from '../retrieve/rrf'
+import type { StepEmitter } from '../events'
 import { verifyClaims } from './verify'
 import { DEFAULT_GENERATE_PARAMS } from './types'
 import type {
@@ -45,10 +46,12 @@ export async function generateAnswer(
   hits: FusedHit[],
   deps: GenerateDeps,
   params?: Partial<GenerateParams>,
+  onStep?: StepEmitter,
 ): Promise<GroundedAnswer> {
   const p = { ...DEFAULT_GENERATE_PARAMS, ...params }
 
-  // Layer 1 — pre-generation gate (no LLM spend).
+  // Layer 1 — pre-generation gate (no LLM spend). No `generate` emit here: the
+  // model never ran, so "Generating…" would be false progress.
   if (hits.length === 0) return { kind: 'refused', reason: 'no_retrieval' }
   if (p.relevanceFloor !== undefined) {
     const topScore = Math.max(...hits.map((h) => h.rerankScore))
@@ -61,9 +64,13 @@ export async function generateAnswer(
   }
 
   const passages = toCitedPassages(hits.slice(0, p.contextTopN))
+  // The long-pole LLM call begins now — emit the START marker so the UI can show
+  // "Generating…" during the wait (the only step worth a live in-progress signal).
+  onStep?.({ type: 'generate' })
   const raw = await deps.generator.generate({ query, passages })
 
-  // Layer 2 — model-instructed refusal.
+  // Layer 2 — model-instructed refusal. The model ran (generate already emitted)
+  // but produced no claims, so there is nothing to verify — no `verify` emit.
   if (raw.refused)
     return { kind: 'refused', reason: 'model_refused', detail: raw.reason }
 
@@ -74,6 +81,11 @@ export async function generateAnswer(
     span.setAttribute('verify.claims_kept', kept.length)
     span.setAttribute('verify.claims_dropped', raw.claims.length - kept.length)
     return kept
+  })
+  onStep?.({
+    type: 'verify',
+    kept: claims.length,
+    dropped: raw.claims.length - claims.length,
   })
   if (claims.length === 0)
     return { kind: 'refused', reason: 'no_verified_claims' }
