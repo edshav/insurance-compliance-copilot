@@ -100,14 +100,27 @@ every hardening seam degrades to a no-op when its config/binding is absent. The 
 
 ### 1. `src/retrieval/ai-binding.ts` — widen the seam + add the decorator
 
-- Add `AiGatewayOptions = { id: string; skipCache?: boolean; cacheTtl?: number; metadata?: Record<string, string | number | boolean> }`.
+- Add `AiGatewayOptions = { id: string }` — **deliberately minimal**, mirroring the file's
+  existing "minimal structural view, NOT the generated `Ai` type" philosophy for `AiRunner`.
+  `skipCache` / `cacheTtl` / `metadata` are **not** declared up front (scope defers their
+  tuning); widening this later is a one-line change. (Review point 2.)
 - Widen `AiRunner.run` to accept an optional third arg:
   `run(model: string, inputs: Record<string, unknown>, options?: { gateway?: AiGatewayOptions }): Promise<unknown>`.
   (The real `env.AI.run` already accepts it; widening the structural seam keeps the cast in
   the route valid and lets the decorator pass options through.)
-- Add `withGateway(ai: AiRunner, gatewayId: string): AiRunner` returning
-  `{ run: (model, inputs) => ai.run(model, inputs, { gateway: { id: gatewayId } }) }`.
-  The decorator ignores any caller-supplied third arg (adapters pass none) and injects its own.
+- Add `withGateway(ai: AiRunner, gatewayId: string): AiRunner` that **merges** rather than
+  overwrites, so the decorator stays composable if a caller ever supplies its own options:
+  ```ts
+  run: (model, inputs, options) =>
+    ai.run(model, inputs, {
+      ...options,
+      gateway: { ...options?.gateway, id: gatewayId },
+    })
+  ```
+  The forced `id` is applied last, so the decorator's job (pin the gateway id) is preserved
+  while any caller-supplied top-level options and `gateway` sub-fields survive. Adapters pass
+  no options today; the merge guards against future call sites silently losing them. (Review
+  point 1 — the load-bearing fix.)
 
 ### 2. `src/server/env.ts` — read the gateway id into `ServiceEnv`
 
@@ -132,8 +145,11 @@ every hardening seam degrades to a no-op when its config/binding is absent. The 
 ### 5. Tests (TDD — written first)
 
 - `src/retrieval/ai-binding.test.ts` (new): `withGateway` injects `{ gateway: { id } }` as the
-  third arg of the wrapped runner's `.run()` (assert via a spy `AiRunner`), and passes
-  `model` / `inputs` through unchanged.
+  third arg of the wrapped runner's `.run()` (assert via a spy `AiRunner`), passes
+  `model` / `inputs` through unchanged, and **merges** a caller-supplied options object instead
+  of dropping it (caller fields survive; the forced `id` wins). Plus an error-propagation case:
+  a rejected inner `.run()` **rejects through** the wrapper — no swallowing (guards against a
+  future refactor wrapping it in try/catch). (Review point 5.)
 - Extend `src/server` adapter coverage: `buildPipelineAdapters` / `buildProposer` route
   through the gateway when `cfg.gatewayId` is set and call the binding directly when it is not.
   Assert at the seam (spy runner records whether the third arg was present), not via network.
@@ -182,5 +198,29 @@ every hardening seam degrades to a no-op when its config/binding is absent. The 
 
 - A `*.workers.dev` URL serves `POST /api/answer` with a 200 cited answer against prod data.
 - That request is visible in the AI Gateway dashboard (routing proven).
-- `AI_GATEWAY_ID` empty ⇒ direct binding calls (no-op), verified by unit test.
+- `AI_GATEWAY_ID` empty ⇒ direct binding calls (no-op), verified by **unit test** (see the
+  point-3 resolution below for why this is not separately re-deployed to prod).
 - `pnpm check` green; README box checked; D29 + observability docs updated.
+
+## Review feedback folded in (2026-06-14)
+
+External design review (8.5/10). Resolution of its five points:
+
+1. **Merge options, don't overwrite (accepted — the load-bearing fix).** `withGateway` now
+   merges (`{ ...options, gateway: { ...options?.gateway, id } }`) so the decorator stays
+   composable. Folded into file-change 1 + the test plan.
+2. **Don't pre-widen the seam type (accepted).** `AiGatewayOptions` ships as `{ id: string }`
+   only — consistent with the file's existing minimal-structural-seam philosophy. Folded in.
+3. **Verify both gateway modes 200 on prod (intent honored, prescription declined).** The
+   gateway-**disabled** path is the _pre-existing production behavior_ (every prior deploy ran
+   direct binding calls), is unit-tested, and is a strict code subset of the enabled path —
+   verifying the harder enabled path live (decorator + gateway + full pipeline → 200) implicitly
+   de-risks it. A second prod deploy with `AI_GATEWAY_ID=""` + an extra billable call is
+   low-value ceremony, so it is **not** a required criterion; available on request as
+   belt-and-suspenders.
+4. **D10 amendment vs new D29 (declined — house convention).** The living-log convention is a
+   new numbered decision that references the prior (D28 _refines_ D17; D16/D17/D22 _supersede_
+   D9/D15/D21), never an in-place amendment — that would erase the planned-vs-shipped delta the
+   log preserves. Keeping **D29 "(refines D10/D11)"**. (Reviewer flagged this non-critical.)
+5. **Error-propagation test (accepted).** Added `withGateway` rejects-through-the-wrapper case
+   to the test plan (file-change 5).
