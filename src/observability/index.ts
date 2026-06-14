@@ -12,6 +12,7 @@ export {
 } from './span'
 export { GEN_AI, LOOP, OP, RERANK, RETRIEVAL, SEMCONV_VERSION } from './semconv'
 export {
+  TracedDiffProposer,
   TracedEmbedder,
   TracedGenerator,
   TracedLoopReasoner,

@@ -6,7 +6,9 @@ import {
 } from '@opentelemetry/sdk-trace-base'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Embedder, Generator, LoopReasoner, Reranker } from '#/retrieval'
+import type { DiffProposer } from '#/workbench'
 import {
+  TracedDiffProposer,
   TracedEmbedder,
   TracedGenerator,
   TracedLoopReasoner,
@@ -94,5 +96,29 @@ describe('TracedLoopReasoner', () => {
     await t.assess('q', [])
     const names = exporter.getFinishedSpans().map((s) => s.name)
     expect(names).toEqual(['plan', 'assess'])
+  })
+})
+
+const fakeProposer: DiffProposer = {
+  id: 'fake-propose',
+  propose: async () => ({ revisedClauseText: 'x', rationale: 'y' }),
+}
+
+describe('TracedDiffProposer', () => {
+  it('emits a propose_diff chat span with model + delegates', async () => {
+    const out = await new TracedDiffProposer(fakeProposer).propose({
+      clauseRef: 'r',
+      clauseText: 'c',
+      passages: [],
+    })
+    expect(out).toEqual({ revisedClauseText: 'x', rationale: 'y' })
+    const [span] = exporter.getFinishedSpans()
+    expect(span.name).toBe('propose_diff')
+    expect(span.attributes['gen_ai.operation.name']).toBe('chat')
+    expect(span.attributes['gen_ai.request.model']).toBe('fake-propose')
+  })
+  it('preserves the id getter', () => {
+    const t = new TracedDiffProposer(fakeProposer)
+    expect(t.id).toBe('fake-propose')
   })
 })

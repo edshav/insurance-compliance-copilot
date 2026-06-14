@@ -12,6 +12,7 @@ import type { Embedder, Generator, LoopReasoner, Reranker } from '#/retrieval'
 import { BindingDiffProposer, FakeDiffProposer } from '#/workbench'
 import type { DiffProposer } from '#/workbench'
 import {
+  TracedDiffProposer,
   TracedEmbedder,
   TracedGenerator,
   TracedLoopReasoner,
@@ -49,5 +50,8 @@ export function buildPipelineAdapters(cfg: ServiceEnv): PipelineAdapters {
 }
 
 export function buildProposer(cfg: ServiceEnv): DiffProposer {
-  return cfg.fake ? new FakeDiffProposer() : new BindingDiffProposer(cfg.ai)
+  const base = cfg.fake
+    ? new FakeDiffProposer()
+    : new BindingDiffProposer(cfg.ai)
+  return new TracedDiffProposer(base)
 }

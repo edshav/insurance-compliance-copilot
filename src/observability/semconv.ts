@@ -6,6 +6,9 @@ export const SEMCONV_VERSION = '1.29.0' // the GenAI semconv snapshot we target
 
 export const GEN_AI = {
   OPERATION_NAME: 'gen_ai.operation.name',
+  // SYSTEM + USAGE_* are a reserved/pinned reference surface, not yet emitted —
+  // RawGeneration drops the Workers AI usage block, so token cost is intentionally
+  // uncaptured (gen_ai.response.refused is the honest substitute).
   SYSTEM: 'gen_ai.system',
   REQUEST_MODEL: 'gen_ai.request.model',
   USAGE_INPUT_TOKENS: 'gen_ai.usage.input_tokens',

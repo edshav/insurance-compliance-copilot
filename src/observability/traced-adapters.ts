@@ -16,6 +16,7 @@ import type {
   RerankResult,
   SufficiencyVerdict,
 } from '#/retrieval'
+import type { DiffProposer, ProposeContext, RawProposal } from '#/workbench'
 import { GEN_AI, LOOP, OP, RERANK } from './semconv'
 import { withSpan } from './span'
 
@@ -101,6 +102,21 @@ export class TracedLoopReasoner implements LoopReasoner {
       span.setAttribute(LOOP.SUFFICIENT, out.sufficient)
       span.setAttribute(LOOP.FOLLOWUPS, out.followups.length)
       return out
+    })
+  }
+}
+
+export class TracedDiffProposer implements DiffProposer {
+  constructor(private readonly inner: DiffProposer) {}
+  get id(): string {
+    return this.inner.id
+  }
+  propose(ctx: ProposeContext): Promise<RawProposal> {
+    return withSpan('propose_diff', async (span) => {
+      span.setAttribute(GEN_AI.OPERATION_NAME, OP.CHAT)
+      span.setAttribute(GEN_AI.REQUEST_MODEL, this.inner.id)
+      span.setAttribute(GEN_AI.PASSAGE_COUNT, ctx.passages.length)
+      return this.inner.propose(ctx)
     })
   }
 }
