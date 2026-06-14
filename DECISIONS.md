@@ -449,6 +449,46 @@ adoption is ever taken up (CopilotKit drop-in tripwire, D17). `@tanstack/ai` +
 `@tanstack/ai-react` stay the deferred path; AsyncIterable orchestration is deferred
 until a second in-process consumer appears.
 
+## D29 — M4 live deploy: AI Gateway fronts the Workers AI binding (refines D10/D11) · DECIDED · 2026-06-14
+
+The first M4 slice — a live, verifiable Cloudflare Workers URL with AI Gateway in front of
+the model calls. D10/D11 framed AI Gateway as sitting _in front of Gemini_ (the full
+agentic loop). But **Gemini is deferred**: the entire live pipeline (embed · rerank ·
+generate · loop reasoning · diff proposal) runs on the co-located **Workers AI binding**
+(`env.AI`). So "wire AI Gateway" cannot mean "route Gemini" yet. This slice routes the
+**Workers AI binding** through the gateway now — real request caching, usage/cost
+analytics, logging, and retries over the calls the deploy actually makes — and **preserves
+Gemini routing as the deferred target** for when the full loop lands.
+
+**Shape.** One `withGateway(ai, id)` decorator on the existing `AiRunner` seam
+(`src/retrieval/ai-binding.ts`), injecting `{ gateway: { id } }` into `env.AI.run()`'s third
+arg. Applied once in `src/server/adapters.ts` (a `resolveAi` helper) — the five `Binding*`
+adapters and their call sites are untouched, and the decorator composes _under_ the existing
+`Traced*` decorators (span hierarchy unchanged). The decorator **merges** rather than
+overwrites, so future caller options survive; the forced `id` is applied last.
+
+**No-op when unconfigured.** `AI_GATEWAY_ID` empty (local dev, the offline eval gate, CI) →
+the decorator is not applied and the binding is called directly — matching the Langfuse
+exporter and the rate limiter: every hardening seam degrades to a no-op when its config is
+absent.
+
+**Verification.** The gateway-**enabled** path is verified live (real `POST /api/answer` →
+200 cited answer against prod Supabase, request visible in the AI Gateway dashboard). The
+gateway-**disabled** (no-op) path is the long-running prior production behavior and is
+unit-tested — a second prod deploy with `AI_GATEWAY_ID=""` was judged low-value ceremony (a
+follow-up design review concurred).
+
+**Mechanics (verified 2026-06-14).** Binding routing is the third arg to `env.AI.run`. There
+is **no `wrangler ai-gateway` command** — the gateway is created in the dashboard (or the
+REST API); it must have **"Authenticated Gateway" off** because the binding cannot set the
+`cf-aig-authorization` header. The gateway slug is `icc`.
+
+**Rejected / deferred.** Routing Gemini (Gemini itself deferred); per-call
+`skipCache`/`cacheTtl`/`metadata` tuning (the seam type ships as `{ id }` only — widening is
+trivial); a second no-op prod deploy (ceremony); a CI/CD deploy job (deploy stays the manual
+`pnpm run deploy`); a custom domain (the `*.workers.dev` URL is the deliverable). The
+Langfuse live-trace smoke remains its own documented deploy-time step (D27), unchanged.
+
 ---
 
 ## First-build-task resolutions (current-docs pass)

@@ -53,6 +53,7 @@ Attribute keys are centralized in **[`src/observability/semconv.ts`](../src/obse
 | `LANGFUSE_SECRET_KEY`           | secret (`wrangler secret put`) | —                            | Langfuse OTLP basic-auth secret key (gates the export path)                                                                                                                                                                                       |
 | `LANGFUSE_BASE_URL`             | var                            | `https://cloud.langfuse.com` | Langfuse host; the OTLP endpoint is `${base}/api/public/otel/v1/traces`                                                                                                                                                                           |
 | `OTEL_SEMCONV_STABILITY_OPT_IN` | var (`wrangler.jsonc`)         | `gen_ai_latest_experimental` | **Defensive only.** Standard OTel tooling reads this; `@microlabs/otel-cf-workers` does **not**, and `semconv.ts` pins the `gen_ai.*` names directly. It is set for forward-compat / standard-tooling alignment, not as an active runtime switch. |
+| `AI_GATEWAY_ID`                 | var (`wrangler.jsonc`)         | `""` (no-op)                 | Routes the `env.AI` binding calls through a Cloudflare AI Gateway (D29). Empty → the binding is called directly. Set to the gateway slug (`icc`) to enable caching / analytics / retries. Not a secret.                                           |
 
 ### Unconfigured → no-op export path
 
@@ -71,6 +72,22 @@ pnpm run deploy
 ```
 
 The trace is ingested at `${LANGFUSE_BASE_URL}/api/public/otel/v1/traces`.
+
+## AI Gateway routing
+
+The co-located Workers AI calls (`env.AI`) are routed through a Cloudflare **AI Gateway**
+(D29) for request caching, usage/cost analytics, logging, and retries. Routing is a single
+`withGateway(ai, id)` decorator on the `AiRunner` seam, applied once in
+[`src/server/adapters.ts`](../src/server/adapters.ts) when `AI_GATEWAY_ID` is set; it
+composes _under_ the `Traced*` decorators, so the span hierarchy is unchanged. When
+`AI_GATEWAY_ID` is empty the binding is called directly — **no-op routing** (local dev, the
+offline eval gate, CI).
+
+The gateway is created in the Cloudflare dashboard (there is no `wrangler ai-gateway`
+command) and **must have "Authenticated Gateway" disabled** — the Workers AI binding cannot
+attach the `cf-aig-authorization` header an authenticated gateway requires. The deployed
+slug is `icc`. Gemini routing through AI Gateway (D10/D11's original framing) is deferred
+with Gemini itself.
 
 ## Rate limiting
 
