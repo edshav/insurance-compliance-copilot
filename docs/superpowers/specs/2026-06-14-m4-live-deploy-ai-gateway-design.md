@@ -212,12 +212,13 @@ External design review (8.5/10). Resolution of its five points:
 2. **Don't pre-widen the seam type (accepted).** `AiGatewayOptions` ships as `{ id: string }`
    only — consistent with the file's existing minimal-structural-seam philosophy. Folded in.
 3. **Verify both gateway modes 200 on prod (intent honored, prescription declined).** The
-   gateway-**disabled** path is the _pre-existing production behavior_ (every prior deploy ran
-   direct binding calls), is unit-tested, and is a strict code subset of the enabled path —
-   verifying the harder enabled path live (decorator + gateway + full pipeline → 200) implicitly
-   de-risks it. A second prod deploy with `AI_GATEWAY_ID=""` + an extra billable call is
-   low-value ceremony, so it is **not** a required criterion; available on request as
-   belt-and-suspenders.
+   gateway-**disabled** path is the _long-running production path_ — every prior deploy ran
+   direct binding calls — and this slice **leaves its underlying `env.AI.run(model, inputs)`
+   behavior unchanged**; the enabled path adds the decorator + gateway hop _on top of_ the same
+   pipeline (a different composition branch, not literally a code subset — a follow-up review
+   sharpened this wording). It is also unit-tested. So a second prod deploy with
+   `AI_GATEWAY_ID=""` + an extra billable call is low-value ceremony — **not** a required
+   criterion; available on request as belt-and-suspenders.
 4. **D10 amendment vs new D29 (declined — house convention).** The living-log convention is a
    new numbered decision that references the prior (D28 _refines_ D17; D16/D17/D22 _supersede_
    D9/D15/D21), never an in-place amendment — that would erase the planned-vs-shipped delta the
