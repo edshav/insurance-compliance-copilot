@@ -7,8 +7,15 @@ import {
   FakeGenerator,
   FakeLoopReasoner,
   FakeReranker,
+  withGateway,
 } from '#/retrieval'
-import type { Embedder, Generator, LoopReasoner, Reranker } from '#/retrieval'
+import type {
+  AiRunner,
+  Embedder,
+  Generator,
+  LoopReasoner,
+  Reranker,
+} from '#/retrieval'
 import { BindingDiffProposer, FakeDiffProposer } from '#/workbench'
 import type { DiffProposer } from '#/workbench'
 import {
@@ -27,31 +34,33 @@ export type PipelineAdapters = {
   reasoner: LoopReasoner
 }
 
+/** Route the binding through the configured AI Gateway (D29); identity when
+ *  AI_GATEWAY_ID is unset. Only reached on the non-fake (real-binding) path. */
+function resolveAi(cfg: ServiceEnv): AiRunner {
+  return cfg.gatewayId ? withGateway(cfg.ai, cfg.gatewayId) : cfg.ai
+}
+
 export function buildPipelineAdapters(cfg: ServiceEnv): PipelineAdapters {
-  const base: PipelineAdapters = cfg.fake
-    ? {
-        embedder: new FakeEmbedder(),
-        reranker: new FakeReranker(),
-        generator: new FakeGenerator(),
-        reasoner: new FakeLoopReasoner(),
-      }
-    : {
-        embedder: new BindingEmbedder(cfg.ai),
-        reranker: new BindingReranker(cfg.ai),
-        generator: new BindingGenerator(cfg.ai),
-        reasoner: new BindingLoopReasoner(cfg.ai),
-      }
+  if (cfg.fake) {
+    return {
+      embedder: new TracedEmbedder(new FakeEmbedder()),
+      reranker: new TracedReranker(new FakeReranker()),
+      generator: new TracedGenerator(new FakeGenerator()),
+      reasoner: new TracedLoopReasoner(new FakeLoopReasoner()),
+    }
+  }
+  const ai = resolveAi(cfg)
   return {
-    embedder: new TracedEmbedder(base.embedder),
-    reranker: new TracedReranker(base.reranker),
-    generator: new TracedGenerator(base.generator),
-    reasoner: new TracedLoopReasoner(base.reasoner),
+    embedder: new TracedEmbedder(new BindingEmbedder(ai)),
+    reranker: new TracedReranker(new BindingReranker(ai)),
+    generator: new TracedGenerator(new BindingGenerator(ai)),
+    reasoner: new TracedLoopReasoner(new BindingLoopReasoner(ai)),
   }
 }
 
 export function buildProposer(cfg: ServiceEnv): DiffProposer {
-  const base = cfg.fake
-    ? new FakeDiffProposer()
-    : new BindingDiffProposer(cfg.ai)
-  return new TracedDiffProposer(base)
+  if (cfg.fake) {
+    return new TracedDiffProposer(new FakeDiffProposer())
+  }
+  return new TracedDiffProposer(new BindingDiffProposer(resolveAi(cfg)))
 }

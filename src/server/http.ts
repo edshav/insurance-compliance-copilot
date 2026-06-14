@@ -6,7 +6,7 @@
 import { activeSpanId, activeTraceId, recordError } from '#/observability'
 import { trace } from '@opentelemetry/api'
 import type { WorkerEnv } from './env'
-import { jsonError } from './errors'
+import { classifyApiError, jsonError } from './errors'
 import { enforceRateLimit } from './rate-limit'
 import type { RateLimiter } from './rate-limit'
 
@@ -43,6 +43,7 @@ export async function runApiRoute(opts: {
     )
     const span = trace.getActiveSpan()
     if (span) recordError(span, err)
-    return jsonError('internal', opts.failureMessage)
+    const { kind, message } = classifyApiError(err, opts.failureMessage)
+    return jsonError(kind, message)
   }
 }

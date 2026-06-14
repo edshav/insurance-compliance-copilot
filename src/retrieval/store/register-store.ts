@@ -9,6 +9,7 @@ import {
   complianceRegisterSchema,
   registerRowSchema,
 } from '#/artifact'
+import { queryWithRetry } from './client'
 import type {
   AuditRecord,
   ClauseDiff,
@@ -97,20 +98,22 @@ export async function loadRegister(
   pool: Pool,
   artifactId: string,
 ): Promise<ComplianceRegister | null> {
-  const art = await pool.query<{
+  const art = await queryWithRetry<{
     title: string
     jurisdiction: string
     version: string
     synthetic: boolean
     provenance_note: string
   }>(
+    pool,
     `SELECT title, jurisdiction, version, synthetic, provenance_note
        FROM register_artifacts WHERE artifact_id = $1`,
     [artifactId],
   )
   if (art.rows.length === 0) return null
   const a = art.rows[0]
-  const rows = await pool.query<RegisterRowRow>(
+  const rows = await queryWithRetry<RegisterRowRow>(
+    pool,
     `SELECT ${ROW_COLS} FROM register_rows
       WHERE artifact_id = $1 ORDER BY position, row_id`,
     [artifactId],
@@ -131,7 +134,8 @@ export async function loadRow(
   artifactId: string,
   rowId: string,
 ): Promise<RegisterRow | null> {
-  const { rows } = await pool.query<RegisterRowRow>(
+  const { rows } = await queryWithRetry<RegisterRowRow>(
+    pool,
     `SELECT ${ROW_COLS} FROM register_rows
       WHERE artifact_id = $1 AND row_id = $2`,
     [artifactId, rowId],
@@ -290,7 +294,8 @@ export async function loadAuditTrail(
   artifactId: string,
   rowId: string,
 ): Promise<AuditRecord[]> {
-  const { rows } = await pool.query<AuditRecordRow>(
+  const { rows } = await queryWithRetry<AuditRecordRow>(
+    pool,
     `SELECT ${AUDIT_COLS} FROM audit_records
       WHERE artifact_id = $1 AND row_id = $2
       ORDER BY created_at DESC`,

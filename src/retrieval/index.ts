@@ -1,5 +1,6 @@
 // Public surface for the retrieval domain (#/retrieval).
-export type { AiRunner } from './ai-binding'
+export type { AiRunner, AiGatewayOptions } from './ai-binding'
+export { withGateway } from './ai-binding'
 export type { Embedder, EmbedMode } from './embedder/types'
 export { FakeEmbedder } from './embedder/fake'
 export { WorkersAiEmbedder, parseEmbeddings } from './embedder/workers-ai'

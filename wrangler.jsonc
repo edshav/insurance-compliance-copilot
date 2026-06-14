@@ -10,8 +10,9 @@
   // tanstackStart() `server.entry` plugin option, which the cloudflare-plugin build
   // path bypasses. The bare default would be "@tanstack/react-start/server-entry".
   "main": "./src/observability/worker-entry.ts",
-  "observability": { "enabled": true },
-
+  "observability": {
+    "enabled": true,
+  },
   // Supabase Postgres + pgvector, reached from the Worker via Hyperdrive (D10; M1 Phase B).
   // `id` is the Cloudflare Hyperdrive config id — not a secret: the DB credentials live in that
   // config on Cloudflare's side, pointed at the Supabase pooled connection string.
@@ -26,14 +27,14 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "61b8fe45da8344a3ade368488016a42b",
+      "id": "fd8e0beee51047cb983918894f285bb8",
       "localConnectionString": "postgres://postgres:postgres@127.0.0.1:5544/postgres",
     },
   ],
-
   // In-Worker Workers AI: query embedding (bge-m3) + cheap-path inference / rerank (D11).
-  "ai": { "binding": "AI" },
-
+  "ai": {
+    "binding": "AI",
+  },
   // FAKE_AI=1 (set it in .dev.vars) runs /api/answer on the deterministic fake
   // adapters — offline, no billing; pair with an EMBEDDER=fake-indexed store.
   // Deployed value stays "" (real binding adapters).
@@ -41,11 +42,17 @@
   // GenAI semconv. This Worker pins gen_ai.* names directly in src/observability/semconv.ts;
   // @microlabs/otel-cf-workers does not read this var — it is set defensively to align with
   // standard OTel tooling (and any future otel-cf-workers support), not as a runtime switch.
+  // AI_GATEWAY_ID routes the env.AI binding calls through a Cloudflare AI
+  // Gateway (D29) — caching / analytics / retries over the live Workers AI
+  // calls. Empty → the binding is called directly (no-op routing); set to the
+  // gateway slug to enable. It is an account-scoped label, not a secret (like
+  // the Hyperdrive config id above). Set to "icc" at deploy time (Task 6) once
+  // the gateway is created in the dashboard.
   "vars": {
     "FAKE_AI": "",
+    "AI_GATEWAY_ID": "icc",
     "OTEL_SEMCONV_STABILITY_OPT_IN": "gen_ai_latest_experimental",
   },
-
   // Rate-limit bindings (M3 hardening). Two limiters: a tighter one for the
   // Workers AI path (expensive per-request) and a looser one for the general
   // API surface. namespace_id is an arbitrary unique-per-account string.
@@ -53,14 +60,19 @@
     {
       "name": "AI_RATE_LIMITER",
       "namespace_id": "1001",
-      "simple": { "limit": 20, "period": 60 },
+      "simple": {
+        "limit": 20,
+        "period": 60,
+      },
     },
     {
       "name": "API_RATE_LIMITER",
       "namespace_id": "1002",
-      "simple": { "limit": 120, "period": 60 },
+      "simple": {
+        "limit": 120,
+        "period": 60,
+      },
     },
   ],
-
   // After editing bindings, run `pnpm run cf-types` to regenerate the typed env.
 }

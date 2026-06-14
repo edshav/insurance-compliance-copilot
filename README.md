@@ -2,7 +2,9 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D26), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is complete** — the compliance-artifact schema, the generative-UI answer cards, the **HITL diff propose + accept/reject surface**, an **append-only audit trail of each decision**, and **MCP tool exposure** (four read+propose tools at `POST /api/mcp`) have all landed; M3 (evals + hardening) is underway — error-analysis, the golden set, the faithfulness/citation metrics, the Promptfoo CI gate, and the **observability + hardening** slice (hand-instrumented OTel GenAI spans → Langfuse OTLP behind config, a centralized `runApiRoute` error contract, and Cloudflare-native rate limiting, all no-op when unconfigured) have landed. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed.
+> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D26), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is complete** — the compliance-artifact schema, the generative-UI answer cards, the **HITL diff propose + accept/reject surface**, an **append-only audit trail of each decision**, and **MCP tool exposure** (four read+propose tools at `POST /api/mcp`) have all landed; M3 (evals + hardening) is underway — error-analysis, the golden set, the faithfulness/citation metrics, the Promptfoo CI gate, and the **observability + hardening** slice (hand-instrumented OTel GenAI spans → Langfuse OTLP behind config, a centralized `runApiRoute` error contract, and Cloudflare-native rate limiting, all no-op when unconfigured) have landed. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed. **Live:** <https://insurance-compliance-copilot.edshav.workers.dev> (M4 — the Workers AI binding routed through the authenticated `icc` AI Gateway; answer-generation quality is still being tuned in M3, so live answers may come back as first-class refusals).
+
+📓 **[Engineering journal](JOURNAL.md)** — a diagnosis-first log of the significant issues hit during the build (outages, gotchas, tooling traps, dead ends). The companion to [DECISIONS.md](DECISIONS.md): that records _what_ was chosen; the journal records _what broke_ and _what it taught_.
 
 ## The core workflow
 
@@ -115,7 +117,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] OTel → Langfuse tracing, rate limiting, error handling
   - [x] TanStack AI streaming surface (deferred here from M1, D17) — step-event SSE; D28
 - **M4 — Deploy + writeup:** live URL, `DECISIONS.md`, architecture diagram, eval results, demo walkthrough.
-  - [ ] Live Cloudflare Workers URL (+ AI Gateway)
+  - [x] Live Cloudflare Workers URL (+ AI Gateway) — <https://insurance-compliance-copilot.edshav.workers.dev>, the Workers AI binding routed through the authenticated `icc` AI Gateway (D29)
   - [ ] Architecture diagram + measured eval results in README/`DECISIONS.md`
   - [ ] Demo walkthrough
 - **Later (deferred, by design):** online/production eval tier + feedback flywheel, guardrail spans, context/memory management, semantic caching.
