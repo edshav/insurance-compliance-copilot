@@ -24,33 +24,21 @@ const RawSchema = z.object({
   claims: z.array(ClaimSchema).default([]),
 })
 
-/** The claim's field list, single-sourced from ClaimSchema (the parse-side
- *  contract) so the response_format schema below cannot drift on which fields a
- *  claim has. All fields are strings, so the JSON-schema types are uniform. */
-const CLAIM_FIELDS = Object.keys(ClaimSchema.shape)
-
-/** Sent as response_format to constrain the model's output. The wrapper shape is
- *  pinned by hand to the known-good Workers AI json_schema wire format; only the
- *  per-claim field set is derived (see CLAIM_FIELDS) to keep it in lockstep with
- *  ClaimSchema. */
-export const RESPONSE_JSON_SCHEMA = {
-  type: 'object',
-  properties: {
-    refused: { type: 'boolean' },
-    reason: { type: 'string' },
-    claims: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: Object.fromEntries(
-          CLAIM_FIELDS.map((f) => [f, { type: 'string' }]),
-        ),
-        required: CLAIM_FIELDS,
-      },
-    },
-  },
-  required: ['refused'],
-}
+/** The non-message request fields, single-sourced so the REST adapter and the
+ *  env.AI binding adapter cannot drift. `json_object` mode (NOT `json_schema`):
+ *  the rigid grammar constraint collapsed @cf/meta/llama-3.1-8b-instruct-fast
+ *  onto an empty claims array for answerable questions — a D5 A/B spike measured
+ *  24/32 → 0/32 empty when switched, prompt/retrieval/verify held constant.
+ *  json_object keeps a valid-JSON guarantee without the grammar.
+ *
+ *  max_tokens headroom: a truncated JSON object fails the parse, the single
+ *  repair retry truncates again, and generateAnswer throws instead of answering.
+ *  D5 can tune this against measured answer lengths. */
+export const GENERATION_REQUEST_OPTS = {
+  response_format: { type: 'json_object' as const },
+  max_tokens: 2048,
+  temperature: 0.1,
+} as const
 
 const SYSTEM = [
   'You answer questions about California insurance claims-handling law using ONLY the numbered passages provided.',
@@ -150,19 +138,7 @@ export class WorkersAiGenerator implements Generator {
         Authorization: `Bearer ${this.apiToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        messages,
-        response_format: {
-          type: 'json_schema',
-          json_schema: RESPONSE_JSON_SCHEMA,
-        },
-        // Headroom for multi-claim answers that quote long passages: if the
-        // JSON is truncated mid-object the parse fails, the single repair retry
-        // truncates again, and generateAnswer throws instead of answering. D5
-        // can tune this against measured answer lengths.
-        max_tokens: 2048,
-        temperature: 0.1,
-      }),
+      body: JSON.stringify({ messages, ...GENERATION_REQUEST_OPTS }),
     })
     if (!res.ok) {
       throw new Error(

@@ -30,7 +30,7 @@ const goodResponse = {
 }
 
 describe('BindingGenerator', () => {
-  it('parses a structured bare response and sends the json_schema format', async () => {
+  it('parses a structured bare response and sends the json_object format', async () => {
     const run = vi.fn().mockResolvedValue(goodResponse)
     const g = new BindingGenerator({ run })
     const out = await g.generate(ctx)
@@ -41,7 +41,7 @@ describe('BindingGenerator', () => {
     const [model, inputs] = run.mock.calls[0]
     expect(model).toBe('@cf/meta/llama-3.1-8b-instruct-fast')
     expect(inputs).toMatchObject({
-      response_format: { type: 'json_schema' },
+      response_format: { type: 'json_object' },
       max_tokens: 2048,
       temperature: 0.1,
     })

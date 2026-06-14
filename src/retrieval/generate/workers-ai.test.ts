@@ -82,7 +82,7 @@ describe('parseGeneration', () => {
 describe('WorkersAiGenerator', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('POSTs messages + json_schema response_format and returns parsed claims', async () => {
+  it('POSTs messages + json_object response_format and returns parsed claims', async () => {
     const fetchMock = vi.fn(async () =>
       mockOnce({ result: { response: okClaims } }),
     )
@@ -99,7 +99,10 @@ describe('WorkersAiGenerator', () => {
     )
     expect(init.headers.Authorization).toBe('Bearer tok')
     const body = JSON.parse(init.body)
-    expect(body.response_format.type).toBe('json_schema')
+    expect(body.response_format.type).toBe('json_object')
+    expect(body.response_format.json_schema).toBeUndefined()
+    expect(body.max_tokens).toBe(2048)
+    expect(body.temperature).toBe(0.1)
     expect(Array.isArray(body.messages)).toBe(true)
     expect(JSON.stringify(body.messages)).toContain('10 CCR § 2695.5(e)(1)')
   })
