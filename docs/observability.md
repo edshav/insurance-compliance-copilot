@@ -12,6 +12,8 @@ The Worker server entry is **[`src/observability/worker-entry.ts`](../src/observ
 
 The hand-instrumented children nest under the otel-cf-workers root `fetch` span. `invoke_agent` is the answer-path root; `propose_clause_fix` is a separate root (the `/api/propose` path). `/api/mcp` tool calls inherit these spans through the shared `#/server` services.
 
+The user-facing step events streamed by `POST /api/answer/stream` (D28) and the OTel spans are two views of the same pipeline milestones — the dependency is one-way: spans are the observability source of truth; step events are a user-facing projection emitted _inside_ span scopes, never instrumentation primitives. A step event going missing does not affect span fidelity.
+
 ```text
 fetch                         (root — otel-cf-workers)
 ├─ invoke_agent               (answer path)

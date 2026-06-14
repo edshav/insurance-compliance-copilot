@@ -415,6 +415,40 @@ Replaces rootless Podman with **Colima** (a Lima VM running upstream `dockerd`) 
 
 **Rejected / deferred.** A hand-rolled OTel provider (would re-solve the `waitUntil` flush + ALS context propagation otel-cf-workers already ships); the `tanstackStart({ server.entry })` lever (a verified no-op on this stack); capturing `gen_ai.usage.*` (the binding's usage block is dropped upstream — faking cost is worse than its absence); per-tool MCP rate budgets, head/tail sampling, `otelMiddleware` adoption, route auth, guardrail spans, an online eval tier, and `pg`/Hyperdrive DB-query spans (the `pg` driver uses `cloudflare:sockets`, not `fetch`, so otel-cf-workers doesn't auto-instrument it; the `retrieve` domain span already captures retrieval timing) — all additive, deferred not omitted. **Live Langfuse capture is not done in-session:** OTLP is wired + unit-tested with an in-memory exporter; a real project is a documented deploy-time smoke (creds in Cloudflare secrets), keeping the deterministic eval gate secret-free and offline. **Known dev-mode issue:** the first `pnpm dev` request can trigger a Vite re-optimization that makes otel-cf-workers throw `Config is undefined` until the dev server is restarted (production builds unaffected; a future `optimizeDeps.include` would make it deterministic).
 
+## D28 — Agent↔user streaming: hand-built step-event SSE (refines D17) · DECIDED · 2026-06-13
+
+The M3 streaming surface (deferred from M1 in D17). D17 named `@tanstack/ai` +
+`useChat()` + token streaming; this refines that for the surface we actually have.
+
+**What streams.** Pipeline **step events** (route → plan → retrieve → assess → generate →
+verify), then the verified card whole — **not** raw answer tokens. The pipeline is
+verify-then-emit: `generateAnswer` returns structured claims, then a deterministic
+guard drops the unsupported ones. Token streaming would show ungrounded text and
+retract it — the inverse of the refuse-guard ethos. D17's own phrasing ("typed
+discriminated-union over stream chunks") already points at structured events.
+
+**Transport.** A hand-built fetch-native SSE `ReadableStream` over a new
+`POST /api/answer/stream`; **no** `@tanstack/ai*` dependency. `runAnswer` grows an
+optional `onStep` emitter; the JSON `/api/answer` route and the MCP
+`ask_compliance_question` tool are byte-for-byte unchanged. D17 explicitly permits
+this ("hand-build on `useChat` if a headless primitive is missing"). `useChat` is
+**deferred**: it models a multi-turn token chat, but this surface is single-shot +
+verify-then-emit.
+
+**Invariants.** The wire is **forward-compatible** — consumers must ignore unknown
+event types, so a future event can't break an old client. The span↔step-event
+coupling is **one-way**: spans stay the observability source of truth; step events
+are a user-facing projection emitted _inside_ span scopes, never instrumentation
+primitives. The stream's terminal contract: exactly one of `done` (success, after
+`card`) or `error` (failure, before `card`); EOF without either is a truncation.
+
+**AG-UI.** The protocol intentionally mirrors AG-UI concepts (step lifecycle over
+SSE), reducing future migration cost, but **no compatibility claim is made** until
+verified against AG-UI documentation — a prerequisite only if a `@tanstack/ai`
+adoption is ever taken up (CopilotKit drop-in tripwire, D17). `@tanstack/ai` +
+`@tanstack/ai-react` stay the deferred path; AsyncIterable orchestration is deferred
+until a second in-process consumer appears.
+
 ---
 
 ## First-build-task resolutions (current-docs pass)
