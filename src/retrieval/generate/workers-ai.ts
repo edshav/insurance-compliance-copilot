@@ -13,15 +13,23 @@ export type WorkersAiGenConfig = {
   model?: string
 }
 
-const ClaimSchema = z.object({
-  text: z.string().min(1),
-  citation: z.string().min(1),
-  quote: z.string().min(1),
-})
+// Content- and shape-permissive on purpose. json_object output is free-form, so
+// a claim field may come back empty, null, missing, or wrong-typed. Coerce every
+// field to a string ('' on anything else) and tolerate a malformed claim/array;
+// the deterministic verifyClaims guard is the single content arbiter — it drops
+// empty/short/unlocatable quotes. The parser must NOT crash on model sloppiness:
+// a thrown parse aborts the whole generation instead of degrading to a refusal.
+// Genuinely broken output still throws — non-JSON fails JSON.parse, and a
+// non-object response fails RawSchema below — both stay operational errors, not
+// refusals (keeping the refusal eval set uncontaminated).
+const flexStr = z.string().catch('')
+const ClaimSchema = z
+  .object({ text: flexStr, citation: flexStr, quote: flexStr })
+  .catch({ text: '', citation: '', quote: '' })
 const RawSchema = z.object({
-  refused: z.boolean().default(false),
-  reason: z.string().optional(),
-  claims: z.array(ClaimSchema).default([]),
+  refused: z.boolean().catch(false),
+  reason: z.string().nullish().catch(undefined),
+  claims: z.array(ClaimSchema).catch([]),
 })
 
 /** The non-message request fields, single-sourced so the REST adapter and the

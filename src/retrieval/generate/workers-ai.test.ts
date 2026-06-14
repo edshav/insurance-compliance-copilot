@@ -59,6 +59,42 @@ describe('parseGeneration', () => {
       parseGeneration({ result: { response: { claims: okClaims.claims } } }),
     ).toEqual(okClaims)
   })
+  it('tolerates content-empty claim fields at parse (verifyClaims, not the schema, is the arbiter)', () => {
+    // json_object lets the model emit a claim with an empty quote; the parse
+    // schema must not crash on it — verifyClaims drops empty/unlocatable quotes
+    // downstream. A .min(1) here turned a droppable claim into a fatal throw.
+    const withEmpty = {
+      refused: false,
+      claims: [{ text: '', citation: '', quote: '' }],
+    }
+    expect(parseGeneration({ result: { response: withEmpty } })).toEqual(
+      withEmpty,
+    )
+  })
+  it('coerces a null claim field to empty (json_object can emit null) rather than throwing', () => {
+    const withNull = {
+      refused: false,
+      claims: [{ text: 'x', citation: 'y', quote: null }],
+    }
+    expect(parseGeneration({ result: { response: withNull } })).toEqual({
+      refused: false,
+      claims: [{ text: 'x', citation: 'y', quote: '' }],
+    })
+  })
+  it('drops to an empty claim when a claim element is not an object', () => {
+    const bad = { refused: false, claims: ['not a claim object'] }
+    expect(parseGeneration({ result: { response: bad } })).toEqual({
+      refused: false,
+      claims: [{ text: '', citation: '', quote: '' }],
+    })
+  })
+  it('normalizes a null refusal reason to "unspecified"', () => {
+    expect(
+      parseGeneration({
+        result: { response: { refused: true, reason: null } },
+      }),
+    ).toEqual({ refused: true, reason: 'unspecified' })
+  })
   it('throws when there is no content', () => {
     expect(() => parseGeneration({})).toThrow(/no content/i)
   })
