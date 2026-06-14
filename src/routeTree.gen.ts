@@ -16,6 +16,7 @@ import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiDecideRouteImport } from './routes/api/decide'
 import { Route as ApiAuditRouteImport } from './routes/api/audit'
 import { Route as ApiAnswerRouteImport } from './routes/api/answer'
+import { Route as ApiAnswerStreamRouteImport } from './routes/api/answer.stream'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,34 +53,42 @@ const ApiAnswerRoute = ApiAnswerRouteImport.update({
   path: '/api/answer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAnswerStreamRoute = ApiAnswerStreamRouteImport.update({
+  id: '/stream',
+  path: '/stream',
+  getParentRoute: () => ApiAnswerRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/api/answer': typeof ApiAnswerRoute
+  '/api/answer': typeof ApiAnswerRouteWithChildren
   '/api/audit': typeof ApiAuditRoute
   '/api/decide': typeof ApiDecideRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/propose': typeof ApiProposeRoute
   '/api/retrieve': typeof ApiRetrieveRoute
+  '/api/answer/stream': typeof ApiAnswerStreamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/api/answer': typeof ApiAnswerRoute
+  '/api/answer': typeof ApiAnswerRouteWithChildren
   '/api/audit': typeof ApiAuditRoute
   '/api/decide': typeof ApiDecideRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/propose': typeof ApiProposeRoute
   '/api/retrieve': typeof ApiRetrieveRoute
+  '/api/answer/stream': typeof ApiAnswerStreamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/api/answer': typeof ApiAnswerRoute
+  '/api/answer': typeof ApiAnswerRouteWithChildren
   '/api/audit': typeof ApiAuditRoute
   '/api/decide': typeof ApiDecideRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/propose': typeof ApiProposeRoute
   '/api/retrieve': typeof ApiRetrieveRoute
+  '/api/answer/stream': typeof ApiAnswerStreamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/propose'
     | '/api/retrieve'
+    | '/api/answer/stream'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/propose'
     | '/api/retrieve'
+    | '/api/answer/stream'
   id:
     | '__root__'
     | '/'
@@ -109,11 +120,12 @@ export interface FileRouteTypes {
     | '/api/mcp'
     | '/api/propose'
     | '/api/retrieve'
+    | '/api/answer/stream'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ApiAnswerRoute: typeof ApiAnswerRoute
+  ApiAnswerRoute: typeof ApiAnswerRouteWithChildren
   ApiAuditRoute: typeof ApiAuditRoute
   ApiDecideRoute: typeof ApiDecideRoute
   ApiMcpRoute: typeof ApiMcpRoute
@@ -172,12 +184,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAnswerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/answer/stream': {
+      id: '/api/answer/stream'
+      path: '/stream'
+      fullPath: '/api/answer/stream'
+      preLoaderRoute: typeof ApiAnswerStreamRouteImport
+      parentRoute: typeof ApiAnswerRoute
+    }
   }
 }
 
+interface ApiAnswerRouteChildren {
+  ApiAnswerStreamRoute: typeof ApiAnswerStreamRoute
+}
+
+const ApiAnswerRouteChildren: ApiAnswerRouteChildren = {
+  ApiAnswerStreamRoute: ApiAnswerStreamRoute,
+}
+
+const ApiAnswerRouteWithChildren = ApiAnswerRoute._addFileChildren(
+  ApiAnswerRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ApiAnswerRoute: ApiAnswerRoute,
+  ApiAnswerRoute: ApiAnswerRouteWithChildren,
   ApiAuditRoute: ApiAuditRoute,
   ApiDecideRoute: ApiDecideRoute,
   ApiMcpRoute: ApiMcpRoute,
