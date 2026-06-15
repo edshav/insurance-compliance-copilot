@@ -2,6 +2,41 @@
 
 Four layers. The shape was validated against mid-2026 best practice before any framework was chosen; this document is the engineering rationale, and [DECISIONS.md](../DECISIONS.md) is the decision log.
 
+```mermaid
+flowchart TB
+    corpus["Regulatory corpus<br/>CA Ins. Code §790.03 + 10 CCR §2695"]
+
+    subgraph L1["① Retrieval"]
+        direction TB
+        ingest["Ingest · section-aware split<br/>· contextual chunking"]
+        index["Index · embed → pgvector<br/>+ BM25 / Postgres FTS"]
+        retrieve["Hybrid retrieve · dense + sparse<br/>· RRF fuse → rerank"]
+        generate["Generate w/ section citations<br/>· refuse-if-unsupported guard"]
+        ingest --> index --> retrieve --> generate
+        generate -.->|"agentic loop, gated by complexity"| retrieve
+    end
+
+    corpus --> ingest
+
+    subgraph L2["② Evals"]
+        gate["Golden Q&A → faithfulness +<br/>citation accuracy → CI gate<br/>· error-analysis-first"]
+    end
+
+    subgraph L3["③ Agent / Copilot UI"]
+        cards["Generative-UI answer cards<br/>· HITL accept/reject of a diff<br/>· tools: MCP · stream: SSE"]
+    end
+
+    generate --> cards
+    generate --> gate
+
+    obs["④ Observability<br/>OTel GenAI spans → Langfuse"]
+    L1 -.->|traced| obs
+    L3 -.->|traced| obs
+```
+
+<details>
+<summary>Plain-text version (for terminal / CLI readers)</summary>
+
 ```text
                           ┌────────────────────────────────────────────┐
    regulatory corpus ───► │ INGEST                                     │
@@ -34,6 +69,8 @@ Four layers. The shape was validated against mid-2026 best practice before any f
         everything traced: span-based, OpenTelemetry GenAI conventions
         (invoke_agent → chat → execute_tool, + retriever/reranker spans)
 ```
+
+</details>
 
 ## Layer 1 — Retrieval
 

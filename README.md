@@ -2,7 +2,7 @@
 
 A citation-grounded regulatory-compliance copilot over public-domain US insurance law. Ask a claims-handling or policy question, get an answer grounded in **cited statute/regulation passages** — and, for change-proposing actions, a **human-approved diff** to a structured compliance artifact.
 
-> **Status:** work in progress — architecture **and the full framework stack are now locked** ([DECISIONS.md](DECISIONS.md), D1–D26), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend) is complete; M2 (review workbench) is complete** — the compliance-artifact schema, the generative-UI answer cards, the **HITL diff propose + accept/reject surface**, an **append-only audit trail of each decision**, and **MCP tool exposure** (four read+propose tools at `POST /api/mcp`) have all landed; M3 (evals + hardening) is underway — error-analysis, the golden set, the faithfulness/citation metrics, the Promptfoo CI gate, and the **observability + hardening** slice (hand-instrumented OTel GenAI spans → Langfuse OTLP behind config, a centralized `runApiRoute` error contract, and Cloudflare-native rate limiting, all no-op when unconfigured) have landed. See the [Roadmap](#roadmap) for live slice-level progress. Private during the build; goes public when the eval gate is green and the demo is deployed. **Live:** <https://insurance-compliance-copilot.edshav.workers.dev> (M4 — the Workers AI binding routed through the authenticated `icc` AI Gateway; the M3 over-refusal fix is deployed, so live questions return cited answer cards, with out-of-scope questions correctly refused — measured quality in the eval gate above).
+> **Status:** architecture **and the full framework stack are locked** ([DECISIONS.md](DECISIONS.md), D1–D29), on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers. **M1 (retrieval backend), M2 (review workbench), and M3 (evals + hardening) are complete** — the compliance-artifact schema, the generative-UI answer cards, the **HITL diff propose + accept/reject surface**, an **append-only audit trail of each decision**, **MCP tool exposure** (four read+propose tools at `POST /api/mcp`), the error-analysis pass, the golden set, the faithfulness/citation metrics, the Promptfoo CI gate (with a **measured naive→full delta** — retrieval citation MRR +0.26), the SSE streaming surface, the over-refusal fix, and the **observability + hardening** slice (hand-instrumented OTel GenAI spans → Langfuse OTLP behind config, a centralized `runApiRoute` error contract, and Cloudflare-native rate limiting, all no-op when unconfigured) have all landed. **M4 (deploy + writeup) is wrapping up** — the live URL is up and the architecture diagram, eval-results writeup, and [demo walkthrough](docs/demo.md) have landed. See the [Roadmap](#roadmap) for live slice-level progress. **Live:** <https://insurance-compliance-copilot.edshav.workers.dev> — the Workers AI binding routed through the authenticated `icc` AI Gateway (D29); live questions return cited answer cards, with out-of-scope questions correctly refused (measured quality in the eval gate above).
 
 📓 **[Engineering journal](JOURNAL.md)** — a diagnosis-first log of the significant issues hit during the build (outages, gotchas, tooling traps, dead ends). The companion to [DECISIONS.md](DECISIONS.md): that records _what_ was chosen; the journal records _what broke_ and _what it taught_.
 
@@ -21,6 +21,30 @@ A compliance reviewer asks a question against the controlling regulations and ge
 
 That loop — _question → cited law → grounded answer → flagged clause → minimal diff → human approval → audit trail_ — is the centerpiece. Everything else (retrieval quality, eval rigor, observability) exists to make it trustworthy.
 
+```mermaid
+sequenceDiagram
+    actor R as Reviewer
+    participant UI as Workbench UI
+    participant P as Retrieval pipeline
+    participant DB as Register (Postgres)
+    participant A as Audit trail
+
+    R->>UI: Ask compliance question
+    UI->>P: Retrieve controlling passages
+    P-->>UI: Cited answer, or refuse if unsupported
+    UI-->>R: Answer card (citations + impact view)
+    R->>UI: Propose fix on a conflict row
+    UI->>P: Fetch controlling law by citation
+    P-->>UI: Minimal grounded diff (conflict to conforms)
+    UI-->>R: Diff card for accept / reject
+    R->>UI: Accept (or reject)
+    UI->>DB: Before-state-checked write (409 if stale)
+    UI->>A: Append decision + citations
+    A-->>R: Decision history (newest first)
+```
+
+▶ **See the [demo walkthrough](docs/demo.md)** — this loop running on the live deployment, screenshot by screenshot (cited answer card → provenance → HITL diff → accept → audit trail, plus the refuse guard and the complexity gate).
+
 ## What it is
 
 Compliance reviewers at an insurer have to answer "does this procedure conform to the regulation, and if not, what's the minimal change?" against a body of statutes and regulations that is large, cross-referential, and unforgiving about citations. This copilot does two things, as **one linked system with two surfaces**:
@@ -33,6 +57,41 @@ The credibility anchor is the **eval harness**, not the chat UI: a golden Q&A se
 ## Architecture at a glance
 
 Four layers — see [docs/architecture.md](docs/architecture.md) for detail.
+
+```mermaid
+flowchart TB
+    corpus["Regulatory corpus<br/>CA Ins. Code §790.03 + 10 CCR §2695"]
+
+    subgraph L1["① Retrieval"]
+        direction TB
+        ingest["Ingest · section-aware split<br/>· contextual chunking"]
+        index["Index · embed → pgvector<br/>+ BM25 / Postgres FTS"]
+        retrieve["Hybrid retrieve · dense + sparse<br/>· RRF fuse → rerank"]
+        generate["Generate w/ section citations<br/>· refuse-if-unsupported guard"]
+        ingest --> index --> retrieve --> generate
+        generate -.->|"agentic loop, gated by complexity"| retrieve
+    end
+
+    corpus --> ingest
+
+    subgraph L2["② Evals"]
+        gate["Golden Q&A → faithfulness +<br/>citation accuracy → CI gate<br/>· error-analysis-first"]
+    end
+
+    subgraph L3["③ Agent / Copilot UI"]
+        cards["Generative-UI answer cards<br/>· HITL accept/reject of a diff<br/>· tools: MCP · stream: SSE"]
+    end
+
+    generate --> cards
+    generate --> gate
+
+    obs["④ Observability<br/>OTel GenAI spans → Langfuse"]
+    L1 -.->|traced| obs
+    L3 -.->|traced| obs
+```
+
+<details>
+<summary>Plain-text version (for terminal / CLI readers)</summary>
 
 ```text
 ┌─ Retrieval ────────────────────────────────────────────────────────────────┐
@@ -51,15 +110,28 @@ Four layers — see [docs/architecture.md](docs/architecture.md) for detail.
 └─────────────────────────────────┘    └─────────────────────────────────────┘
 ```
 
+</details>
+
 ## The eval harness (the point of the project)
 
+> **Measured headline:** on this corpus, the full pipeline lifts **retrieval citation MRR +0.26 (0.57→0.83)** over a true-naive baseline — measured, not borrowed (full table below).
+
 - Golden Q&A set built from authoritative regulator material — each item is `question → authoritative answer + the statute subsection it cites`.
-- Scored for **faithfulness** and **citation accuracy**; the README will lead with a _measured_ before/after number on this corpus (naive retrieval → the full pipeline), not a claimed one.
+- Scored for **faithfulness** and **citation accuracy**, and led by a _measured_ before/after number on this corpus (naive retrieval → the full pipeline), not a claimed one — see the table below.
 - An **adversarial no-answer set** scores the system on _correctly refusing_ when no retrieved passage supports an answer — the refuse guard is a centerpiece, so it gets its own eval, separate from faithfulness.
 - Wired into CI via **Promptfoo**: a GitHub Action runs the golden set on every PR (the real pipeline as a custom provider; faithfulness + citation-span checks as custom JS assertions), blocks merges below the quality threshold, and posts the before/after comparison. Traces land in **Langfuse** (OTel-native), which doubles as the score/dataset store for error-analysis.
 - See [docs/evals.md](docs/evals.md).
 
-The CI gate is a **regression floor**, not a quality target — three numbers, kept distinct: `gateFloor` (the CI cutoff, `EVAL_GATE_FLOOR`), `current` (the measured pass rate at the last capture), and `target` (the aspirational goal we ratchet toward). The floor only ever moves up as the pipeline improves; it is never set to the target and "hoped into." As of the 2026-06-14 capture (real Workers AI pipeline, after the `json_object` generation fix): `current` ≈ **57%** (25/44 gate pass rate), `gateFloor` = **50%** (`EVAL_GATE_FLOOR`, current − a margin for refresh variance), `target` = **70%**. The generation fix (`response_format` `json_schema`→`json_object`, which the small model had been collapsing to an empty claims array) cut answerable **over-refusal from 28/32 to 2/32** (answered 4→31, refusal precision 0.30→0.85) while holding refusal recall at **0.92** on the adversarial no-answer set. The measured naive→full delta on this corpus is retrieval recall **+0.09**, citation-accuracy **+0.05**, citation-span **+0.01**, fact-faithfulness **−0.02** — retrieval recall sits at **0.89**, and with over-refusal resolved the remaining gap to `target` is the deferred **Cluster-C text↔quote entailment** work (a lone no-answer over-reach + occasional repetitive output).
+The CI gate is a **regression floor**, not a quality target — three numbers, kept distinct: `gateFloor` (the CI cutoff, `EVAL_GATE_FLOOR`), `current` (the measured pass rate at the last capture), and `target` (the aspirational goal we ratchet toward). The floor only ever moves up as the pipeline improves; it is never set to the target and "hoped into." As of the 2026-06-14 capture (real Workers AI pipeline, after the `json_object` generation fix): `current` ≈ **57%** (25/44 gate pass rate), `gateFloor` = **50%** (`EVAL_GATE_FLOOR`, current − a margin for refresh variance), `target` = **70%**. The generation fix (`response_format` `json_schema`→`json_object`, which the small model had been collapsing to an empty claims array) cut answerable **over-refusal from 28/32 to 2/32** (answered 4→31, refusal precision 0.30→0.85) while holding refusal recall at **0.92** on the adversarial no-answer set. The measured naive→full delta on this corpus is led by **retrieval ranking** — citation **MRR +0.26 (0.57→0.83)** and recall **+0.09 (→0.89)** — flowing into citation-accuracy **+0.05** and semantic-faithfulness **+0.05**, with two small honest tradeoffs (refusal precision **−0.06** for recall **+0.08**, fact-faithfulness **−0.02**). With over-refusal resolved the remaining gap to `target` is the deferred **Cluster-C text↔quote entailment** work (a lone no-answer over-reach + occasional repetitive output).
+
+| naive → full (retrieval-stack delta) | naive | full | Δ         |
+| ------------------------------------ | ----- | ---- | --------- |
+| retrieval citation **MRR**           | 0.57  | 0.83 | **+0.26** |
+| retrieval citation recall            | 0.79  | 0.89 | +0.09     |
+| citation accuracy (F1)               | 0.77  | 0.82 | +0.05     |
+| refusal recall (no-answer set)       | 0.83  | 0.92 | +0.08     |
+
+_Measured on this corpus (2026-06-14 capture, real Workers AI adapters); the full eight-metric table + the over-refusal before/after are in [docs/evals.md](docs/evals.md#the-headline-number). Semantic-faithfulness uses `FakeJudge` (Gemini grader deferred)._
 
 ## Corpus & licensing
 
@@ -119,13 +191,13 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Over-refusal fix (D5 follow-up) — generation `json_schema`→`json_object`: answerable over-refusal 28→2, gate floor 25%→50%
 - **M4 — Deploy + writeup:** live URL, `DECISIONS.md`, architecture diagram, eval results, demo walkthrough.
   - [x] Live Cloudflare Workers URL (+ AI Gateway) — <https://insurance-compliance-copilot.edshav.workers.dev>, the Workers AI binding routed through the authenticated `icc` AI Gateway (D29)
-  - [ ] Architecture diagram + measured eval results in README/`DECISIONS.md`
-  - [ ] Demo walkthrough
+  - [x] Architecture diagram + measured eval results in README/`DECISIONS.md` — Mermaid four-layer + centerpiece-loop diagrams; measured naive→full delta (retrieval MRR +0.26) in [docs/evals.md](docs/evals.md#the-headline-number)
+  - [x] Demo walkthrough — [docs/demo.md](docs/demo.md), live-deployment screenshots of the full loop
 - **Later (deferred, by design):** online/production eval tier + feedback flywheel, guardrail spans, context/memory management, semantic caching.
 
 ## Local development
 
-The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1 is complete; M2 (review workbench) is complete** — the compliance-artifact schema, the answer cards, the HITL diff surface, the audit record, and the **MCP tool exposure** (four read+propose tools at `POST /api/mcp`) have all landed; M3 (evals + hardening) is next. See the [Roadmap](#roadmap) for live status.
+The app is built on a verified-green **TanStack Start (React)** scaffold on Cloudflare Workers (Tailwind v4 + shadcn/ui, [DECISIONS.md](DECISIONS.md) D16/D17). **M1–M3 are complete** — the retrieval backend, the review workbench (answer cards, HITL diff surface, audit record, MCP tool exposure), and the evals + hardening slice (golden set, faithfulness/citation metrics, Promptfoo gate, observability, over-refusal fix) have all landed; **M4 (deploy + writeup)** is wrapping up. See the [Roadmap](#roadmap) for live status.
 
 ```sh
 pnpm install        # also installs the Lefthook git hooks (pre-commit + pre-push)
