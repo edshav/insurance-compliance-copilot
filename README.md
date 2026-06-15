@@ -242,9 +242,11 @@ pnpm run validate:chunks  # validate the chunk artifact
 
 ### Continuous integration
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`, in a single `checks` job:
+[.github/workflows/ci.yml](.github/workflows/ci.yml) is the **pre-merge gate** — it runs on every pull request (not on pushes to `main`) in two jobs:
 
 - **`checks`** — runs `pnpm check` (the _same_ command the Lefthook pre-push hook runs locally) plus a production `build` to confirm the Worker bundle compiles. The validation pipeline lives in [package.json](package.json), never duplicated in YAML — change it there, not here.
 - **`evals`** — replays the committed golden-set capture through Promptfoo (`promptfooconfig.yaml`), scoring each item with the `src/evals/score.ts` scorers as custom assertions, and **fails the PR below the regression floor** (`EVAL_GATE_FLOOR`). Deterministic and secret-free (replay provider + `FakeJudge`), so it runs on fork PRs too. A diagnostic step posts the layered `retrieval`/`generation`/`refusal` scorecard to the job summary. The headline **naive→full delta** and the capture itself are refreshed by the manual **`eval-refresh`** workflow (real pipeline, Cloudflare secrets).
 
-The Promptfoo eval gate (golden-set faithfulness + citation-span checks) is the `evals` job above — see the [Roadmap](#roadmap).
+These two jobs are the **required status checks** in branch protection, so a red PR can't merge. The Promptfoo eval gate (golden-set faithfulness + citation-span checks) is the `evals` job — see the [Roadmap](#roadmap).
+
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml) is the **deploy** half: on the merge to `main` it runs `pnpm run deploy` (`vite build && wrangler deploy`) to ship the Worker to Cloudflare. It carries only the `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets and is serialized by a `deploy-main` concurrency group (never cancels an in-flight rollout). The PR gate already validated the commit, so deploy doesn't re-run checks/evals — its own `vite build` is the one safety net on the merge path.

@@ -1,0 +1,54 @@
+name: Deploy
+
+# Ships main to Cloudflare Workers on every merge. The PR already passed the CI
+# gate (checks + evals + build) before it could merge — see ci.yml plus the
+# branch-protection required checks — so this workflow only builds and deploys.
+#
+# `pnpm run deploy` is `vite build && wrangler deploy`: the @cloudflare/vite-plugin
+# build is what produces the deployable Worker (a bare `wrangler deploy` can't —
+# it doesn't run Vite, and wrangler.jsonc's `main` is a raw TS entry only Vite
+# transforms). Running it through the project-pinned wrangler — not a floating
+# action-installed one — keeps the build + deploy toolchain in lockstep.
+on:
+  push:
+    branches: [main]
+
+# Least privilege: deploy only reads the repo; Cloudflare auth is the API token.
+permissions:
+  contents: read
+
+# One deploy at a time, and never cancel an in-flight deploy — a half-applied
+# rollout is worse than a queued one, so a newer push waits behind the running one.
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      # Same setup as ci.yml / eval-refresh.yml (SHAs bumped together by
+      # Dependabot). action-setup BEFORE setup-node so the pnpm cache can resolve
+      # the store path; version comes from package.json's `packageManager` field.
+      - name: Install pnpm
+        uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093 # v6.0.8
+      - name: Use Node.js 24
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 24.16.0
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `pnpm run deploy` = vite build && wrangler deploy (package.json). Wrangler
+      # reads both credentials from the env, so no separate auth step is needed.
+      # Single source of truth — the build+deploy logic lives in package.json, not
+      # duplicated in YAML.
+      - name: Build & deploy
+        run: pnpm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_EDIT_WORKERS }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,13 +1,15 @@
 name: CI
 
-# Code auto-checks: the canonical `pnpm check` gate (typecheck, lint, format,
-# tests) plus a deploy-readiness build.
+# The pre-merge gate: the canonical `pnpm check` (typecheck, lint, format,
+# tests) + a deploy-readiness build + the Promptfoo eval gate, all on PRs.
+# Branch-protection required checks are what actually block a red PR from
+# merging. Deploy is a separate workflow (deploy.yml) on the merge to main.
+# Intentionally NOT triggered on push to main: checks/evals gate the PR, the
+# merge just deploys (and deploy re-runs the build as its own safety net).
 
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-  push:
-    branches: [main]
 
 # Least privilege: the only job needs read-only access to the repo.
 permissions:
