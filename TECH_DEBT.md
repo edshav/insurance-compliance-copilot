@@ -16,17 +16,25 @@ Severity: 🔴 correctness/UX-blocking · 🟡 resilience/maintainability · �
 
 ---
 
-## 🔴 Over-refusal — the generator returns zero claims
+## ~~🔴 Over-refusal — the generator returned zero claims~~ ✅ FIXED 2026-06-14
 
-- **Where:** `src/retrieval/generate/` (prompt, `response_format` schema, model choice).
-- **What:** on the cheap path, `@cf/meta/llama-3.1-8b-instruct-fast` returns `{ claims: [] }` for
-  answerable questions, so every answer becomes a `no_verified_claims` refusal (a valid 200, but
-  no cited answer). Retrieval is healthy (recall ≈ 0.89) — the model just doesn't emit verifiable
-  claims. Per the README metrics, **28 of 32 answerable items over-refuse** (`current` ≈ 30%,
-  `target` 70%). This is the binding constraint on the live demo.
-- **Fix:** prompt tuning / a more capable generator / relax the verbatim-quote requirement, then
-  re-run the eval gate. The M3 D5 error-analysis already calibrated these knobs.
-- **Status:** Open — the designated next slice.
+`response_format` `json_schema`→`json_object` (the grammar mode was collapsing the small model onto
+an empty claims array — **not** a guard bug). Over-refusal 28→2, gate floor 25%→50%. Full writeup in
+[JOURNAL.md](JOURNAL.md) + DECISIONS D5 (not duplicated here); the residual is tracked next.
+
+## 🟡 Cluster-C text↔quote entailment gap (residual after the over-refusal fix)
+
+- **Where:** `src/retrieval/generate/verify.ts` (the guard) + `src/evals/` (no scorer for it yet).
+- **What:** the refuse guard proves a `quote` is **verbatim-present** in a cited passage, but not
+  that it **entails** the claim's `text`. After the over-refusal fix two residuals remain on the
+  golden set: one no-answer question (`na-fraud-log`) is answered from a tangential-but-verbatim
+  passage (refusal recall 0.92, not 1.0), and one answer (`g-reg-comms-30`) is correct but
+  repetitive/self-contradictory. A `repetition_penalty` trial was rejected — it pushed the model
+  off the verbatim quotes the guard needs, dropping citation-span validity.
+- **Fix:** the deferred claim-text↔quote entailment scorer (DECISIONS D5 handoff); possibly a
+  second-pass entailment check. Out of scope for the over-refusal slice by design.
+- **Status:** Open — deliberately deferred; the proper fix is the entailment layer, not prompt
+  overfitting to one golden item.
 
 ## 🟡 `createPool` lacks `query_timeout`
 
