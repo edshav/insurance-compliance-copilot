@@ -63,7 +63,7 @@ flowchart TB
         │ AGENT / COPILOT UI             │      │ EVALS                      │
         │  generative-UI answer cards    │      │  golden Q&A → faithfulness │
         │  HITL accept/reject of a diff  │      │  + citation accuracy →     │
-        │  tools: MCP · UI: TanStack AI  │      │  CI quality gate           │
+        │  tools: MCP · stream: SSE      │      │  CI quality gate           │
         └────────────────────────────────┘      └────────────────────────────┘
 
         everything traced: span-based, OpenTelemetry GenAI conventions

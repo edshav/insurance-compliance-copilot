@@ -106,7 +106,7 @@ flowchart TB
 ┌─ Agent / Copilot UI ────────────┐    ┌─ Evals ─────────────────────────────┐
 │ generative-UI answer cards      │    │ golden Q&A set → faithfulness +     │
 │ HITL accept/reject of a diff    │    │ citation-accuracy → CI quality gate │
-│ tools: MCP · UI: TanStack AI    │    │ (error-analysis-first methodology)  │
+│ tools: MCP · stream: SSE        │    │ (error-analysis-first methodology)  │
 └─────────────────────────────────┘    └─────────────────────────────────────┘
 ```
 
@@ -139,17 +139,17 @@ _Measured on this corpus (2026-06-14 capture, real Workers AI adapters); the ful
 
 ## Tech stack
 
-| Concern       | Choice                                                                                  |
-| ------------- | --------------------------------------------------------------------------------------- |
-| App           | TanStack Start (React) + TypeScript                                                     |
-| UI            | Tailwind v4 + shadcn/ui (Radix primitives, Base-UI escape hatch) — see DECISIONS D17    |
-| LLM           | Gemini Pro (full loop) + co-located Cloudflare Workers AI (cheap path), via TanStack AI |
-| Vector store  | Postgres + pgvector (Supabase), reached from Workers via Hyperdrive                     |
-| Retrieval     | Hybrid dense + sparse (BM25 via Postgres FTS), RRF fusion, reranking, agentic loop      |
-| Copilot UI    | Generative UI + HITL via TanStack AI + `@tanstack/ai-react` (see DECISIONS D16/D17)     |
-| Observability | OpenTelemetry GenAI spans (TanStack AI `otelMiddleware`) → Langfuse                     |
-| Evals         | Golden-set faithfulness + citation-span checks, CI-gated via Promptfoo                  |
-| CI / deploy   | GitHub Actions · Cloudflare Workers (+ AI Gateway)                                      |
+| Concern       | Choice                                                                                                                                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App           | TanStack Start (React) + TypeScript                                                                                                                                                                                          |
+| UI            | Tailwind v4 + shadcn/ui (Radix primitives, Base-UI escape hatch) — see DECISIONS D17                                                                                                                                         |
+| LLM           | Co-located Cloudflare Workers AI — `bge-m3` (embed) · `bge-reranker-base` · `llama-3.1-8b-instruct-fast` (generate + loop). Gemini Pro reasoning is the planned agentic-loop swap (D11/D18, deferred)                        |
+| Vector store  | Postgres + pgvector (Supabase), reached from Workers via Hyperdrive                                                                                                                                                          |
+| Retrieval     | Hybrid dense + sparse (BM25 via Postgres FTS), RRF fusion, reranking, agentic loop                                                                                                                                           |
+| Copilot UI    | Generative-UI answer cards + HITL diff, hand-built on shadcn/ui; agent↔user via a hand-built fetch-native **SSE** surface — no `@tanstack/ai` (D28). `@tanstack/ai` + `@tanstack/ai-react` are the deferred drop-in (D9/D17) |
+| Observability | Hand-instrumented OpenTelemetry GenAI spans (`@microlabs/otel-cf-workers` + `@opentelemetry/api`) → Langfuse (OTLP). TanStack AI `otelMiddleware` is the additive drop-in when that surface lands (D27)                      |
+| Evals         | Golden-set faithfulness + citation-span checks, CI-gated via Promptfoo                                                                                                                                                       |
+| CI / deploy   | GitHub Actions · Cloudflare Workers (+ AI Gateway)                                                                                                                                                                           |
 
 All framework-level choices are now resolved — see D9–D18 in [DECISIONS.md](DECISIONS.md). The only residuals are deliberate **tuning** values (embedding model + dimension, chunk size/overlap, reranker delta, judge prompt, CI threshold) that the error-analysis-first discipline sets from real traces rather than guessing up front.
 
@@ -161,7 +161,7 @@ This is deliberately **not** a claims-automation or damage-estimation product (L
 
 A **reference-grounding prototype, not filing-ready legal determinations.** It surfaces and cites controlling regulatory text and proposes human-reviewed changes; it does not render authoritative compliance rulings, and numeric reserve/calculation questions are intentionally out of the scored eval set (sentence-level faithfulness scoring is unreliable on raw numbers).
 
-**MVP scope is deliberately narrow** — one state's claims-handling regulations, one structured artifact type, and the single review loop above. A **single tool-calling agent**, not a multi-agent system; MCP (tools) + the TanStack AI agent-UI layer and observability surface only what that one loop needs. The UI optimizes for provenance, diff visibility, and reviewability — not agent theatrics. Deferred tiers are listed in the roadmap and [DECISIONS.md](DECISIONS.md).
+**MVP scope is deliberately narrow** — one state's claims-handling regulations, one structured artifact type, and the single review loop above. A **single tool-calling agent**, not a multi-agent system; MCP (tools) + a hand-built SSE agent↔user surface (no `@tanstack/ai` yet — D28) and OTel observability cover only what that one loop needs. The UI optimizes for provenance, diff visibility, and reviewability — not agent theatrics. Deferred tiers are listed in the roadmap and [DECISIONS.md](DECISIONS.md).
 
 ## Roadmap
 
@@ -187,7 +187,7 @@ This checklist is the **single source of truth for build progress** — slices a
   - [x] Faithfulness + citation-span metrics
   - [x] Promptfoo CI gate (before/after delta on this corpus)
   - [x] OTel → Langfuse tracing, rate limiting, error handling
-  - [x] TanStack AI streaming surface (deferred here from M1, D17) — step-event SSE; D28
+  - [x] Streaming surface — step-event SSE, hand-built (no `@tanstack/ai`; D28 refines the D17 plan)
   - [x] Over-refusal fix (D5 follow-up) — generation `json_schema`→`json_object`: answerable over-refusal 28→2, gate floor 25%→50%
 - **M4 — Deploy + writeup:** live URL, `DECISIONS.md`, architecture diagram, eval results, demo walkthrough.
   - [x] Live Cloudflare Workers URL (+ AI Gateway) — <https://insurance-compliance-copilot.edshav.workers.dev>, the Workers AI binding routed through the authenticated `icc` AI Gateway (D29)
