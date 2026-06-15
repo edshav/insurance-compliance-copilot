@@ -497,8 +497,12 @@ binding never uses. The gateway slug is `icc`.
 **Rejected / deferred.** Routing Gemini (Gemini itself deferred); per-call
 `skipCache`/`cacheTtl`/`metadata` tuning (the seam type ships as `{ id }` only — widening is
 trivial); a second no-op prod deploy (ceremony); a CI/CD deploy job (deploy stays the manual
-`pnpm run deploy`); a custom domain (the `*.workers.dev` URL is the deliverable). The
+`pnpm run deploy`). The
 Langfuse live-trace smoke remains its own documented deploy-time step (D27), unchanged.
+
+**Follow-up (2026-06-15).** The custom domain listed just above as deferred was added after
+all: **`copilot.edshav.com`**, a Workers Custom Domain (`routes` with `custom_domain: true`)
+on the same Cloudflare account/zone. The `*.workers.dev` URL stays live in parallel.
 
 ---
 

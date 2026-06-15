@@ -3,9 +3,9 @@
 A guided tour of the centerpiece loop — _question → cited law → grounded answer → flagged
 clause → minimal diff → human approval → audit trail_ — captured from the **live deployment**:
 
-**<https://insurance-compliance-copilot.edshav.workers.dev>**
+**<https://copilot.edshav.com>**
 
-Every screenshot below is real output from that URL (2026-06-14), running the full pipeline over
+Every screenshot below is real output from the live deployment (captured 2026-06-14), running the full pipeline over
 real Cloudflare Workers AI adapters routed through the authenticated `icc` AI Gateway — not mockups.
 The corpus is California claims-handling law (Ins. Code §790.03 + 10 CCR §2695). You can reproduce
 most of the walk by clicking the two seeded example questions on the page (the refusal in step 7
@@ -111,7 +111,7 @@ days · accept-or-deny 40 · pay 30), each citing its own subsection.
 
 ## Reproduce it yourself
 
-- **Live:** click the two example chips at <https://insurance-compliance-copilot.edshav.workers.dev>,
+- **Live:** click the two example chips at <https://copilot.edshav.com>,
   then expand a claim and run **Propose fix → Accept** on a conflict row.
 - **MCP:** the read + propose capabilities are also exposed as **MCP** (Model Context Protocol — the
   open standard for exposing tools to AI clients) tools at `POST /api/mcp` — point
