@@ -1,13 +1,15 @@
 name: CI
 
-# Code auto-checks: the canonical `pnpm check` gate (typecheck, lint, format,
-# tests) plus a deploy-readiness build.
+# The pre-merge gate: the canonical `pnpm check` (typecheck, lint, format,
+# tests) + a deploy-readiness build + the Promptfoo eval gate, all on PRs.
+# Branch-protection required checks are what actually block a red PR from
+# merging. Deploy is a separate workflow (deploy.yml) on the merge to main.
+# Intentionally NOT triggered on push to main: checks/evals gate the PR, the
+# merge just deploys (and deploy re-runs the build as its own safety net).
 
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-  push:
-    branches: [main]
 
 # Least privilege: the only job needs read-only access to the repo.
 permissions:
@@ -84,14 +86,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Promptfoo gate
-        # promptfoo-action's latest release (v1.3.3) still declares
-        # `runs.using: node20`; the SHA below is already its default-branch HEAD,
-        # so there's no newer version to pin. Until upstream ships a Node 24
-        # build, force the bundled JS onto Node 24 to clear the deprecation
-        # warning (and verify it runs there ahead of GitHub's forced cutover).
-        env:
-          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-        uses: promptfoo/promptfoo-action@abae40546236ad75e8ed17428ba57faff9e39dc1 # v1.3.3
+        uses: promptfoo/promptfoo-action@04839e664f52212b877170219dab0d7ad2bf6440 # v1.3.4
         with:
           config: promptfooconfig.yaml
           github-token: ${{ secrets.GITHUB_TOKEN }}

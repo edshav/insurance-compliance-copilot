@@ -100,16 +100,10 @@ an empty claims array — **not** a guard bug). Over-refusal 28→2, gate floor 
 - **Fix:** wire the real judge when Gemini lands; run the human audit; add per-metric floors.
 - **Status:** Open — overlaps planned D5/eval work; tracked here so it isn't lost.
 
-## 🟢 promptfoo-action forced onto Node 24 via env var
+## ~~🟢 promptfoo-action forced onto Node 24 via env var~~ ✅ FIXED 2026-06-15
 
-- **Where:** `.github/workflows/ci.yml` (`evals` job, "Promptfoo gate" step).
-- **What:** `promptfoo/promptfoo-action`'s latest release (v1.3.3) still declares
-  `runs.using: node20`, and the pinned SHA is already its default-branch HEAD — there's no newer
-  version to pin. To clear GitHub's Node 20 deprecation warning the step sets
-  `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true`, forcing the bundled JS onto Node 24. This is a
-  workaround, not an upstream fix; if the bundle ever hits a Node 24 incompatibility the step
-  breaks (GitHub removes Node 20 from runners 2026-09-16 regardless).
-- **Fix:** when upstream ships a Node 24 build, bump the SHA + `# vX.Y.Z` comment (Dependabot will
-  surface it) and drop the `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` env block. Tracked upstream:
-  [promptfoo/promptfoo-action#956](https://github.com/promptfoo/promptfoo-action/issues/956).
-- **Status:** Open — low urgency; warning is silenced, behavior unchanged.
+Upstream shipped the Node 24 build: `promptfoo/promptfoo-action` v1.3.4 declares `runs.using:
+node24` (v1.3.3 was `node20`), closing
+[promptfoo/promptfoo-action#956](https://github.com/promptfoo/promptfoo-action/issues/956). Bumped
+the pinned SHA + `# vX.Y.Z` comment to v1.3.4 and dropped the `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`
+env workaround in `.github/workflows/ci.yml` — the action now runs natively on Node 24.
