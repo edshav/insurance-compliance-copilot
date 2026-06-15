@@ -84,6 +84,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Promptfoo gate
+        # promptfoo-action's latest release (v1.3.3) still declares
+        # `runs.using: node20`; the SHA below is already its default-branch HEAD,
+        # so there's no newer version to pin. Until upstream ships a Node 24
+        # build, force the bundled JS onto Node 24 to clear the deprecation
+        # warning (and verify it runs there ahead of GitHub's forced cutover).
+        env:
+          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
         uses: promptfoo/promptfoo-action@abae40546236ad75e8ed17428ba57faff9e39dc1 # v1.3.3
         with:
           config: promptfooconfig.yaml
@@ -96,7 +103,7 @@ jobs:
         run: pnpm run eval:scorecard
       - name: Upload scorecard artifact
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: golden-scorecard
           path: evals/golden/scorecard.gate.json
