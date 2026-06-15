@@ -36,6 +36,21 @@ an empty claims array — **not** a guard bug). Over-refusal 28→2, gate floor 
 - **Status:** Open — deliberately deferred; the proper fix is the entailment layer, not prompt
   overfitting to one golden item.
 
+## 🟢 Workbench complex-path example must avoid comparison framing (Cluster-C fallout)
+
+- **Where:** `src/components/workbench/question-form.tsx` (the `SAMPLES` chips); manifests on the
+  live workbench landing page.
+- **What:** the second seeded example exists to trip the complex route so the route badge demos
+  both paths — but comparison-framed multi-clause questions over-refuse (the Cluster-C entailment
+  gap above). The original chip ("Compare the acknowledgement deadline in 2695.5 with the decision
+  deadline in 2695.7") routed complex yet landed on a refusal, a poor first impression on the demo
+  URL. Reseeded with an additive multi-section question ("What deadlines do sections 2695.5 and
+  2695.7 set…") that routes complex **and** answers — a workaround, not a fix.
+- **Fix:** the same claim-text↔quote entailment scorer that resolves Cluster-C; once comparison
+  questions answer reliably, a comparison-framed chip can return.
+- **Status:** Worked around — the chip now answers; the underlying comparison over-refusal is the
+  deferred entailment work.
+
 ## 🟡 `createPool` lacks `query_timeout`
 
 - **Where:** `src/retrieval/store/client.ts`.

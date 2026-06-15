@@ -8,14 +8,15 @@ clause → minimal diff → human approval → audit trail_ — captured from th
 Every screenshot below is real output from that URL (2026-06-14), running the full pipeline over
 real Cloudflare Workers AI adapters routed through the authenticated `icc` AI Gateway — not mockups.
 The corpus is California claims-handling law (Ins. Code §790.03 + 10 CCR §2695). You can reproduce
-the whole walk by clicking the two seeded example questions on the page.
+most of the walk by clicking the two seeded example questions on the page (the refusal in step 7
+just needs any out-of-scope question typed in).
 
 ---
 
 ## 1 · The workbench
 
 Ask a question in natural language. Two seeded examples sit below the box — one single-clause
-lookup (cheap path) and one cross-section comparison (agentic path).
+lookup (cheap path) and one cross-section question (agentic path).
 
 ![The workbench landing page](demo/01-landing.png)
 
@@ -85,23 +86,26 @@ the [eval harness](evals.md) on an adversarial no-answer set.
 
 ## 8 · The query-complexity gate + agentic loop
 
-_"Compare the acknowledgement deadline in 2695.5 with the decision deadline in 2695.7."_
+_"What deadlines do sections 2695.5 and 2695.7 set for handling a claim?"_
 
-A cross-section comparison routes to the **agentic path** — `path: complex · multiple-sections,
-comparison`. The "How this answer was assembled" timeline (streamed live over SSE — server-sent
-events — while the answer builds) exposes the loop: **Routed → Planned 2 sub-queries → Researching
-sources → Generating answer**.
+A question spanning two sections routes to the **agentic path** — `path: complex ·
+multiple-sections`. The "How this answer was assembled" timeline (streamed live over SSE —
+server-sent events — while the answer builds) exposes the loop: **Routed → Planned 3 sub-queries →
+Researching sources → Generating answer → Verified (3 grounded, 0 dropped)**. The pipeline
+decomposes the question, retrieves per sub-query, then verifies each claim against its cited passage
+before the card is shown — and here returns three grounded deadlines (acknowledge/investigate 15
+days · accept-or-deny 40 · pay 30), each citing its own subsection.
 
-> **Honest caveat.** This particular comparison still **refuses** — a known residual. Error-analysis
-> labelled multi-clause / comparison framings as the weak spot ("Cluster-C" is that error-analysis
-> failure-mode label — the claim-text↔quote entailment gap):
-> retrieval lands single-section lookups at rank ≈1.0 but conceptual comparison framings score much
-> lower, so the guard correctly declines rather than stitch an unsupported answer. It's tracked in
-> [TECH_DEBT.md](../TECH_DEBT.md) and [DECISIONS.md](../DECISIONS.md) D5; the fix is a claim-text↔quote
-> entailment scorer, not prompt-overfitting to one question. The screenshot is included _because_ it
-> shows both the gate working and a real, documented limitation.
+> **Honest caveat.** This complex example is phrased _additively_ ("what deadlines do…") on purpose.
+> A **comparison** framing of the same facts ("compare the deadline in 2695.5 _with_ 2695.7") tends
+> to **over-refuse** — the known "Cluster-C" residual from error-analysis: the refuse guard proves a
+> cited quote is verbatim-present but not that it _entails_ the claim, so a stitched comparison gets
+> declined rather than risk an unsupported answer. It's tracked in [TECH_DEBT.md](../TECH_DEBT.md)
+> and [DECISIONS.md](../DECISIONS.md) D5; the fix is a claim-text↔quote entailment scorer, not
+> prompt-overfitting. (The earlier comparison-framed example chip was swapped to this additive one so
+> the live demo doesn't open on a refusal — see the tech-debt note.)
 
-![The agentic-path provenance timeline and gate signals](demo/08-complex-path.png)
+![The agentic-path provenance timeline, gate signals, and a grounded multi-section answer](demo/08-complex-path.png)
 
 ---
 

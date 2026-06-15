@@ -3,10 +3,13 @@ import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 
 /** Sample chips from the fixture domain; the second trips the complex route
- *  (two section tokens + "compare") so the route badge demos both paths. */
+ *  (two section tokens → `multiple-sections`) so the route badge demos both paths.
+ *  It is phrased additively ("what deadlines do…"), not as a comparison — a
+ *  comparison framing tends to over-refuse (the Cluster-C entailment residual,
+ *  see TECH_DEBT.md), so we avoid seeding a chip that lands on a refusal. */
 const SAMPLES = [
   'Within how many calendar days must an insurer acknowledge notice of a claim?',
-  'Compare the acknowledgement deadline in 2695.5 with the decision deadline in 2695.7.',
+  'What deadlines do sections 2695.5 and 2695.7 set for handling a claim?',
 ]
 
 export function QuestionForm({
