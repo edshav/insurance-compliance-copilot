@@ -3,9 +3,9 @@ import type { AiRunner } from '../ai-binding'
 import type { Generator, GenerationContext, RawGeneration } from './types'
 import {
   buildMessages,
+  GENERATION_REQUEST_OPTS,
   parseGeneration,
   REPAIR_NOTE,
-  RESPONSE_JSON_SCHEMA,
 } from './workers-ai'
 import type { WorkersAiGenResponse } from './workers-ai'
 
@@ -31,12 +31,7 @@ export class BindingGenerator implements Generator {
           : [...base, { role: 'user' as const, content: REPAIR_NOTE }]
       const out = (await this.ai.run(this.id, {
         messages,
-        response_format: {
-          type: 'json_schema',
-          json_schema: RESPONSE_JSON_SCHEMA,
-        },
-        max_tokens: 2048,
-        temperature: 0.1,
+        ...GENERATION_REQUEST_OPTS,
       })) as WorkersAiGenResponse
       try {
         return parseGeneration(out)

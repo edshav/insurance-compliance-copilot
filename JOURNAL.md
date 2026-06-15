@@ -40,6 +40,63 @@ Entry template:
 
 ---
 
+## 2026-06-14 — The over-refusal that was a JSON-mode collapse, not a guard bug
+
+**Area:** Evals · Retrieval (generation)
+
+**Symptom.** The copilot answered almost nothing: 28 of 32 answerable golden questions came back
+as `no_verified_claims` refusals (valid 200s, no cited answer), even though retrieval was healthy
+(citation recall ≈ 0.89) and put the controlling statute at rank 1, rerank 1.00. The eval gate sat
+at ~30%.
+
+**Why it was tricky.** The committed error-analysis report had a confident, plausible diagnosis —
+Cluster A, "over-refusal via verbatim-verification drop": the generator paraphrases or quotes
+<12 chars, so the deterministic guard (`verifyClaims`) drops every claim. It even prescribed the
+fix (strengthen the prompt to copy verbatim; fuzzy-match quotes). The trap: that analysis predated
+a forced model swap. Cloudflare had deprecated `@cf/meta/llama-3.1-8b-instruct`, so the pipeline
+moved to the `-fast` successor — and the failure mode was never re-confirmed on the new model.
+Trusting the report would have aimed the fix at the guard and the prompt, neither of which was the
+problem.
+
+**Root cause.** Instrumenting the pipeline to record _where_ claims are lost showed
+`VERIFY_DROP=0` — the guard dropped nothing because there was nothing to drop. The model returned
+`{claims: []}` for 26/32 answerable questions: the loss was at **generation**, not verification.
+An isolating A/B spike — same prompt, same passages, only the `response_format` decoding mode
+varied — pinned it: `json_schema` produced 24/32 empty; `json_object` produced **0/32 empty**, zero
+parse failures. The rigid grammar-constrained decoding was collapsing the small model onto the
+shortest schema-valid completion (`{"refused":false,"claims":[]}` — `claims` was optional in the
+schema).
+
+**Fix.** Switch `response_format` from `json_schema` to `json_object` (single-sourced across the
+REST and `env.AI` transports so they can't drift). That alone restored emission. Two follow-on
+findings, each driven by the eval gate, not guesswork:
+
+- `json_object` is free-form, so the model sometimes emits a claim field as `""` or `null` — which
+  the strict Zod parse rejected, crashing the whole generation. Hardened the parser to coerce the
+  field variability and let the unchanged guard drop the junk (genuinely broken JSON still throws,
+  so operational errors stay operational, not refusals).
+- Restored emission re-introduced the mirror-image risk: the model began answering 3 adversarial
+  no-answer questions from tangential-but-verbatim quotes (refusal recall 1.0→0.75). A two-shot
+  answer/refusal exemplar pulled it back to 0.92.
+
+A `repetition_penalty` trial — to curb the model's occasional repetitive/garbled output — was
+measured and **rejected**: it dropped citation-span validity by pushing the model off the verbatim
+quotes the guard requires. Repetition penalties structurally conflict with quote-grounded
+generation.
+
+**Result.** Answerable over-refusal 28→2, answered 4→31, refusal precision 0.30→0.85, citation
+accuracy 0.71→0.82, gate pass ~30%→57%; `EVAL_GATE_FLOOR` ratcheted 25%→50%. The residual (one
+no-answer over-reach + one repetitive answer) is the deferred Cluster-C entailment gap.
+
+**Lesson.** A root-cause analysis is only valid for the system it was measured on — a model swap
+silently invalidated a confident, well-written diagnosis, and its prescribed fix would have been
+wasted effort aimed at an innocent component. Re-confirm the failure mode after any dependency
+change, and isolate one variable at a time: the A/B spike is what turned "probably the prompt" into
+"provably the decoding mode." And structured-output _grammar_ constraints can **suppress** output on
+small models — `json_object` plus a tolerant parser often beats `json_schema`.
+
+---
+
 ## 2026-06-14 — Deployed DB routes hang, but only some of them
 
 **Area:** Infra · Deploy (Cloudflare Workers → Hyperdrive → Supabase Postgres)

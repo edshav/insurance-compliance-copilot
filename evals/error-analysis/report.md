@@ -54,6 +54,17 @@ Multi-label, so mode counts can exceed the failing-trace count.
 
 ### Cluster A — Over-refusal via verbatim-verification drop (dominant, 22 traces; root cause owns ~17 of them outright)
 
+> **⚠️ Root cause SUPERSEDED for `@cf/meta/llama-3.1-8b-instruct-fast` (2026-06-14).** The
+> "verbatim-verification drop" mechanism below held for the deprecated `@cf/meta/llama-3.1-8b-instruct`
+> model. A later instrumented probe on the `-fast` successor found the loss is at **generation, not
+> verification**: `VERIFY_DROP=0`, with the model returning `{claims: []}` for 26/32 answerable
+> questions. An isolating A/B spike pinned it to the `response_format: json_schema` grammar-constrained
+> decoding collapsing the small model onto an empty claims array (`json_schema` 24/32 empty →
+> `json_object` 0/32 empty). Fixed by switching to `json_object` + a two-shot exemplar — over-refusal
+> 28→2. The original analysis is retained as the diagnosis-of-record for `-instruct`; see DECISIONS
+> D5, [JOURNAL.md](../../JOURNAL.md), and the
+> [slice spec](../../docs/superpowers/specs/2026-06-14-m3-over-refusal-generation-fix-design.md).
+
 **Definition.** The corpus supports an answer and retrieval often surfaced the right passage, but the answer was suppressed and the trace refused — overwhelmingly with `no_verified_claims` (the Layer-3 guard in [`generate.ts`](../../src/retrieval/generate/generate.ts): each claim's `quote` must be a verbatim ≥12-char substring of a cited passage, or it is dropped; all dropped ⇒ refuse).
 
 **Representative traces.**
@@ -92,6 +103,7 @@ All 8 no-answer questions plus `q-reg-fraud-log` (no controlling citation in thi
 ## 5. Tuning recommendations (against the D5-deferred knobs)
 
 1. **Refuse-guard / generation contract — the #1 lever.** Cluster A is a generation↔verification mismatch, not a retrieval deficit. Actions, in order: (a) strengthen the generator prompt to **copy passage spans verbatim**; (b) consider normalized/fuzzy quote matching in `verifyClaims` (whitespace, `§`, smart quotes) before relaxing length; (c) add **claim-text↔quote entailment** scoring (Cluster C). Do **not** "fix" the over-refusal by weakening the guard alone — that would re-admit Cluster C errors.
+   - **Update (2026-06-14, `-fast`):** the actual lever turned out to be neither the prompt nor `verifyClaims` (which dropped nothing — `VERIFY_DROP=0`) but the **`response_format` decoding mode**: `json_schema` was suppressing claims entirely. Switching to `json_object` (+ a two-shot exemplar to hold refusal recall) resolved the over-refusal; (a)/(b) proved unnecessary, and (c) the entailment scorer remains the right deferred follow-up. See DECISIONS D5.
 
 2. **`relevanceFloor` — leave OFF / defer calibration (the spec's open risk, realized).** The supported vs. unsupported rerank distributions **do not separate cleanly**: an unsupported question scored 0.52 (`q-federal-flood`) while supported register-clause targets scored 0.03–0.54 (`q-reg-ack-20-days` 0.03, `q-reg-payment-30` 0.54). Any floor that catches the 0.52 false positive also kills correct-but-weakly-matched register questions. **Recommendation pending the golden set:** keep the floor undefined; revisit once a larger labeled set gives the distributions enough mass.
 

@@ -1,7 +1,11 @@
 // src/retrieval/generate/workers-ai.test.ts
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GenerationContext } from './types'
-import { WorkersAiGenerator, parseGeneration } from './workers-ai'
+import {
+  WorkersAiGenerator,
+  buildMessages,
+  parseGeneration,
+} from './workers-ai'
 
 const ctx: GenerationContext = {
   query: 'When must an insurer acknowledge a claim?',
@@ -59,6 +63,42 @@ describe('parseGeneration', () => {
       parseGeneration({ result: { response: { claims: okClaims.claims } } }),
     ).toEqual(okClaims)
   })
+  it('tolerates content-empty claim fields at parse (verifyClaims, not the schema, is the arbiter)', () => {
+    // json_object lets the model emit a claim with an empty quote; the parse
+    // schema must not crash on it — verifyClaims drops empty/unlocatable quotes
+    // downstream. A .min(1) here turned a droppable claim into a fatal throw.
+    const withEmpty = {
+      refused: false,
+      claims: [{ text: '', citation: '', quote: '' }],
+    }
+    expect(parseGeneration({ result: { response: withEmpty } })).toEqual(
+      withEmpty,
+    )
+  })
+  it('coerces a null claim field to empty (json_object can emit null) rather than throwing', () => {
+    const withNull = {
+      refused: false,
+      claims: [{ text: 'x', citation: 'y', quote: null }],
+    }
+    expect(parseGeneration({ result: { response: withNull } })).toEqual({
+      refused: false,
+      claims: [{ text: 'x', citation: 'y', quote: '' }],
+    })
+  })
+  it('drops to an empty claim when a claim element is not an object', () => {
+    const bad = { refused: false, claims: ['not a claim object'] }
+    expect(parseGeneration({ result: { response: bad } })).toEqual({
+      refused: false,
+      claims: [{ text: '', citation: '', quote: '' }],
+    })
+  })
+  it('normalizes a null refusal reason to "unspecified"', () => {
+    expect(
+      parseGeneration({
+        result: { response: { refused: true, reason: null } },
+      }),
+    ).toEqual({ refused: true, reason: 'unspecified' })
+  })
   it('throws when there is no content', () => {
     expect(() => parseGeneration({})).toThrow(/no content/i)
   })
@@ -79,10 +119,32 @@ describe('parseGeneration', () => {
   })
 })
 
+describe('buildMessages', () => {
+  it('includes a two-shot answer + refusal exemplar before the real turn', () => {
+    const msgs = buildMessages(ctx)
+    const assistantTurns = msgs.filter((m) => m.role === 'assistant')
+    expect(assistantTurns).toHaveLength(2)
+    // answer exemplar demonstrates the real {text, citation, quote} claim shape
+    expect(
+      assistantTurns.some(
+        (m) =>
+          m.content.includes('"quote"') && m.content.includes('"citation"'),
+      ),
+    ).toBe(true)
+    // refusal exemplar demonstrates the refuse shape
+    expect(
+      assistantTurns.some((m) => m.content.includes('"refused":true')),
+    ).toBe(true)
+    // the caller's real question is the final turn
+    expect(msgs.at(-1)?.role).toBe('user')
+    expect(msgs.at(-1)?.content).toContain('When must an insurer acknowledge')
+  })
+})
+
 describe('WorkersAiGenerator', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('POSTs messages + json_schema response_format and returns parsed claims', async () => {
+  it('POSTs messages + json_object response_format and returns parsed claims', async () => {
     const fetchMock = vi.fn(async () =>
       mockOnce({ result: { response: okClaims } }),
     )
@@ -99,7 +161,10 @@ describe('WorkersAiGenerator', () => {
     )
     expect(init.headers.Authorization).toBe('Bearer tok')
     const body = JSON.parse(init.body)
-    expect(body.response_format.type).toBe('json_schema')
+    expect(body.response_format.type).toBe('json_object')
+    expect(body.response_format.json_schema).toBeUndefined()
+    expect(body.max_tokens).toBe(2048)
+    expect(body.temperature).toBe(0.1)
     expect(Array.isArray(body.messages)).toBe(true)
     expect(JSON.stringify(body.messages)).toContain('10 CCR § 2695.5(e)(1)')
   })
