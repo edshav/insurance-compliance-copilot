@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "insurance-compliance-copilot",
-  "compatibility_date": "2026-06-05",
+  "compatibility_date": "2026-06-15",
   "compatibility_flags": ["nodejs_compat"],
   // The custom Worker server entry (src/observability/worker-entry.ts) wraps
   // TanStack Start's default handler with otel-cf-workers' instrument(). The
@@ -72,6 +72,12 @@
         "limit": 120,
         "period": 60,
       },
+    },
+  ],
+  "routes": [
+    {
+      "pattern": "copilot.edshav.com",
+      "custom_domain": true,
     },
   ],
   // After editing bindings, run `pnpm run cf-types` to regenerate the typed env.
