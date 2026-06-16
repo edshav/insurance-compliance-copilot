@@ -11,6 +11,8 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import { seo } from '../lib/seo'
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '../lib/site'
+import { structuredData } from '../lib/structured-data'
 
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -18,11 +20,7 @@ interface MyRouterContext {
   queryClient: QueryClient
 }
 
-const SITE_URL = 'https://copilot.edshav.com'
 const OG_IMAGE = `${SITE_URL}/og-image.png?v=20260615`
-const SITE_TITLE = 'Insurance Compliance Copilot'
-const SITE_DESCRIPTION =
-  "Citation-grounded copilot over California insurance claims-handling law — answers grounded in cited statute and regulation, or refused when the law doesn't support one."
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
@@ -77,6 +75,19 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         rel: 'canonical',
         href: SITE_URL,
+      },
+    ],
+    scripts: [
+      {
+        // GEO: schema.org JSON-LD so AI systems can accurately identify + cite the app.
+        type: 'application/ld+json',
+        children: JSON.stringify(
+          structuredData({
+            title: SITE_TITLE,
+            description: SITE_DESCRIPTION,
+            url: SITE_URL,
+          }),
+        ),
       },
     ],
   }),
