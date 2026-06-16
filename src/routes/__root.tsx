@@ -10,11 +10,19 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 
+import { seo } from '../lib/seo'
+
 import type { QueryClient } from '@tanstack/react-query'
 
 interface MyRouterContext {
   queryClient: QueryClient
 }
+
+const SITE_URL = 'https://copilot.edshav.com'
+const OG_IMAGE = `${SITE_URL}/og-image.png?v=20260615`
+const SITE_TITLE = 'Insurance Compliance Copilot'
+const SITE_DESCRIPTION =
+  "Citation-grounded copilot over California insurance claims-handling law — answers grounded in cited statute and regulation, or refused when the law doesn't support one."
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
@@ -26,12 +34,15 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1',
       },
-      {
-        title: 'Insurance Compliance Copilot',
-      },
+      ...seo({
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
+        image: OG_IMAGE,
+        url: SITE_URL,
+      }),
       {
         name: 'apple-mobile-web-app-title',
-        content: 'Insurance Compliance Copilot',
+        content: SITE_TITLE,
       },
     ],
     links: [
@@ -62,6 +73,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         rel: 'manifest',
         href: '/favicon/site.webmanifest?v=20260615',
+      },
+      {
+        rel: 'canonical',
+        href: SITE_URL,
       },
     ],
   }),
