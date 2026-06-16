@@ -56,7 +56,7 @@ export function QuestionForm({
             variant="outline"
             size="xs"
             disabled={pending}
-            className="max-w-full whitespace-normal text-left"
+            className="h-auto min-h-6 w-full max-w-full justify-start py-1 text-left leading-snug whitespace-normal sm:w-auto"
             onClick={() => {
               setQuestion(s)
               ask(s)
