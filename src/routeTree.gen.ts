@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiRetrieveRouteImport } from './routes/api/retrieve'
 import { Route as ApiProposeRouteImport } from './routes/api/propose'
@@ -18,6 +19,11 @@ import { Route as ApiAuditRouteImport } from './routes/api/audit'
 import { Route as ApiAnswerRouteImport } from './routes/api/answer'
 import { Route as ApiAnswerStreamRouteImport } from './routes/api/answer.stream'
 
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -61,6 +67,7 @@ const ApiAnswerStreamRoute = ApiAnswerStreamRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/api/answer': typeof ApiAnswerRouteWithChildren
   '/api/audit': typeof ApiAuditRoute
   '/api/decide': typeof ApiDecideRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/api/answer': typeof ApiAnswerRouteWithChildren
   '/api/audit': typeof ApiAuditRoute
   '/api/decide': typeof ApiDecideRoute
@@ -82,6 +90,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/api/answer': typeof ApiAnswerRouteWithChildren
   '/api/audit': typeof ApiAuditRoute
   '/api/decide': typeof ApiDecideRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/llms.txt'
     | '/api/answer'
     | '/api/audit'
     | '/api/decide'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/llms.txt'
     | '/api/answer'
     | '/api/audit'
     | '/api/decide'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/llms.txt'
     | '/api/answer'
     | '/api/audit'
     | '/api/decide'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   ApiAnswerRoute: typeof ApiAnswerRouteWithChildren
   ApiAuditRoute: typeof ApiAuditRoute
   ApiDecideRoute: typeof ApiDecideRoute
@@ -135,6 +148,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -208,6 +228,7 @@ const ApiAnswerRouteWithChildren = ApiAnswerRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   ApiAnswerRoute: ApiAnswerRouteWithChildren,
   ApiAuditRoute: ApiAuditRoute,
   ApiDecideRoute: ApiDecideRoute,
