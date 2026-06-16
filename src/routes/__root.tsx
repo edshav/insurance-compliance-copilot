@@ -29,11 +29,39 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         title: 'Insurance Compliance Copilot',
       },
+      {
+        name: 'apple-mobile-web-app-title',
+        content: 'Insurance Compliance Copilot',
+      },
     ],
     links: [
       {
         rel: 'stylesheet',
         href: appCss,
+      },
+      {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '96x96',
+        href: '/favicon/favicon-96x96.png?v=20260615',
+      },
+      {
+        rel: 'icon',
+        type: 'image/svg+xml',
+        href: '/favicon/favicon.svg?v=20260615',
+      },
+      {
+        rel: 'shortcut icon',
+        href: '/favicon.ico?v=20260615',
+      },
+      {
+        rel: 'apple-touch-icon',
+        sizes: '180x180',
+        href: '/favicon/apple-touch-icon.png?v=20260615',
+      },
+      {
+        rel: 'manifest',
+        href: '/favicon/site.webmanifest?v=20260615',
       },
     ],
   }),
